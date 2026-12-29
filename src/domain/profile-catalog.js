@@ -1,1749 +1,2689 @@
-// Generated from the IDCHOICE profile specification.
-// Passwords and authentication secrets are deliberately not profile fields.
+// Generated from the live IDCHOICE production Worker catalog.
+// This module is a testable/domain export. The authoritative runtime catalog
+// remains embedded in src/worker/index.js and must be kept in sync.
 const RAW = [
   {
-    "id": "personal",
-    "th": "ข้อมูลส่วนบุคคล",
-    "en": "Personal Information",
+    "key": "personal",
+    "title": "ข้อมูลส่วนบุคคล",
+    "title_en": "Personal Information",
+    "risk_level": "L2",
     "fields": [
       {
-        "id": "profile_photo",
+        "key": "profile_image",
         "label": "รูปโปรไฟล์",
-        "inputType": "image",
-        "classification": "personal"
+        "type": "image",
+        "risk_level": "L2"
       },
       {
-        "id": "prefix",
+        "key": "prefix",
         "label": "คำนำหน้า",
-        "inputType": "text",
-        "classification": "personal"
+        "type": "text",
+        "risk_level": "L2"
       },
       {
-        "id": "first_name",
+        "key": "first_name",
         "label": "ชื่อจริง",
-        "inputType": "text",
-        "classification": "basic"
+        "type": "text",
+        "risk_level": "L2"
       },
       {
-        "id": "last_name",
+        "key": "last_name",
         "label": "นามสกุล",
-        "inputType": "text",
-        "classification": "basic"
+        "type": "text",
+        "risk_level": "L2"
       },
       {
-        "id": "nickname",
+        "key": "nickname",
         "label": "ชื่อเล่น",
-        "inputType": "text",
-        "classification": "personal"
+        "type": "text",
+        "risk_level": "L2"
       },
       {
-        "id": "preferred_name",
+        "key": "preferred_name",
         "label": "ชื่อที่ต้องการให้เรียก",
-        "inputType": "text",
-        "classification": "personal"
+        "type": "text",
+        "risk_level": "L2"
       },
       {
-        "id": "birth_date",
+        "key": "birth_date",
         "label": "วันเดือนปีเกิด",
-        "inputType": "date",
-        "classification": "sensitive"
+        "type": "date",
+        "risk_level": "L2"
       },
       {
-        "id": "age",
+        "key": "age",
         "label": "อายุ",
-        "inputType": "computed",
-        "classification": "personal"
+        "type": "auto",
+        "risk_level": "L2"
       },
       {
-        "id": "gender",
+        "key": "gender",
         "label": "เพศ",
-        "inputType": "dropdown",
-        "classification": "sensitive"
+        "type": "dropdown",
+        "risk_level": "L2",
+        "options": [
+          "ชาย",
+          "หญิง",
+          "ไม่ระบุ",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "pronouns",
+        "key": "pronouns",
         "label": "สรรพนาม",
-        "inputType": "dropdown_or_text",
-        "classification": "personal"
+        "type": "select_text",
+        "risk_level": "L2",
+        "options": [
+          "เขา/เขา",
+          "เธอ/เธอ",
+          "พวกเขา/พวกเขา",
+          "ใช้ชื่อแทนสรรพนาม",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "nationality",
+        "key": "nationality",
         "label": "สัญชาติ",
-        "inputType": "dropdown",
-        "classification": "personal"
+        "type": "dropdown",
+        "risk_level": "L2",
+        "options": [
+          "ไทย",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "ethnicity",
+        "key": "ethnicity",
         "label": "เชื้อชาติ",
-        "inputType": "dropdown_or_text",
-        "classification": "special_category"
+        "type": "select_text",
+        "risk_level": "L2",
+        "options": [
+          "ไทย",
+          "จีน",
+          "มลายู",
+          "อื่น ๆ",
+          "ไม่ประสงค์ระบุ"
+        ]
       },
       {
-        "id": "religion",
+        "key": "religion",
         "label": "ศาสนา",
-        "inputType": "dropdown_optional",
-        "classification": "special_category"
+        "type": "dropdown",
+        "risk_level": "L2",
+        "options": [
+          "พุทธ",
+          "คริสต์",
+          "อิสลาม",
+          "ฮินดู",
+          "อื่น ๆ",
+          "ไม่ประสงค์ระบุ"
+        ]
       },
       {
-        "id": "marital_status",
+        "key": "marital_status",
         "label": "สถานภาพสมรส",
-        "inputType": "radio",
-        "classification": "sensitive"
+        "type": "radio",
+        "risk_level": "L2",
+        "options": [
+          "โสด",
+          "สมรส",
+          "หย่าร้าง",
+          "หม้าย",
+          "แยกกันอยู่",
+          "ไม่ประสงค์ระบุ"
+        ]
       },
       {
-        "id": "languages_spoken",
+        "key": "languages",
         "label": "ภาษาที่ใช้",
-        "inputType": "checkbox",
-        "classification": "personal"
+        "type": "checkbox",
+        "risk_level": "L2",
+        "options": [
+          "ไทย",
+          "อังกฤษ",
+          "จีน",
+          "ญี่ปุ่น",
+          "เกาหลี",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "introduction",
+        "key": "introduction",
         "label": "คำแนะนำตัว",
-        "inputType": "textarea",
-        "classification": "personal"
+        "type": "textarea",
+        "risk_level": "L2"
       },
       {
-        "id": "personality_traits",
+        "key": "personality_traits",
         "label": "ลักษณะนิสัย",
-        "inputType": "checkbox",
-        "classification": "personal"
+        "type": "checkbox",
+        "risk_level": "L2",
+        "options": [
+          "เป็นมิตร",
+          "รอบคอบ",
+          "ชอบเข้าสังคม",
+          "รักความสงบ",
+          "สร้างสรรค์",
+          "มีความเป็นผู้นำ",
+          "ปรับตัวเก่ง",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "likes",
+        "key": "likes",
         "label": "สิ่งที่ชอบ",
-        "inputType": "tag",
-        "classification": "personal"
+        "type": "tags",
+        "risk_level": "L2"
       },
       {
-        "id": "dislikes",
+        "key": "dislikes",
         "label": "สิ่งที่ไม่ชอบ",
-        "inputType": "tag",
-        "classification": "personal"
+        "type": "tags",
+        "risk_level": "L2"
       }
-    ],
-    "sortOrder": 1
+    ]
   },
   {
-    "id": "contact",
-    "th": "ข้อมูลการติดต่อ",
-    "en": "Contact Information",
+    "key": "contact",
+    "title": "ข้อมูลการติดต่อ",
+    "title_en": "Contact Information",
+    "risk_level": "L2",
     "fields": [
       {
-        "id": "email",
-        "label": "อีเมล",
-        "inputType": "email",
-        "classification": "basic"
+        "key": "email",
+        "label": "อีเมลสำหรับติดต่อ (แยกจากอีเมลเข้าสู่ระบบ)",
+        "type": "email",
+        "risk_level": "L2"
       },
       {
-        "id": "phone",
+        "key": "phone",
         "label": "เบอร์โทรศัพท์",
-        "inputType": "phone",
-        "classification": "sensitive"
+        "type": "phone",
+        "risk_level": "L2"
       },
       {
-        "id": "secondary_phone",
+        "key": "alternate_phone",
         "label": "เบอร์โทรศัพท์สำรอง",
-        "inputType": "phone",
-        "classification": "sensitive"
+        "type": "phone",
+        "risk_level": "L2"
       },
       {
-        "id": "line_id",
+        "key": "line_id",
         "label": "LINE ID",
-        "inputType": "text",
-        "classification": "personal"
+        "type": "text",
+        "risk_level": "L2"
       },
       {
-        "id": "facebook_url",
+        "key": "facebook",
         "label": "Facebook",
-        "inputType": "url",
-        "classification": "personal"
+        "type": "url",
+        "risk_level": "L2"
       },
       {
-        "id": "instagram_url",
+        "key": "instagram",
         "label": "Instagram",
-        "inputType": "url",
-        "classification": "personal"
+        "type": "url",
+        "risk_level": "L2"
       },
       {
-        "id": "tiktok_url",
+        "key": "tiktok",
         "label": "TikTok",
-        "inputType": "url",
-        "classification": "personal"
+        "type": "url",
+        "risk_level": "L2"
       },
       {
-        "id": "personal_website",
+        "key": "website",
         "label": "เว็บไซต์ส่วนตัว",
-        "inputType": "url",
-        "classification": "personal"
+        "type": "url",
+        "risk_level": "L2"
       },
       {
-        "id": "current_address",
+        "key": "current_address",
         "label": "ที่อยู่ปัจจุบัน",
-        "inputType": "textarea",
-        "classification": "sensitive"
+        "type": "textarea",
+        "risk_level": "L2"
       },
       {
-        "id": "province",
+        "key": "province",
         "label": "จังหวัด",
-        "inputType": "dropdown",
-        "classification": "personal"
+        "type": "dropdown",
+        "risk_level": "L2",
+        "options": [
+          "กรุงเทพมหานคร",
+          "กระบี่",
+          "กาญจนบุรี",
+          "กาฬสินธุ์",
+          "กำแพงเพชร",
+          "ขอนแก่น",
+          "จันทบุรี",
+          "ฉะเชิงเทรา",
+          "ชลบุรี",
+          "ชัยนาท",
+          "ชัยภูมิ",
+          "ชุมพร",
+          "เชียงราย",
+          "เชียงใหม่",
+          "ตรัง",
+          "ตราด",
+          "ตาก",
+          "นครนายก",
+          "นครปฐม",
+          "นครพนม",
+          "นครราชสีมา",
+          "นครศรีธรรมราช",
+          "นครสวรรค์",
+          "นนทบุรี",
+          "นราธิวาส",
+          "น่าน",
+          "บึงกาฬ",
+          "บุรีรัมย์",
+          "ปทุมธานี",
+          "ประจวบคีรีขันธ์",
+          "ปราจีนบุรี",
+          "ปัตตานี",
+          "พระนครศรีอยุธยา",
+          "พะเยา",
+          "พังงา",
+          "พัทลุง",
+          "พิจิตร",
+          "พิษณุโลก",
+          "เพชรบุรี",
+          "เพชรบูรณ์",
+          "แพร่",
+          "ภูเก็ต",
+          "มหาสารคาม",
+          "มุกดาหาร",
+          "แม่ฮ่องสอน",
+          "ยโสธร",
+          "ยะลา",
+          "ร้อยเอ็ด",
+          "ระนอง",
+          "ระยอง",
+          "ราชบุรี",
+          "ลพบุรี",
+          "ลำปาง",
+          "ลำพูน",
+          "เลย",
+          "ศรีสะเกษ",
+          "สกลนคร",
+          "สงขลา",
+          "สตูล",
+          "สมุทรปราการ",
+          "สมุทรสงคราม",
+          "สมุทรสาคร",
+          "สระแก้ว",
+          "สระบุรี",
+          "สิงห์บุรี",
+          "สุโขทัย",
+          "สุพรรณบุรี",
+          "สุราษฎร์ธานี",
+          "สุรินทร์",
+          "หนองคาย",
+          "หนองบัวลำภู",
+          "อ่างทอง",
+          "อำนาจเจริญ",
+          "อุดรธานี",
+          "อุตรดิตถ์",
+          "อุทัยธานี",
+          "อุบลราชธานี"
+        ]
       },
       {
-        "id": "district",
+        "key": "district",
         "label": "อำเภอ",
-        "inputType": "dropdown",
-        "classification": "personal"
+        "type": "dropdown",
+        "risk_level": "L2",
+        "options": [
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "subdistrict",
+        "key": "subdistrict",
         "label": "ตำบล",
-        "inputType": "dropdown",
-        "classification": "personal"
+        "type": "dropdown",
+        "risk_level": "L2",
+        "options": [
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "postal_code",
+        "key": "postal_code",
         "label": "รหัสไปรษณีย์",
-        "inputType": "number",
-        "classification": "personal"
+        "type": "number",
+        "risk_level": "L2"
       },
       {
-        "id": "country",
+        "key": "country",
         "label": "ประเทศ",
-        "inputType": "dropdown",
-        "classification": "personal"
+        "type": "dropdown",
+        "risk_level": "L2",
+        "options": [
+          "ประเทศไทย",
+          "มาเลเซีย",
+          "สิงคโปร์",
+          "อินโดนีเซีย",
+          "เวียดนาม",
+          "ฟิลิปปินส์",
+          "จีน",
+          "ญี่ปุ่น",
+          "เกาหลีใต้",
+          "อินเดีย",
+          "ออสเตรเลีย",
+          "นิวซีแลนด์",
+          "สหรัฐอเมริกา",
+          "แคนาดา",
+          "สหราชอาณาจักร",
+          "ฝรั่งเศส",
+          "เยอรมนี",
+          "สวิตเซอร์แลนด์",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "preferred_contact_method",
+        "key": "preferred_contact_channel",
         "label": "ช่องทางติดต่อที่สะดวก",
-        "inputType": "radio",
-        "classification": "personal"
+        "type": "radio",
+        "risk_level": "L2",
+        "options": [
+          "โทรศัพท์",
+          "อีเมล",
+          "LINE",
+          "SMS",
+          "อื่น ๆ"
+        ]
       }
-    ],
-    "sortOrder": 2
+    ]
   },
   {
-    "id": "family",
-    "th": "ข้อมูลครอบครัว",
-    "en": "Family Information",
+    "key": "family",
+    "title": "ข้อมูลครอบครัว",
+    "title_en": "Family Information",
+    "risk_level": "L3",
     "fields": [
       {
-        "id": "family_status",
+        "key": "family_status",
         "label": "สถานภาพครอบครัว",
-        "inputType": "dropdown",
-        "classification": "sensitive"
+        "type": "dropdown",
+        "risk_level": "L3",
+        "options": [
+          "อยู่กับครอบครัว",
+          "อยู่คนเดียว",
+          "อยู่กับคู่สมรส",
+          "อยู่กับญาติ",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "family_member_count",
+        "key": "family_member_count",
         "label": "จำนวนสมาชิกในครอบครัว",
-        "inputType": "number",
-        "classification": "sensitive"
+        "type": "number",
+        "risk_level": "L3"
       },
       {
-        "id": "father_name",
+        "key": "father_name",
         "label": "ชื่อบิดา",
-        "inputType": "text",
-        "classification": "sensitive"
+        "type": "text",
+        "risk_level": "L3"
       },
       {
-        "id": "father_occupation",
+        "key": "father_occupation",
         "label": "อาชีพบิดา",
-        "inputType": "text",
-        "classification": "sensitive"
+        "type": "text",
+        "risk_level": "L3"
       },
       {
-        "id": "mother_name",
+        "key": "mother_name",
         "label": "ชื่อมารดา",
-        "inputType": "text",
-        "classification": "sensitive"
+        "type": "text",
+        "risk_level": "L3"
       },
       {
-        "id": "mother_occupation",
+        "key": "mother_occupation",
         "label": "อาชีพมารดา",
-        "inputType": "text",
-        "classification": "sensitive"
+        "type": "text",
+        "risk_level": "L3"
       },
       {
-        "id": "sibling_count",
+        "key": "siblings_count",
         "label": "จำนวนพี่น้อง",
-        "inputType": "number",
-        "classification": "sensitive"
+        "type": "number",
+        "risk_level": "L3"
       },
       {
-        "id": "birth_order",
+        "key": "birth_order",
         "label": "ลำดับการเป็นบุตร",
-        "inputType": "number",
-        "classification": "sensitive"
+        "type": "number",
+        "risk_level": "L3"
       },
       {
-        "id": "spouse_information",
+        "key": "spouse_information",
         "label": "ข้อมูลคู่สมรส",
-        "inputType": "text",
-        "classification": "sensitive"
+        "type": "text",
+        "risk_level": "L3"
       },
       {
-        "id": "child_count",
+        "key": "children_count",
         "label": "จำนวนบุตร",
-        "inputType": "number",
-        "classification": "sensitive"
+        "type": "number",
+        "risk_level": "L3"
       },
       {
-        "id": "cohabitants",
+        "key": "living_with",
         "label": "บุคคลที่อาศัยอยู่ด้วย",
-        "inputType": "text",
-        "classification": "sensitive"
+        "type": "text",
+        "risk_level": "L3"
       },
       {
-        "id": "emergency_contact",
+        "key": "emergency_contact",
         "label": "ผู้ติดต่อฉุกเฉิน",
-        "inputType": "text",
-        "classification": "sensitive"
+        "type": "text",
+        "risk_level": "L3"
       },
       {
-        "id": "emergency_phone",
+        "key": "emergency_phone",
         "label": "เบอร์โทรศัพท์ผู้ติดต่อฉุกเฉิน",
-        "inputType": "phone",
-        "classification": "sensitive"
+        "type": "phone",
+        "risk_level": "L3"
       },
       {
-        "id": "emergency_relationship",
+        "key": "emergency_relationship",
         "label": "ความสัมพันธ์กับผู้ติดต่อฉุกเฉิน",
-        "inputType": "dropdown",
-        "classification": "sensitive"
+        "type": "dropdown",
+        "risk_level": "L3",
+        "options": [
+          "บิดา/มารดา",
+          "คู่สมรส",
+          "บุตร",
+          "พี่น้อง",
+          "ญาติ",
+          "เพื่อน",
+          "อื่น ๆ"
+        ]
       }
-    ],
-    "sortOrder": 3
+    ]
   },
   {
-    "id": "health",
-    "th": "ข้อมูลสุขภาพและการแพทย์",
-    "en": "Health & Medical Information",
+    "key": "health",
+    "title": "ข้อมูลสุขภาพและการแพทย์",
+    "title_en": "Health & Medical Information",
+    "risk_level": "L4",
     "fields": [
       {
-        "id": "blood_type",
+        "key": "blood_type",
         "label": "กรุ๊ปเลือด",
-        "inputType": "dropdown",
-        "classification": "restricted"
+        "type": "dropdown",
+        "risk_level": "L4",
+        "options": [
+          "A",
+          "B",
+          "AB",
+          "O",
+          "ไม่ทราบ",
+          "ไม่ประสงค์ระบุ"
+        ]
       },
       {
-        "id": "height_cm",
+        "key": "height_cm",
         "label": "ส่วนสูง (cm)",
-        "inputType": "number",
-        "classification": "sensitive"
+        "type": "number",
+        "risk_level": "L4"
       },
       {
-        "id": "weight_kg",
+        "key": "weight_kg",
         "label": "น้ำหนัก (kg)",
-        "inputType": "number",
-        "classification": "sensitive"
+        "type": "number",
+        "risk_level": "L4"
       },
       {
-        "id": "chronic_conditions",
+        "key": "chronic_conditions",
         "label": "โรคประจำตัว",
-        "inputType": "textarea",
-        "classification": "restricted"
+        "type": "textarea",
+        "risk_level": "L4"
       },
       {
-        "id": "illness_history",
+        "key": "illness_history",
         "label": "ประวัติการเจ็บป่วย",
-        "inputType": "textarea",
-        "classification": "restricted"
+        "type": "textarea",
+        "risk_level": "L4"
       },
       {
-        "id": "surgery_history",
+        "key": "surgery_history",
         "label": "ประวัติการผ่าตัด",
-        "inputType": "textarea",
-        "classification": "restricted"
+        "type": "textarea",
+        "risk_level": "L4"
       },
       {
-        "id": "drug_allergies",
+        "key": "drug_allergies",
         "label": "ประวัติการแพ้ยา",
-        "inputType": "textarea",
-        "classification": "restricted"
+        "type": "textarea",
+        "risk_level": "L4"
       },
       {
-        "id": "food_allergies",
+        "key": "food_allergies",
         "label": "ประวัติการแพ้อาหาร",
-        "inputType": "textarea",
-        "classification": "restricted"
+        "type": "textarea",
+        "risk_level": "L4"
       },
       {
-        "id": "current_medications",
+        "key": "current_medications",
         "label": "ยาที่กำลังรับประทาน",
-        "inputType": "repeater",
-        "classification": "restricted"
+        "type": "repeater",
+        "risk_level": "L4"
       },
       {
-        "id": "vaccination_history",
+        "key": "vaccination_history",
         "label": "ประวัติการฉีดวัคซีน",
-        "inputType": "repeater",
-        "classification": "restricted"
+        "type": "repeater",
+        "risk_level": "L4"
       },
       {
-        "id": "treatment_history",
+        "key": "treatment_history",
         "label": "ประวัติการรักษา",
-        "inputType": "textarea",
-        "classification": "restricted"
+        "type": "textarea",
+        "risk_level": "L4"
       },
       {
-        "id": "hospital",
+        "key": "hospital",
         "label": "โรงพยาบาลที่ใช้บริการ",
-        "inputType": "text",
-        "classification": "sensitive"
+        "type": "text",
+        "risk_level": "L4"
       },
       {
-        "id": "personal_physician",
+        "key": "personal_doctor",
         "label": "แพทย์ประจำตัว",
-        "inputType": "text",
-        "classification": "sensitive"
+        "type": "text",
+        "risk_level": "L4"
       },
       {
-        "id": "healthcare_entitlement",
+        "key": "medical_entitlement",
         "label": "สิทธิการรักษา",
-        "inputType": "dropdown",
-        "classification": "restricted"
+        "type": "dropdown",
+        "risk_level": "L4",
+        "options": [
+          "บัตรทอง",
+          "ประกันสังคม",
+          "สิทธิข้าราชการ",
+          "ประกันเอกชน",
+          "ชำระเอง",
+          "อื่น ๆ",
+          "ไม่ประสงค์ระบุ"
+        ]
       },
       {
-        "id": "health_insurance",
+        "key": "health_insurance",
         "label": "ประกันสุขภาพ",
-        "inputType": "text",
-        "classification": "sensitive"
+        "type": "text",
+        "risk_level": "L4"
       },
       {
-        "id": "exercise_frequency",
+        "key": "exercise_type",
         "label": "การออกกำลังกาย",
-        "inputType": "dropdown",
-        "classification": "personal"
+        "type": "dropdown",
+        "risk_level": "L4",
+        "options": [
+          "ไม่ออกกำลังกาย",
+          "เดิน",
+          "วิ่ง",
+          "ฟิตเนส",
+          "ว่ายน้ำ",
+          "โยคะ",
+          "กีฬา",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "average_sleep_hours",
+        "key": "average_sleep_hours",
         "label": "ชั่วโมงการนอนเฉลี่ย",
-        "inputType": "number",
-        "classification": "sensitive"
+        "type": "number",
+        "risk_level": "L4"
       },
       {
-        "id": "dietary_habits",
+        "key": "eating_habits",
         "label": "พฤติกรรมการรับประทานอาหาร",
-        "inputType": "checkbox",
-        "classification": "sensitive"
+        "type": "checkbox",
+        "risk_level": "L4",
+        "options": [
+          "รับประทานอาหารครบมื้อ",
+          "รับประทานอาหารไม่เป็นเวลา",
+          "ควบคุมอาหาร",
+          "รับประทานอาหารเสริม",
+          "อื่น ๆ",
+          "ไม่ประสงค์ระบุ"
+        ]
       },
       {
-        "id": "health_restrictions",
+        "key": "health_limitations",
         "label": "ข้อจำกัดด้านสุขภาพ",
-        "inputType": "textarea",
-        "classification": "restricted"
+        "type": "textarea",
+        "risk_level": "L4"
       },
       {
-        "id": "mental_health_notes",
+        "key": "mental_health_notes",
         "label": "ข้อมูลสุขภาพจิตที่ต้องการบันทึก",
-        "inputType": "textarea",
-        "classification": "restricted"
+        "type": "textarea",
+        "risk_level": "L4"
       }
-    ],
-    "sortOrder": 4
+    ]
   },
   {
-    "id": "education",
-    "th": "ข้อมูลการศึกษา",
-    "en": "Education Information",
+    "key": "education",
+    "title": "ข้อมูลการศึกษา",
+    "title_en": "Education Information",
+    "risk_level": "L2",
     "fields": [
       {
-        "id": "highest_education",
+        "key": "highest_education",
         "label": "ระดับการศึกษาสูงสุด",
-        "inputType": "dropdown",
-        "classification": "personal"
+        "type": "dropdown",
+        "risk_level": "L2",
+        "options": [
+          "ประถมศึกษา",
+          "มัธยมศึกษาตอนต้น",
+          "มัธยมศึกษาตอนปลาย",
+          "ปวช.",
+          "ปวส.",
+          "อนุปริญญา",
+          "ปริญญาตรี",
+          "ปริญญาโท",
+          "ปริญญาเอก",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "institution_name",
+        "key": "institution",
         "label": "ชื่อสถานศึกษา",
-        "inputType": "text",
-        "classification": "personal"
+        "type": "text",
+        "risk_level": "L2"
       },
       {
-        "id": "faculty",
+        "key": "faculty",
         "label": "คณะ",
-        "inputType": "text",
-        "classification": "personal"
+        "type": "text",
+        "risk_level": "L2"
       },
       {
-        "id": "major_field",
+        "key": "major",
         "label": "สาขาวิชา",
-        "inputType": "text",
-        "classification": "personal"
+        "type": "text",
+        "risk_level": "L2"
       },
       {
-        "id": "major_subject",
+        "key": "concentration",
         "label": "วิชาเอก",
-        "inputType": "text",
-        "classification": "personal"
+        "type": "text",
+        "risk_level": "L2"
       },
       {
-        "id": "minor_subject",
+        "key": "minor",
         "label": "วิชาโท",
-        "inputType": "text",
-        "classification": "personal"
+        "type": "text",
+        "risk_level": "L2"
       },
       {
-        "id": "education_level",
+        "key": "class_level",
         "label": "ระดับชั้น",
-        "inputType": "dropdown",
-        "classification": "personal"
+        "type": "dropdown",
+        "risk_level": "L2",
+        "options": [
+          "อนุบาล",
+          "ประถมศึกษา",
+          "มัธยมศึกษาตอนต้น",
+          "มัธยมศึกษาตอนปลาย",
+          "ปวช.",
+          "ปวส.",
+          "ปริญญาตรี",
+          "ปริญญาโท",
+          "ปริญญาเอก",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "year_level",
+        "key": "year_of_study",
         "label": "ชั้นปี",
-        "inputType": "dropdown",
-        "classification": "personal"
+        "type": "dropdown",
+        "risk_level": "L2",
+        "options": [
+          "ปี 1",
+          "ปี 2",
+          "ปี 3",
+          "ปี 4",
+          "ปี 5",
+          "ปี 6",
+          "ปี 7",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "enrollment_year",
+        "key": "enrollment_year",
         "label": "ปีที่เข้าศึกษา",
-        "inputType": "year",
-        "classification": "personal"
+        "type": "year",
+        "risk_level": "L2"
       },
       {
-        "id": "graduation_year",
+        "key": "graduation_year",
         "label": "ปีที่สำเร็จการศึกษา",
-        "inputType": "year",
-        "classification": "personal"
+        "type": "year",
+        "risk_level": "L2"
       },
       {
-        "id": "gpa",
+        "key": "gpa",
         "label": "เกรดเฉลี่ย (GPA)",
-        "inputType": "number",
-        "classification": "personal"
+        "type": "number",
+        "risk_level": "L2"
       },
       {
-        "id": "previous_education",
+        "key": "previous_education",
         "label": "ประวัติการศึกษาก่อนหน้า",
-        "inputType": "repeater",
-        "classification": "personal"
+        "type": "repeater",
+        "risk_level": "L2"
       },
       {
-        "id": "training_courses",
+        "key": "training_courses",
         "label": "หลักสูตรที่เคยอบรม",
-        "inputType": "repeater",
-        "classification": "personal"
+        "type": "repeater",
+        "risk_level": "L2"
       },
       {
-        "id": "certificates",
+        "key": "certificates",
         "label": "ใบประกาศนียบัตร",
-        "inputType": "file",
-        "classification": "sensitive"
+        "type": "file",
+        "risk_level": "L2"
       },
       {
-        "id": "language_proficiency",
+        "key": "language_proficiency",
         "label": "ความสามารถทางภาษา",
-        "inputType": "dropdown",
-        "classification": "personal"
+        "type": "dropdown",
+        "risk_level": "L2",
+        "options": [
+          "พื้นฐาน",
+          "ปานกลาง",
+          "ดี",
+          "ดีมาก",
+          "คล่องแคล่ว",
+          "เจ้าของภาษา"
+        ]
       },
       {
-        "id": "language_test_result",
+        "key": "language_test_score",
         "label": "ผลสอบภาษา",
-        "inputType": "number_or_file",
-        "classification": "personal"
+        "type": "number_file",
+        "risk_level": "L2"
       },
       {
-        "id": "academic_works",
+        "key": "academic_portfolio",
         "label": "ผลงานทางการศึกษา",
-        "inputType": "url_or_file",
-        "classification": "personal"
+        "type": "url_file",
+        "risk_level": "L2"
       },
       {
-        "id": "scholarships",
+        "key": "scholarships",
         "label": "ทุนการศึกษา",
-        "inputType": "textarea",
-        "classification": "sensitive"
+        "type": "textarea",
+        "risk_level": "L2"
       }
-    ],
-    "sortOrder": 5
+    ]
   },
   {
-    "id": "career",
-    "th": "ข้อมูลการทำงานและอาชีพ",
-    "en": "Career & Employment",
+    "key": "employment",
+    "title": "ข้อมูลการทำงานและอาชีพ",
+    "title_en": "Career & Employment",
+    "risk_level": "L3",
     "fields": [
       {
-        "id": "employment_status",
+        "key": "employment_status",
         "label": "สถานะการทำงาน",
-        "inputType": "radio",
-        "classification": "personal"
+        "type": "radio",
+        "risk_level": "L3",
+        "options": [
+          "ทำงานประจำ",
+          "ทำงานอิสระ",
+          "เจ้าของกิจการ",
+          "ว่างงาน",
+          "นักเรียน/นักศึกษา",
+          "เกษียณ",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "current_occupation",
+        "key": "current_occupation",
         "label": "อาชีพปัจจุบัน",
-        "inputType": "text",
-        "classification": "personal"
+        "type": "text",
+        "risk_level": "L3"
       },
       {
-        "id": "job_title",
+        "key": "job_title",
         "label": "ตำแหน่งงาน",
-        "inputType": "text",
-        "classification": "personal"
+        "type": "text",
+        "risk_level": "L3"
       },
       {
-        "id": "company_name",
+        "key": "company_name",
         "label": "ชื่อบริษัท",
-        "inputType": "text",
-        "classification": "personal"
+        "type": "text",
+        "risk_level": "L3"
       },
       {
-        "id": "business_type",
+        "key": "business_type",
         "label": "ประเภทธุรกิจ",
-        "inputType": "dropdown",
-        "classification": "personal"
+        "type": "dropdown",
+        "risk_level": "L3",
+        "options": [
+          "เทคโนโลยี",
+          "การเงิน",
+          "การศึกษา",
+          "สุขภาพ",
+          "ค้าปลีก",
+          "บริการ",
+          "การผลิต",
+          "เกษตรกรรม",
+          "ขนส่งและโลจิสติกส์",
+          "ท่องเที่ยว",
+          "อสังหาริมทรัพย์",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "department",
+        "key": "department",
         "label": "แผนก",
-        "inputType": "text",
-        "classification": "personal"
+        "type": "text",
+        "risk_level": "L3"
       },
       {
-        "id": "tenure_years",
+        "key": "years_of_service",
         "label": "อายุงาน",
-        "inputType": "number",
-        "classification": "personal"
+        "type": "number",
+        "risk_level": "L3"
       },
       {
-        "id": "employment_start_date",
+        "key": "start_date",
         "label": "วันที่เริ่มทำงาน",
-        "inputType": "date",
-        "classification": "personal"
+        "type": "date",
+        "risk_level": "L3"
       },
       {
-        "id": "work_arrangement",
+        "key": "work_mode",
         "label": "รูปแบบการทำงาน",
-        "inputType": "radio",
-        "classification": "personal"
+        "type": "radio",
+        "risk_level": "L3",
+        "options": [
+          "ที่สำนักงาน",
+          "ทำงานระยะไกล",
+          "Hybrid",
+          "อิสระ",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "employment_history",
+        "key": "work_history",
         "label": "ประวัติการทำงาน",
-        "inputType": "repeater",
-        "classification": "sensitive"
+        "type": "repeater",
+        "risk_level": "L3"
       },
       {
-        "id": "salary",
+        "key": "salary",
         "label": "เงินเดือน",
-        "inputType": "number",
-        "classification": "sensitive"
+        "type": "number",
+        "risk_level": "L3"
       },
       {
-        "id": "work_skills",
+        "key": "work_skills",
         "label": "ทักษะในการทำงาน",
-        "inputType": "tag",
-        "classification": "personal"
+        "type": "tags",
+        "risk_level": "L3"
       },
       {
-        "id": "career_goals",
+        "key": "career_goals",
         "label": "เป้าหมายในอาชีพ",
-        "inputType": "textarea",
-        "classification": "personal"
+        "type": "textarea",
+        "risk_level": "L3"
       },
       {
-        "id": "career_interests",
+        "key": "career_interests",
         "label": "อาชีพที่สนใจ",
-        "inputType": "checkbox",
-        "classification": "personal"
+        "type": "checkbox",
+        "risk_level": "L3",
+        "options": [
+          "พนักงานประจำ",
+          "ผู้ประกอบการ",
+          "Freelance",
+          "งานราชการ",
+          "นักวิจัย",
+          "งานด้านเทคโนโลยี",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "resume",
+        "key": "resume",
         "label": "Resume",
-        "inputType": "file",
-        "classification": "sensitive"
+        "type": "file",
+        "risk_level": "L3"
       },
       {
-        "id": "portfolio",
+        "key": "portfolio",
         "label": "Portfolio",
-        "inputType": "url_or_file",
-        "classification": "personal"
+        "type": "url_file",
+        "risk_level": "L3"
       },
       {
-        "id": "employment_certificate",
+        "key": "employment_certificate",
         "label": "หนังสือรับรองการทำงาน",
-        "inputType": "file",
-        "classification": "sensitive"
+        "type": "file",
+        "risk_level": "L3"
       }
-    ],
-    "sortOrder": 6
+    ]
   },
   {
-    "id": "financial",
-    "th": "ข้อมูลทางการเงิน",
-    "en": "Financial Information",
+    "key": "financial",
+    "title": "ข้อมูลทางการเงิน",
+    "title_en": "Financial Information",
+    "risk_level": "L4",
     "fields": [
       {
-        "id": "monthly_income",
+        "key": "monthly_income",
         "label": "รายได้ต่อเดือน",
-        "inputType": "number",
-        "classification": "restricted"
+        "type": "number",
+        "risk_level": "L4"
       },
       {
-        "id": "additional_income",
+        "key": "additional_income",
         "label": "รายได้เสริม",
-        "inputType": "number",
-        "classification": "restricted"
+        "type": "number",
+        "risk_level": "L4"
       },
       {
-        "id": "monthly_expenses",
+        "key": "monthly_expenses",
         "label": "ค่าใช้จ่ายต่อเดือน",
-        "inputType": "number",
-        "classification": "restricted"
+        "type": "number",
+        "risk_level": "L4"
       },
       {
-        "id": "recurring_expenses",
+        "key": "recurring_expenses",
         "label": "ค่าใช้จ่ายประจำ",
-        "inputType": "repeater",
-        "classification": "restricted"
+        "type": "repeater",
+        "risk_level": "L4"
       },
       {
-        "id": "savings",
+        "key": "savings",
         "label": "เงินออม",
-        "inputType": "number",
-        "classification": "restricted"
+        "type": "number",
+        "risk_level": "L4"
       },
       {
-        "id": "investments",
+        "key": "investments",
         "label": "เงินลงทุน",
-        "inputType": "number",
-        "classification": "restricted"
+        "type": "number",
+        "risk_level": "L4"
       },
       {
-        "id": "investment_types",
+        "key": "investment_types",
         "label": "ประเภทการลงทุน",
-        "inputType": "checkbox",
-        "classification": "restricted"
+        "type": "checkbox",
+        "risk_level": "L4",
+        "options": [
+          "หุ้น",
+          "กองทุนรวม",
+          "พันธบัตร",
+          "อสังหาริมทรัพย์",
+          "ทองคำ",
+          "สินทรัพย์ดิจิทัล",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "liabilities",
+        "key": "debts",
         "label": "หนี้สิน",
-        "inputType": "number",
-        "classification": "restricted"
+        "type": "number",
+        "risk_level": "L4"
       },
       {
-        "id": "savings_goals",
+        "key": "savings_goals",
         "label": "เป้าหมายการออม",
-        "inputType": "textarea",
-        "classification": "sensitive"
+        "type": "textarea",
+        "risk_level": "L4"
       },
       {
-        "id": "financial_goals",
+        "key": "financial_goals",
         "label": "เป้าหมายทางการเงิน",
-        "inputType": "textarea",
-        "classification": "sensitive"
+        "type": "textarea",
+        "risk_level": "L4"
       },
       {
-        "id": "account_types",
+        "key": "bank_account_types",
         "label": "ประเภทบัญชีที่ใช้",
-        "inputType": "checkbox",
-        "classification": "restricted"
+        "type": "checkbox",
+        "risk_level": "L4",
+        "options": [
+          "ออมทรัพย์",
+          "กระแสรายวัน",
+          "ฝากประจำ",
+          "เงินฝากสกุลต่างประเทศ",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "currency",
+        "key": "currency",
         "label": "สกุลเงินที่ใช้",
-        "inputType": "dropdown",
-        "classification": "personal"
+        "type": "dropdown",
+        "risk_level": "L4",
+        "options": [
+          "THB - บาทไทย",
+          "USD - ดอลลาร์สหรัฐ",
+          "EUR - ยูโร",
+          "GBP - ปอนด์สเตอร์ลิง",
+          "JPY - เยนญี่ปุ่น",
+          "CNY - หยวนจีน",
+          "SGD - ดอลลาร์สิงคโปร์",
+          "MYR - ริงกิตมาเลเซีย",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "insurance_types",
+        "key": "insurance_types",
         "label": "ประเภทประกัน",
-        "inputType": "checkbox",
-        "classification": "sensitive"
+        "type": "checkbox",
+        "risk_level": "L4",
+        "options": [
+          "ประกันชีวิต",
+          "ประกันสุขภาพ",
+          "ประกันอุบัติเหตุ",
+          "ประกันรถยนต์",
+          "ประกันทรัพย์สิน",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "installment_obligations",
+        "key": "installments",
         "label": "ภาระผ่อนชำระ",
-        "inputType": "repeater",
-        "classification": "restricted"
+        "type": "repeater",
+        "risk_level": "L4"
       }
-    ],
-    "sortOrder": 7
+    ]
   },
   {
-    "id": "skills",
-    "th": "ข้อมูลทักษะและความสามารถ",
-    "en": "Skills & Abilities",
+    "key": "skills",
+    "title": "ข้อมูลทักษะและความสามารถ",
+    "title_en": "Skills & Abilities",
+    "risk_level": "L1",
     "fields": [
       {
-        "id": "computer_skills",
+        "key": "computer_skills",
         "label": "ทักษะด้านคอมพิวเตอร์",
-        "inputType": "tag",
-        "classification": "personal"
+        "type": "tags",
+        "risk_level": "L1"
       },
       {
-        "id": "language_skills",
+        "key": "language_skills",
         "label": "ทักษะด้านภาษา",
-        "inputType": "repeater",
-        "classification": "personal"
+        "type": "repeater",
+        "risk_level": "L1"
       },
       {
-        "id": "communication_skill",
+        "key": "communication_skill",
         "label": "ทักษะการสื่อสาร",
-        "inputType": "rating_or_dropdown",
-        "classification": "personal"
+        "type": "rating",
+        "risk_level": "L1",
+        "options": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ]
       },
       {
-        "id": "teamwork_skill",
+        "key": "teamwork_skill",
         "label": "ทักษะการทำงานเป็นทีม",
-        "inputType": "rating_or_dropdown",
-        "classification": "personal"
+        "type": "rating",
+        "risk_level": "L1",
+        "options": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ]
       },
       {
-        "id": "problem_solving_skill",
+        "key": "problem_solving_skill",
         "label": "ทักษะการแก้ปัญหา",
-        "inputType": "rating_or_dropdown",
-        "classification": "personal"
+        "type": "rating",
+        "risk_level": "L1",
+        "options": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ]
       },
       {
-        "id": "technical_skills",
+        "key": "technical_skills",
         "label": "ทักษะด้านเทคนิค",
-        "inputType": "tag",
-        "classification": "personal"
+        "type": "tags",
+        "risk_level": "L1"
       },
       {
-        "id": "artistic_skills",
+        "key": "art_skills",
         "label": "ทักษะด้านศิลปะ",
-        "inputType": "tag",
-        "classification": "personal"
+        "type": "tags",
+        "risk_level": "L1"
       },
       {
-        "id": "sports_skills",
+        "key": "sports_skills",
         "label": "ทักษะด้านกีฬา",
-        "inputType": "tag",
-        "classification": "personal"
+        "type": "tags",
+        "risk_level": "L1"
       },
       {
-        "id": "software_skills",
+        "key": "software_skills",
         "label": "โปรแกรมที่ใช้งานได้",
-        "inputType": "tag",
-        "classification": "personal"
+        "type": "tags",
+        "risk_level": "L1"
       },
       {
-        "id": "tool_skills",
+        "key": "tools_skills",
         "label": "เครื่องมือที่ใช้งานได้",
-        "inputType": "tag",
-        "classification": "personal"
+        "type": "tags",
+        "risk_level": "L1"
       },
       {
-        "id": "special_abilities",
+        "key": "special_abilities",
         "label": "ความสามารถพิเศษ",
-        "inputType": "textarea",
-        "classification": "personal"
+        "type": "textarea",
+        "risk_level": "L1"
       },
       {
-        "id": "skill_certificates",
+        "key": "skill_certificates",
         "label": "ใบรับรองทักษะ",
-        "inputType": "file",
-        "classification": "personal"
+        "type": "file",
+        "risk_level": "L1"
       },
       {
-        "id": "expertise_level",
+        "key": "expertise_level",
         "label": "ระดับความเชี่ยวชาญ",
-        "inputType": "dropdown",
-        "classification": "personal"
+        "type": "dropdown",
+        "risk_level": "L1",
+        "options": [
+          "เริ่มต้น",
+          "พื้นฐาน",
+          "ปานกลาง",
+          "เชี่ยวชาญ",
+          "ผู้เชี่ยวชาญ"
+        ]
       },
       {
-        "id": "work_samples",
+        "key": "work_samples",
         "label": "ตัวอย่างผลงาน",
-        "inputType": "url_or_file",
-        "classification": "personal"
+        "type": "url_file",
+        "risk_level": "L1"
       }
-    ],
-    "sortOrder": 8
+    ]
   },
   {
-    "id": "interests",
-    "th": "ข้อมูลความสนใจและงานอดิเรก",
-    "en": "Interests & Hobbies",
+    "key": "interests",
+    "title": "ข้อมูลความสนใจและงานอดิเรก",
+    "title_en": "Interests & Hobbies",
+    "risk_level": "L1",
     "fields": [
       {
-        "id": "hobbies",
+        "key": "hobbies",
         "label": "งานอดิเรก",
-        "inputType": "checkbox",
-        "classification": "personal"
+        "type": "checkbox",
+        "risk_level": "L1",
+        "options": [
+          "อ่านหนังสือ",
+          "ทำอาหาร",
+          "ถ่ายภาพ",
+          "ท่องเที่ยว",
+          "ปลูกต้นไม้",
+          "ฟังเพลง",
+          "เล่นเกม",
+          "ออกกำลังกาย",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "favorite_sports",
+        "key": "favorite_sports",
         "label": "กีฬาที่ชอบ",
-        "inputType": "checkbox",
-        "classification": "personal"
+        "type": "checkbox",
+        "risk_level": "L1",
+        "options": [
+          "ฟุตบอล",
+          "แบดมินตัน",
+          "ว่ายน้ำ",
+          "วิ่ง",
+          "บาสเกตบอล",
+          "วอลเลย์บอล",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "favorite_music",
+        "key": "favorite_music",
         "label": "เพลงที่ชอบ",
-        "inputType": "text",
-        "classification": "personal"
+        "type": "text",
+        "risk_level": "L1"
       },
       {
-        "id": "favorite_music_genres",
+        "key": "music_genres",
         "label": "แนวเพลงที่ชอบ",
-        "inputType": "checkbox",
-        "classification": "personal"
+        "type": "checkbox",
+        "risk_level": "L1",
+        "options": [
+          "Pop",
+          "Rock",
+          "Jazz",
+          "Classical",
+          "Hip-hop",
+          "ลูกทุ่ง",
+          "ลูกกรุง",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "favorite_movies",
+        "key": "favorite_movies",
         "label": "ภาพยนตร์ที่ชอบ",
-        "inputType": "text",
-        "classification": "personal"
+        "type": "text",
+        "risk_level": "L1"
       },
       {
-        "id": "favorite_book_genres",
+        "key": "book_genres",
         "label": "ประเภทหนังสือที่ชอบ",
-        "inputType": "checkbox",
-        "classification": "personal"
+        "type": "checkbox",
+        "risk_level": "L1",
+        "options": [
+          "นิยาย",
+          "ธุรกิจ",
+          "วิทยาศาสตร์",
+          "ประวัติศาสตร์",
+          "พัฒนาตนเอง",
+          "การเงิน",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "games_played",
+        "key": "games",
         "label": "เกมที่เล่น",
-        "inputType": "tag",
-        "classification": "personal"
+        "type": "tags",
+        "risk_level": "L1"
       },
       {
-        "id": "favorite_foods",
+        "key": "favorite_foods",
         "label": "อาหารที่ชอบ",
-        "inputType": "tag",
-        "classification": "personal"
+        "type": "tags",
+        "risk_level": "L1"
       },
       {
-        "id": "favorite_drinks",
+        "key": "favorite_drinks",
         "label": "เครื่องดื่มที่ชอบ",
-        "inputType": "tag",
-        "classification": "personal"
+        "type": "tags",
+        "risk_level": "L1"
       },
       {
-        "id": "favorite_animals",
+        "key": "favorite_animals",
         "label": "สัตว์ที่ชอบ",
-        "inputType": "checkbox",
-        "classification": "personal"
+        "type": "checkbox",
+        "risk_level": "L1",
+        "options": [
+          "สุนัข",
+          "แมว",
+          "นก",
+          "ปลา",
+          "กระต่าย",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "favorite_places",
+        "key": "favorite_places",
         "label": "สถานที่ที่ชอบ",
-        "inputType": "textarea",
-        "classification": "personal"
+        "type": "textarea",
+        "risk_level": "L1"
       },
       {
-        "id": "free_time_activities",
+        "key": "free_time_activities",
         "label": "กิจกรรมยามว่าง",
-        "inputType": "textarea",
-        "classification": "personal"
+        "type": "textarea",
+        "risk_level": "L1"
       },
       {
-        "id": "favorite_people",
+        "key": "favorite_people",
         "label": "บุคคลที่ชื่นชอบ",
-        "inputType": "text",
-        "classification": "personal"
+        "type": "text",
+        "risk_level": "L1"
       },
       {
-        "id": "special_interests",
+        "key": "special_interests",
         "label": "สิ่งที่สนใจเป็นพิเศษ",
-        "inputType": "tag",
-        "classification": "personal"
+        "type": "tags",
+        "risk_level": "L1"
       }
-    ],
-    "sortOrder": 9
+    ]
   },
   {
-    "id": "lifestyle",
-    "th": "ข้อมูลไลฟ์สไตล์และพฤติกรรม",
-    "en": "Lifestyle & Habits",
+    "key": "lifestyle",
+    "title": "ข้อมูลไลฟ์สไตล์และพฤติกรรม",
+    "title_en": "Lifestyle & Habits",
+    "risk_level": "L3",
     "fields": [
       {
-        "id": "wake_up_time",
+        "key": "wake_up_time",
         "label": "เวลาตื่นนอน",
-        "inputType": "time",
-        "classification": "personal"
+        "type": "time",
+        "risk_level": "L3"
       },
       {
-        "id": "sleep_time",
+        "key": "sleep_time",
         "label": "เวลานอน",
-        "inputType": "time",
-        "classification": "personal"
+        "type": "time",
+        "risk_level": "L3"
       },
       {
-        "id": "work_or_study_time",
+        "key": "work_study_time",
         "label": "เวลาทำงานหรือเรียน",
-        "inputType": "time",
-        "classification": "personal"
+        "type": "time",
+        "risk_level": "L3"
       },
       {
-        "id": "lifestyle_pattern",
+        "key": "lifestyle_type",
         "label": "รูปแบบการใช้ชีวิต",
-        "inputType": "dropdown",
-        "classification": "personal"
+        "type": "dropdown",
+        "risk_level": "L3",
+        "options": [
+          "เรียบง่าย",
+          "เร่งรีบ",
+          "ยืดหยุ่น",
+          "ชอบเข้าสังคม",
+          "ชอบความสงบ",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "weekly_exercise",
+        "key": "weekly_exercise",
         "label": "การออกกำลังกายต่อสัปดาห์",
-        "inputType": "dropdown",
-        "classification": "personal"
+        "type": "dropdown",
+        "risk_level": "L3",
+        "options": [
+          "ไม่ออกกำลังกาย",
+          "1–2 วัน/สัปดาห์",
+          "3–4 วัน/สัปดาห์",
+          "5 วันขึ้นไป/สัปดาห์"
+        ]
       },
       {
-        "id": "diet_types",
+        "key": "diet_types",
         "label": "รูปแบบอาหาร",
-        "inputType": "checkbox",
-        "classification": "personal"
+        "type": "checkbox",
+        "risk_level": "L3",
+        "options": [
+          "อาหารทั่วไป",
+          "มังสวิรัติ",
+          "วีแกน",
+          "ฮาลาล",
+          "คีโต",
+          "เจ",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "eating_behavior",
+        "key": "eating_behavior",
         "label": "พฤติกรรมการรับประทานอาหาร",
-        "inputType": "textarea",
-        "classification": "sensitive"
+        "type": "textarea",
+        "risk_level": "L3"
       },
       {
-        "id": "daily_transport",
+        "key": "daily_transport",
         "label": "การเดินทางประจำวัน",
-        "inputType": "dropdown",
-        "classification": "personal"
+        "type": "dropdown",
+        "risk_level": "L3",
+        "options": [
+          "รถยนต์",
+          "รถจักรยานยนต์",
+          "รถโดยสารสาธารณะ",
+          "รถไฟฟ้า/รถไฟ",
+          "เดิน",
+          "จักรยาน",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "leisure_time",
+        "key": "free_time_use",
         "label": "การใช้เวลาว่าง",
-        "inputType": "textarea",
-        "classification": "personal"
+        "type": "textarea",
+        "risk_level": "L3"
       },
       {
-        "id": "technology_habits",
+        "key": "technology_habits",
         "label": "พฤติกรรมการใช้เทคโนโลยี",
-        "inputType": "dropdown",
-        "classification": "personal"
+        "type": "dropdown",
+        "risk_level": "L3",
+        "options": [
+          "ใช้งานพื้นฐาน",
+          "ใช้งานเป็นประจำ",
+          "ใช้งานขั้นสูง",
+          "ใช้งานเพื่อการทำงาน",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "smoking",
+        "key": "smoking",
         "label": "การสูบบุหรี่",
-        "inputType": "radio_optional",
-        "classification": "sensitive"
+        "type": "radio_decline",
+        "risk_level": "L3",
+        "options": [
+          "สูบ",
+          "ไม่สูบ",
+          "เคยสูบ",
+          "ไม่ประสงค์ระบุ"
+        ]
       },
       {
-        "id": "alcohol_use",
+        "key": "alcohol",
         "label": "การดื่มเครื่องดื่มแอลกอฮอล์",
-        "inputType": "radio_optional",
-        "classification": "sensitive"
+        "type": "radio_decline",
+        "risk_level": "L3",
+        "options": [
+          "ดื่ม",
+          "ไม่ดื่ม",
+          "ดื่มเป็นบางครั้ง",
+          "ไม่ประสงค์ระบุ"
+        ]
       },
       {
-        "id": "pets",
+        "key": "pets",
         "label": "สัตว์เลี้ยง",
-        "inputType": "repeater",
-        "classification": "personal"
+        "type": "repeater",
+        "risk_level": "L3"
       },
       {
-        "id": "life_improvement",
+        "key": "life_improvements",
         "label": "สิ่งที่ต้องการปรับปรุงในชีวิต",
-        "inputType": "textarea",
-        "classification": "personal"
+        "type": "textarea",
+        "risk_level": "L3"
       }
-    ],
-    "sortOrder": 10
+    ]
   },
   {
-    "id": "goals",
-    "th": "ข้อมูลเป้าหมายและแผนชีวิต",
-    "en": "Goals & Personal Development",
+    "key": "goals",
+    "title": "ข้อมูลเป้าหมายและแผนชีวิต",
+    "title_en": "Goals & Personal Development",
+    "risk_level": "L2",
     "fields": [
       {
-        "id": "short_term_goals",
+        "key": "short_term_goals",
         "label": "เป้าหมายระยะสั้น",
-        "inputType": "textarea",
-        "classification": "personal"
+        "type": "textarea",
+        "risk_level": "L2"
       },
       {
-        "id": "medium_term_goals",
+        "key": "medium_term_goals",
         "label": "เป้าหมายระยะกลาง",
-        "inputType": "textarea",
-        "classification": "personal"
+        "type": "textarea",
+        "risk_level": "L2"
       },
       {
-        "id": "long_term_goals",
+        "key": "long_term_goals",
         "label": "เป้าหมายระยะยาว",
-        "inputType": "textarea",
-        "classification": "personal"
+        "type": "textarea",
+        "risk_level": "L2"
       },
       {
-        "id": "education_goals",
+        "key": "education_goals",
         "label": "เป้าหมายด้านการศึกษา",
-        "inputType": "textarea",
-        "classification": "personal"
+        "type": "textarea",
+        "risk_level": "L2"
       },
       {
-        "id": "career_goals_plan",
+        "key": "career_goals_plan",
         "label": "เป้าหมายด้านอาชีพ",
-        "inputType": "textarea",
-        "classification": "personal"
+        "type": "textarea",
+        "risk_level": "L2"
       },
       {
-        "id": "health_goals",
+        "key": "health_goals",
         "label": "เป้าหมายด้านสุขภาพ",
-        "inputType": "textarea",
-        "classification": "sensitive"
+        "type": "textarea",
+        "risk_level": "L2"
       },
       {
-        "id": "financial_goals_plan",
+        "key": "financial_goals_plan",
         "label": "เป้าหมายด้านการเงิน",
-        "inputType": "textarea",
-        "classification": "sensitive"
+        "type": "textarea",
+        "risk_level": "L2"
       },
       {
-        "id": "learning_interests",
+        "key": "learning_interests",
         "label": "สิ่งที่ต้องการเรียนรู้",
-        "inputType": "tag",
-        "classification": "personal"
+        "type": "tags",
+        "risk_level": "L2"
       },
       {
-        "id": "skills_to_develop",
+        "key": "skills_to_develop",
         "label": "ทักษะที่ต้องการพัฒนา",
-        "inputType": "tag",
-        "classification": "personal"
+        "type": "tags",
+        "risk_level": "L2"
       },
       {
-        "id": "achievement_goals",
+        "key": "achievements_to_complete",
         "label": "สิ่งที่อยากทำให้สำเร็จ",
-        "inputType": "textarea",
-        "classification": "personal"
+        "type": "textarea",
+        "risk_level": "L2"
       },
       {
-        "id": "goal_deadline",
+        "key": "goal_deadline",
         "label": "กำหนดเวลาของเป้าหมาย",
-        "inputType": "date",
-        "classification": "personal"
+        "type": "date",
+        "risk_level": "L2"
       },
       {
-        "id": "goal_status",
+        "key": "goal_status",
         "label": "สถานะของเป้าหมาย",
-        "inputType": "dropdown",
-        "classification": "personal"
+        "type": "dropdown",
+        "risk_level": "L2",
+        "options": [
+          "ยังไม่เริ่ม",
+          "กำลังดำเนินการ",
+          "สำเร็จแล้ว",
+          "พักไว้",
+          "ยกเลิก"
+        ]
       }
-    ],
-    "sortOrder": 11
+    ]
   },
   {
-    "id": "residence",
-    "th": "ข้อมูลที่อยู่อาศัยและทรัพย์สิน",
-    "en": "Residence & Assets",
+    "key": "residence",
+    "title": "ข้อมูลที่อยู่อาศัยและทรัพย์สิน",
+    "title_en": "Residence & Assets",
+    "risk_level": "L3",
     "fields": [
       {
-        "id": "residence_type",
+        "key": "residence_type",
         "label": "ลักษณะที่อยู่อาศัย",
-        "inputType": "dropdown",
-        "classification": "sensitive"
+        "type": "dropdown",
+        "risk_level": "L3",
+        "options": [
+          "บ้านเดี่ยว",
+          "ทาวน์เฮาส์",
+          "คอนโดมิเนียม",
+          "อพาร์ตเมนต์",
+          "หอพัก",
+          "บ้านแฝด",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "residence_status",
+        "key": "residence_status",
         "label": "สถานะที่อยู่อาศัย",
-        "inputType": "radio",
-        "classification": "sensitive"
+        "type": "radio",
+        "risk_level": "L3",
+        "options": [
+          "เป็นเจ้าของ",
+          "เช่า",
+          "อาศัยกับครอบครัว",
+          "อาศัยฟรี",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "resident_count",
+        "key": "residents_count",
         "label": "จำนวนผู้อยู่อาศัย",
-        "inputType": "number",
-        "classification": "sensitive"
+        "type": "number",
+        "risk_level": "L3"
       },
       {
-        "id": "residence_province",
+        "key": "residence_province",
         "label": "จังหวัดที่พักอาศัย",
-        "inputType": "dropdown",
-        "classification": "personal"
+        "type": "dropdown",
+        "risk_level": "L3",
+        "options": [
+          "กรุงเทพมหานคร",
+          "กระบี่",
+          "กาญจนบุรี",
+          "กาฬสินธุ์",
+          "กำแพงเพชร",
+          "ขอนแก่น",
+          "จันทบุรี",
+          "ฉะเชิงเทรา",
+          "ชลบุรี",
+          "ชัยนาท",
+          "ชัยภูมิ",
+          "ชุมพร",
+          "เชียงราย",
+          "เชียงใหม่",
+          "ตรัง",
+          "ตราด",
+          "ตาก",
+          "นครนายก",
+          "นครปฐม",
+          "นครพนม",
+          "นครราชสีมา",
+          "นครศรีธรรมราช",
+          "นครสวรรค์",
+          "นนทบุรี",
+          "นราธิวาส",
+          "น่าน",
+          "บึงกาฬ",
+          "บุรีรัมย์",
+          "ปทุมธานี",
+          "ประจวบคีรีขันธ์",
+          "ปราจีนบุรี",
+          "ปัตตานี",
+          "พระนครศรีอยุธยา",
+          "พะเยา",
+          "พังงา",
+          "พัทลุง",
+          "พิจิตร",
+          "พิษณุโลก",
+          "เพชรบุรี",
+          "เพชรบูรณ์",
+          "แพร่",
+          "ภูเก็ต",
+          "มหาสารคาม",
+          "มุกดาหาร",
+          "แม่ฮ่องสอน",
+          "ยโสธร",
+          "ยะลา",
+          "ร้อยเอ็ด",
+          "ระนอง",
+          "ระยอง",
+          "ราชบุรี",
+          "ลพบุรี",
+          "ลำปาง",
+          "ลำพูน",
+          "เลย",
+          "ศรีสะเกษ",
+          "สกลนคร",
+          "สงขลา",
+          "สตูล",
+          "สมุทรปราการ",
+          "สมุทรสงคราม",
+          "สมุทรสาคร",
+          "สระแก้ว",
+          "สระบุรี",
+          "สิงห์บุรี",
+          "สุโขทัย",
+          "สุพรรณบุรี",
+          "สุราษฎร์ธานี",
+          "สุรินทร์",
+          "หนองคาย",
+          "หนองบัวลำภู",
+          "อ่างทอง",
+          "อำนาจเจริญ",
+          "อุดรธานี",
+          "อุตรดิตถ์",
+          "อุทัยธานี",
+          "อุบลราชธานี"
+        ]
       },
       {
-        "id": "house_type",
+        "key": "house_type",
         "label": "ประเภทบ้าน",
-        "inputType": "dropdown",
-        "classification": "personal"
+        "type": "dropdown",
+        "risk_level": "L3",
+        "options": [
+          "บ้านเดี่ยว",
+          "บ้านแฝด",
+          "ทาวน์เฮาส์",
+          "คอนโดมิเนียม",
+          "อพาร์ตเมนต์",
+          "หอพัก",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "vehicles_owned",
+        "key": "vehicles",
         "label": "ยานพาหนะที่มี",
-        "inputType": "checkbox",
-        "classification": "sensitive"
+        "type": "checkbox",
+        "risk_level": "L3",
+        "options": [
+          "รถยนต์",
+          "รถจักรยานยนต์",
+          "จักรยาน",
+          "รถยนต์ไฟฟ้า",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "vehicle_models",
+        "key": "vehicle_models",
         "label": "รุ่นยานพาหนะ",
-        "inputType": "text",
-        "classification": "sensitive"
+        "type": "text",
+        "risk_level": "L3"
       },
       {
-        "id": "pet_count",
+        "key": "pets_count",
         "label": "จำนวนสัตว์เลี้ยง",
-        "inputType": "number",
-        "classification": "personal"
+        "type": "number",
+        "risk_level": "L3"
       },
       {
-        "id": "assets_inventory",
+        "key": "assets",
         "label": "ทรัพย์สินที่ต้องการบันทึก",
-        "inputType": "repeater",
-        "classification": "restricted"
+        "type": "repeater",
+        "risk_level": "L3"
       },
       {
-        "id": "insurable_assets",
+        "key": "insured_assets",
         "label": "ทรัพย์สินที่ต้องการทำประกัน",
-        "inputType": "repeater",
-        "classification": "restricted"
+        "type": "repeater",
+        "risk_level": "L3"
       }
-    ],
-    "sortOrder": 12
+    ]
   },
   {
-    "id": "travel",
-    "th": "ข้อมูลการเดินทาง",
-    "en": "Travel Information",
+    "key": "travel",
+    "title": "ข้อมูลการเดินทาง",
+    "title_en": "Travel Information",
+    "risk_level": "L3",
     "fields": [
       {
-        "id": "visited_countries",
+        "key": "visited_countries",
         "label": "ประเทศที่เคยเดินทางไป",
-        "inputType": "multiselect",
-        "classification": "personal"
+        "type": "multi",
+        "risk_level": "L3",
+        "options": [
+          "ไทย",
+          "มาเลเซีย",
+          "สิงคโปร์",
+          "อินโดนีเซีย",
+          "เวียดนาม",
+          "ฟิลิปปินส์",
+          "บรูไน",
+          "กัมพูชา",
+          "ลาว",
+          "เมียนมา",
+          "จีน",
+          "ญี่ปุ่น",
+          "เกาหลีใต้",
+          "อินเดีย",
+          "บังกลาเทศ",
+          "ศรีลังกา",
+          "เนปาล",
+          "ออสเตรเลีย",
+          "นิวซีแลนด์",
+          "สหรัฐอเมริกา",
+          "แคนาดา",
+          "เม็กซิโก",
+          "บราซิล",
+          "สหราชอาณาจักร",
+          "ไอร์แลนด์",
+          "ฝรั่งเศส",
+          "เยอรมนี",
+          "อิตาลี",
+          "สเปน",
+          "โปรตุเกส",
+          "เนเธอร์แลนด์",
+          "เบลเยียม",
+          "สวิตเซอร์แลนด์",
+          "ออสเตรีย",
+          "สวีเดน",
+          "นอร์เวย์",
+          "เดนมาร์ก",
+          "ฟินแลนด์",
+          "โปแลนด์",
+          "กรีซ",
+          "ตุรกี",
+          "สหรัฐอาหรับเอมิเรตส์",
+          "ซาอุดีอาระเบีย",
+          "แอฟริกาใต้",
+          "อียิปต์",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "visited_provinces",
+        "key": "visited_provinces",
         "label": "จังหวัดที่เคยเดินทางไป",
-        "inputType": "multiselect",
-        "classification": "personal"
+        "type": "multi",
+        "risk_level": "L3",
+        "options": [
+          "กรุงเทพมหานคร",
+          "กระบี่",
+          "กาญจนบุรี",
+          "กาฬสินธุ์",
+          "กำแพงเพชร",
+          "ขอนแก่น",
+          "จันทบุรี",
+          "ฉะเชิงเทรา",
+          "ชลบุรี",
+          "ชัยนาท",
+          "ชัยภูมิ",
+          "ชุมพร",
+          "เชียงราย",
+          "เชียงใหม่",
+          "ตรัง",
+          "ตราด",
+          "ตาก",
+          "นครนายก",
+          "นครปฐม",
+          "นครพนม",
+          "นครราชสีมา",
+          "นครศรีธรรมราช",
+          "นครสวรรค์",
+          "นนทบุรี",
+          "นราธิวาส",
+          "น่าน",
+          "บึงกาฬ",
+          "บุรีรัมย์",
+          "ปทุมธานี",
+          "ประจวบคีรีขันธ์",
+          "ปราจีนบุรี",
+          "ปัตตานี",
+          "พระนครศรีอยุธยา",
+          "พะเยา",
+          "พังงา",
+          "พัทลุง",
+          "พิจิตร",
+          "พิษณุโลก",
+          "เพชรบุรี",
+          "เพชรบูรณ์",
+          "แพร่",
+          "ภูเก็ต",
+          "มหาสารคาม",
+          "มุกดาหาร",
+          "แม่ฮ่องสอน",
+          "ยโสธร",
+          "ยะลา",
+          "ร้อยเอ็ด",
+          "ระนอง",
+          "ระยอง",
+          "ราชบุรี",
+          "ลพบุรี",
+          "ลำปาง",
+          "ลำพูน",
+          "เลย",
+          "ศรีสะเกษ",
+          "สกลนคร",
+          "สงขลา",
+          "สตูล",
+          "สมุทรปราการ",
+          "สมุทรสงคราม",
+          "สมุทรสาคร",
+          "สระแก้ว",
+          "สระบุรี",
+          "สิงห์บุรี",
+          "สุโขทัย",
+          "สุพรรณบุรี",
+          "สุราษฎร์ธานี",
+          "สุรินทร์",
+          "หนองคาย",
+          "หนองบัวลำภู",
+          "อ่างทอง",
+          "อำนาจเจริญ",
+          "อุดรธานี",
+          "อุตรดิตถ์",
+          "อุทัยธานี",
+          "อุบลราชธานี"
+        ]
       },
       {
-        "id": "desired_countries",
+        "key": "wish_countries",
         "label": "ประเทศที่อยากไป",
-        "inputType": "multiselect",
-        "classification": "personal"
+        "type": "multi",
+        "risk_level": "L3",
+        "options": [
+          "ไทย",
+          "มาเลเซีย",
+          "สิงคโปร์",
+          "อินโดนีเซีย",
+          "เวียดนาม",
+          "ฟิลิปปินส์",
+          "บรูไน",
+          "กัมพูชา",
+          "ลาว",
+          "เมียนมา",
+          "จีน",
+          "ญี่ปุ่น",
+          "เกาหลีใต้",
+          "อินเดีย",
+          "บังกลาเทศ",
+          "ศรีลังกา",
+          "เนปาล",
+          "ออสเตรเลีย",
+          "นิวซีแลนด์",
+          "สหรัฐอเมริกา",
+          "แคนาดา",
+          "เม็กซิโก",
+          "บราซิล",
+          "สหราชอาณาจักร",
+          "ไอร์แลนด์",
+          "ฝรั่งเศส",
+          "เยอรมนี",
+          "อิตาลี",
+          "สเปน",
+          "โปรตุเกส",
+          "เนเธอร์แลนด์",
+          "เบลเยียม",
+          "สวิตเซอร์แลนด์",
+          "ออสเตรีย",
+          "สวีเดน",
+          "นอร์เวย์",
+          "เดนมาร์ก",
+          "ฟินแลนด์",
+          "โปแลนด์",
+          "กรีซ",
+          "ตุรกี",
+          "สหรัฐอาหรับเอมิเรตส์",
+          "ซาอุดีอาระเบีย",
+          "แอฟริกาใต้",
+          "อียิปต์",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "favorite_destinations",
+        "key": "favorite_destinations",
         "label": "สถานที่ท่องเที่ยวที่ชอบ",
-        "inputType": "tag",
-        "classification": "personal"
+        "type": "tags",
+        "risk_level": "L3"
       },
       {
-        "id": "travel_style",
+        "key": "travel_styles",
         "label": "รูปแบบการท่องเที่ยว",
-        "inputType": "checkbox",
-        "classification": "personal"
+        "type": "checkbox",
+        "risk_level": "L3",
+        "options": [
+          "พักผ่อน",
+          "ผจญภัย",
+          "ธรรมชาติ",
+          "วัฒนธรรม",
+          "ธุรกิจ",
+          "ท่องเที่ยวเชิงอาหาร",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "travel_transport",
+        "key": "travel_vehicles",
         "label": "พาหนะที่ใช้เดินทาง",
-        "inputType": "checkbox",
-        "classification": "personal"
+        "type": "checkbox",
+        "risk_level": "L3",
+        "options": [
+          "เครื่องบิน",
+          "รถยนต์",
+          "รถไฟ",
+          "รถโดยสาร",
+          "เรือ",
+          "รถจักรยานยนต์",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "passport_number",
+        "key": "passport_number",
         "label": "หมายเลขหนังสือเดินทาง",
-        "inputType": "text",
-        "classification": "restricted"
+        "type": "text",
+        "risk_level": "L3"
       },
       {
-        "id": "passport_expiry",
+        "key": "passport_expiry",
         "label": "วันหมดอายุหนังสือเดินทาง",
-        "inputType": "date",
-        "classification": "restricted"
+        "type": "date",
+        "risk_level": "L3"
       },
       {
-        "id": "travel_history",
+        "key": "travel_history",
         "label": "ประวัติการเดินทาง",
-        "inputType": "repeater",
-        "classification": "sensitive"
+        "type": "repeater",
+        "risk_level": "L3"
       },
       {
-        "id": "regular_travel_companions",
+        "key": "travel_companions",
         "label": "ผู้ร่วมเดินทางประจำ",
-        "inputType": "text",
-        "classification": "sensitive"
+        "type": "text",
+        "risk_level": "L3"
       }
-    ],
-    "sortOrder": 13
+    ]
   },
   {
-    "id": "digital",
-    "th": "ข้อมูลดิจิทัลและเทคโนโลยี",
-    "en": "Digital Profile",
+    "key": "digital_profile",
+    "title": "ข้อมูลดิจิทัลและเทคโนโลยี",
+    "title_en": "Digital Profile",
+    "risk_level": "L3",
     "fields": [
       {
-        "id": "operating_systems",
+        "key": "operating_systems",
         "label": "ระบบปฏิบัติการที่ใช้",
-        "inputType": "checkbox",
-        "classification": "personal"
+        "type": "checkbox",
+        "risk_level": "L3",
+        "options": [
+          "Windows",
+          "macOS",
+          "Linux",
+          "Android",
+          "iOS",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "devices_used",
+        "key": "devices",
         "label": "อุปกรณ์ที่ใช้งาน",
-        "inputType": "checkbox",
-        "classification": "personal"
+        "type": "checkbox",
+        "risk_level": "L3",
+        "options": [
+          "สมาร์ตโฟน",
+          "แท็บเล็ต",
+          "คอมพิวเตอร์",
+          "สมาร์ตวอทช์",
+          "อุปกรณ์ IoT",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "phone_model",
+        "key": "phone_model",
         "label": "รุ่นโทรศัพท์",
-        "inputType": "text",
-        "classification": "personal"
+        "type": "text",
+        "risk_level": "L3"
       },
       {
-        "id": "computer_brand",
+        "key": "computer_brand",
         "label": "แบรนด์คอมพิวเตอร์",
-        "inputType": "text",
-        "classification": "personal"
+        "type": "text",
+        "risk_level": "L3"
       },
       {
-        "id": "platforms_used",
+        "key": "platforms",
         "label": "แพลตฟอร์มที่ใช้งาน",
-        "inputType": "checkbox",
-        "classification": "personal"
+        "type": "checkbox",
+        "risk_level": "L3",
+        "options": [
+          "Facebook",
+          "Instagram",
+          "TikTok",
+          "LINE",
+          "YouTube",
+          "X",
+          "LinkedIn",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "technology_proficiency",
+        "key": "technology_proficiency",
         "label": "ความถนัดด้านเทคโนโลยี",
-        "inputType": "dropdown",
-        "classification": "personal"
+        "type": "dropdown",
+        "risk_level": "L3",
+        "options": [
+          "พื้นฐาน",
+          "ปานกลาง",
+          "ดี",
+          "ดีมาก",
+          "ผู้เชี่ยวชาญ"
+        ]
       },
       {
-        "id": "technology_interests",
+        "key": "technology_interests",
         "label": "ความสนใจด้านเทคโนโลยี",
-        "inputType": "tag",
-        "classification": "personal"
+        "type": "tags",
+        "risk_level": "L3"
       },
       {
-        "id": "frequently_used_websites",
+        "key": "frequently_used_websites",
         "label": "เว็บไซต์ที่ใช้งานบ่อย",
-        "inputType": "repeater",
-        "classification": "personal"
+        "type": "repeater",
+        "risk_level": "L3"
       },
       {
-        "id": "social_channels",
+        "key": "social_channels",
         "label": "ช่องทางโซเชียลมีเดีย",
-        "inputType": "repeater",
-        "classification": "personal"
+        "type": "repeater",
+        "risk_level": "L3"
       },
       {
-        "id": "internet_usage_pattern",
+        "key": "internet_usage",
         "label": "รูปแบบการใช้อินเทอร์เน็ต",
-        "inputType": "dropdown",
-        "classification": "personal"
+        "type": "dropdown",
+        "risk_level": "L3",
+        "options": [
+          "ทั่วไป",
+          "ทำงาน",
+          "เรียน",
+          "ความบันเทิง",
+          "ซื้อขายออนไลน์",
+          "อื่น ๆ"
+        ]
       }
-    ],
-    "sortOrder": 14
+    ]
   },
   {
-    "id": "legal",
-    "th": "ข้อมูลกฎหมายและเอกสารส่วนตัว",
-    "en": "Legal & Documents",
+    "key": "legal",
+    "title": "ข้อมูลกฎหมายและเอกสารส่วนตัว",
+    "title_en": "Legal & Documents",
+    "risk_level": "L4",
     "fields": [
       {
-        "id": "identity_document_types",
+        "key": "identity_document_types",
         "label": "ประเภทเอกสารประจำตัว",
-        "inputType": "checkbox",
-        "classification": "restricted"
+        "type": "checkbox",
+        "risk_level": "L4",
+        "options": [
+          "บัตรประชาชน",
+          "หนังสือเดินทาง",
+          "ใบขับขี่",
+          "เอกสารอื่น ๆ"
+        ]
       },
       {
-        "id": "national_id_document",
+        "key": "national_id_document",
         "label": "บัตรประชาชน",
-        "inputType": "file",
-        "classification": "restricted"
+        "type": "file",
+        "risk_level": "L4"
       },
       {
-        "id": "passport_document",
+        "key": "passport_document",
         "label": "หนังสือเดินทาง",
-        "inputType": "file",
-        "classification": "restricted"
+        "type": "file",
+        "risk_level": "L4"
       },
       {
-        "id": "driving_license",
+        "key": "driving_license",
         "label": "ใบขับขี่",
-        "inputType": "file",
-        "classification": "restricted"
+        "type": "file",
+        "risk_level": "L4"
       },
       {
-        "id": "house_registration",
+        "key": "house_registration",
         "label": "เอกสารทะเบียนบ้าน",
-        "inputType": "file",
-        "classification": "restricted"
+        "type": "file",
+        "risk_level": "L4"
       },
       {
-        "id": "education_documents",
+        "key": "education_documents",
         "label": "เอกสารรับรองการศึกษา",
-        "inputType": "file",
-        "classification": "restricted"
+        "type": "file",
+        "risk_level": "L4"
       },
       {
-        "id": "employment_documents",
+        "key": "employment_documents",
         "label": "เอกสารการทำงาน",
-        "inputType": "file",
-        "classification": "restricted"
+        "type": "file",
+        "risk_level": "L4"
       },
       {
-        "id": "insurance_documents",
+        "key": "insurance_documents",
         "label": "เอกสารประกัน",
-        "inputType": "file",
-        "classification": "restricted"
+        "type": "file",
+        "risk_level": "L4"
       },
       {
-        "id": "document_expiry",
+        "key": "document_expiry",
         "label": "วันหมดอายุเอกสาร",
-        "inputType": "date",
-        "classification": "restricted"
+        "type": "date",
+        "risk_level": "L4"
       },
       {
-        "id": "document_notes",
+        "key": "document_notes",
         "label": "หมายเหตุเกี่ยวกับเอกสาร",
-        "inputType": "textarea",
-        "classification": "restricted"
+        "type": "textarea",
+        "risk_level": "L4"
       }
-    ],
-    "sortOrder": 15
+    ]
   },
   {
-    "id": "accessibility",
-    "th": "ข้อมูลความต้องการพิเศษและการเข้าถึง",
-    "en": "Accessibility & Special Needs",
+    "key": "accessibility",
+    "title": "ข้อมูลความต้องการพิเศษและการเข้าถึง",
+    "title_en": "Accessibility & Special Needs",
+    "risk_level": "L4",
     "fields": [
       {
-        "id": "accessibility_needs",
+        "key": "accessibility_needs",
         "label": "ความต้องการด้านการเข้าถึง",
-        "inputType": "checkbox",
-        "classification": "sensitive"
+        "type": "checkbox",
+        "risk_level": "L4",
+        "options": [
+          "การมองเห็น",
+          "การได้ยิน",
+          "การเคลื่อนไหว",
+          "การเรียนรู้",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "visual_impairment",
+        "key": "visual_impairment",
         "label": "ความบกพร่องทางการมองเห็น",
-        "inputType": "textarea_optional",
-        "classification": "special_category"
+        "type": "textarea_decline",
+        "risk_level": "L4"
       },
       {
-        "id": "hearing_impairment",
+        "key": "hearing_impairment",
         "label": "ความบกพร่องทางการได้ยิน",
-        "inputType": "textarea_optional",
-        "classification": "special_category"
+        "type": "textarea_decline",
+        "risk_level": "L4"
       },
       {
-        "id": "mobility_restrictions",
+        "key": "mobility_limitations",
         "label": "ข้อจำกัดในการเคลื่อนไหว",
-        "inputType": "textarea_optional",
-        "classification": "special_category"
+        "type": "textarea_decline",
+        "risk_level": "L4"
       },
       {
-        "id": "assistive_devices",
+        "key": "assistive_devices",
         "label": "อุปกรณ์ช่วยเหลือที่ใช้",
-        "inputType": "textarea",
-        "classification": "sensitive"
+        "type": "textarea",
+        "risk_level": "L4"
       },
       {
-        "id": "preferred_font_size",
+        "key": "preferred_font",
         "label": "รูปแบบตัวอักษรที่ต้องการ",
-        "inputType": "dropdown",
-        "classification": "personal"
+        "type": "dropdown",
+        "risk_level": "L4",
+        "options": [
+          "ขนาดปกติ",
+          "ขนาดใหญ่",
+          "ขนาดใหญ่มาก",
+          "ฟอนต์อ่านง่าย"
+        ]
       },
       {
-        "id": "preferred_site_language",
+        "key": "website_language",
         "label": "ภาษาที่ต้องการใช้งานเว็บไซต์",
-        "inputType": "dropdown",
-        "classification": "personal"
+        "type": "dropdown",
+        "risk_level": "L4",
+        "options": [
+          "ไทย",
+          "English"
+        ]
       },
       {
-        "id": "display_preferences",
+        "key": "display_preferences",
         "label": "การตั้งค่าการแสดงผล",
-        "inputType": "checkbox",
-        "classification": "personal"
+        "type": "checkbox",
+        "risk_level": "L4",
+        "options": [
+          "ตัวอักษรใหญ่",
+          "ความคมชัดสูง",
+          "ลดภาพเคลื่อนไหว",
+          "โหมดอ่านง่าย",
+          "อื่น ๆ"
+        ]
       }
-    ],
-    "sortOrder": 16
+    ]
   },
   {
-    "id": "personality",
-    "th": "ข้อมูลบุคลิกภาพและความชอบส่วนตัว",
-    "en": "Personality & Preferences",
+    "key": "personality",
+    "title": "ข้อมูลบุคลิกภาพและความชอบส่วนตัว",
+    "title_en": "Personality & Preferences",
+    "risk_level": "L2",
     "fields": [
       {
-        "id": "overall_personality",
+        "key": "overall_personality",
         "label": "ลักษณะนิสัยโดยรวม",
-        "inputType": "checkbox",
-        "classification": "personal"
+        "type": "checkbox",
+        "risk_level": "L2",
+        "options": [
+          "เป็นมิตร",
+          "ชอบเข้าสังคม",
+          "รอบคอบ",
+          "สร้างสรรค์",
+          "เป็นผู้นำ",
+          "รักความสงบ",
+          "ชอบช่วยเหลือผู้อื่น",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "personal_strengths",
+        "key": "personal_strengths",
         "label": "จุดแข็งของตัวเอง",
-        "inputType": "textarea",
-        "classification": "personal"
+        "type": "textarea",
+        "risk_level": "L2"
       },
       {
-        "id": "development_areas",
+        "key": "development_areas",
         "label": "จุดที่ต้องการพัฒนา",
-        "inputType": "textarea",
-        "classification": "personal"
+        "type": "textarea",
+        "risk_level": "L2"
       },
       {
-        "id": "preferred_work_style",
+        "key": "preferred_work_style",
         "label": "รูปแบบการทำงานที่ชอบ",
-        "inputType": "radio",
-        "classification": "personal"
+        "type": "radio",
+        "risk_level": "L2",
+        "options": [
+          "ทำงานเดี่ยว",
+          "ทำงานเป็นทีม",
+          "ทำงานแบบผสม",
+          "ยืดหยุ่น"
+        ]
       },
       {
-        "id": "preferred_learning_style",
+        "key": "preferred_learning_style",
         "label": "รูปแบบการเรียนรู้ที่ชอบ",
-        "inputType": "radio",
-        "classification": "personal"
+        "type": "radio",
+        "risk_level": "L2",
+        "options": [
+          "อ่าน",
+          "ฟัง",
+          "ลงมือปฏิบัติ",
+          "ดูวิดีโอ",
+          "สังเกตตัวอย่าง",
+          "ผสมผสาน"
+        ]
       },
       {
-        "id": "solo_or_team",
+        "key": "solo_or_team",
         "label": "การทำงานคนเดียวหรือเป็นทีม",
-        "inputType": "radio",
-        "classification": "personal"
+        "type": "radio",
+        "risk_level": "L2",
+        "options": [
+          "ทำงานคนเดียว",
+          "ทำงานเป็นทีม",
+          "ขึ้นอยู่กับลักษณะงาน"
+        ]
       },
       {
-        "id": "preferred_environment",
+        "key": "preferred_environment",
         "label": "สภาพแวดล้อมที่ชอบ",
-        "inputType": "checkbox",
-        "classification": "personal"
+        "type": "checkbox",
+        "risk_level": "L2",
+        "options": [
+          "เงียบสงบ",
+          "เปิดโล่ง",
+          "ทำงานร่วมกัน",
+          "ทำงานที่บ้าน",
+          "พื้นที่ส่วนตัว",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "favorite_color",
+        "key": "favorite_color",
         "label": "สีที่ชอบ",
-        "inputType": "color",
-        "classification": "personal"
+        "type": "color",
+        "risk_level": "L2"
       },
       {
-        "id": "clothing_style",
+        "key": "clothing_style",
         "label": "สไตล์การแต่งตัว",
-        "inputType": "checkbox",
-        "classification": "personal"
+        "type": "checkbox",
+        "risk_level": "L2",
+        "options": [
+          "ลำลอง",
+          "ทางการ",
+          "สปอร์ต",
+          "มินิมอล",
+          "แฟชั่น",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "communication_preference",
+        "key": "communication_preference",
         "label": "รูปแบบการสื่อสารที่ชอบ",
-        "inputType": "dropdown",
-        "classification": "personal"
+        "type": "dropdown",
+        "risk_level": "L2",
+        "options": [
+          "ข้อความ",
+          "โทรศัพท์",
+          "ประชุมออนไลน์",
+          "พบปะโดยตรง"
+        ]
       },
       {
-        "id": "personal_motto",
+        "key": "motto",
         "label": "คติประจำใจ",
-        "inputType": "text",
-        "classification": "personal"
+        "type": "text",
+        "risk_level": "L2"
       },
       {
-        "id": "personal_values",
+        "key": "personal_values",
         "label": "ค่านิยมส่วนตัว",
-        "inputType": "textarea",
-        "classification": "personal"
+        "type": "textarea",
+        "risk_level": "L2"
       }
-    ],
-    "sortOrder": 17
+    ]
   },
   {
-    "id": "activities",
-    "th": "ข้อมูลกิจกรรมและประสบการณ์",
-    "en": "Activities & Experiences",
+    "key": "activities",
+    "title": "ข้อมูลกิจกรรมและประสบการณ์",
+    "title_en": "Activities & Experiences",
+    "risk_level": "L2",
     "fields": [
       {
-        "id": "activities_joined",
+        "key": "participated_activities",
         "label": "กิจกรรมที่เคยเข้าร่วม",
-        "inputType": "repeater",
-        "classification": "personal"
+        "type": "repeater",
+        "risk_level": "L2"
       },
       {
-        "id": "volunteer_experience",
+        "key": "volunteer_experience",
         "label": "ประสบการณ์จิตอาสา",
-        "inputType": "textarea",
-        "classification": "personal"
+        "type": "textarea",
+        "risk_level": "L2"
       },
       {
-        "id": "leadership_experience",
+        "key": "leadership_experience",
         "label": "ประสบการณ์เป็นผู้นำ",
-        "inputType": "textarea",
-        "classification": "personal"
+        "type": "textarea",
+        "risk_level": "L2"
       },
       {
-        "id": "teamwork_experience",
+        "key": "team_experience",
         "label": "ประสบการณ์ทำงานเป็นทีม",
-        "inputType": "textarea",
-        "classification": "personal"
+        "type": "textarea",
+        "risk_level": "L2"
       },
       {
-        "id": "competitions_joined",
+        "key": "competitions",
         "label": "การแข่งขันที่เคยเข้าร่วม",
-        "inputType": "repeater",
-        "classification": "personal"
+        "type": "repeater",
+        "risk_level": "L2"
       },
       {
-        "id": "awards_received",
+        "key": "awards",
         "label": "รางวัลที่เคยได้รับ",
-        "inputType": "repeater",
-        "classification": "personal"
+        "type": "repeater",
+        "risk_level": "L2"
       },
       {
-        "id": "proudest_works",
+        "key": "proud_works",
         "label": "ผลงานที่ภาคภูมิใจ",
-        "inputType": "textarea",
-        "classification": "personal"
+        "type": "textarea",
+        "risk_level": "L2"
       },
       {
-        "id": "social_activities",
+        "key": "social_activities",
         "label": "กิจกรรมทางสังคม",
-        "inputType": "repeater",
-        "classification": "personal"
+        "type": "repeater",
+        "risk_level": "L2"
       },
       {
-        "id": "life_experiences",
+        "key": "life_experiences",
         "label": "ประสบการณ์สำคัญในชีวิต",
-        "inputType": "textarea",
-        "classification": "sensitive"
+        "type": "textarea",
+        "risk_level": "L2"
       },
       {
-        "id": "activity_photos",
+        "key": "activity_photos",
         "label": "ภาพกิจกรรม",
-        "inputType": "file",
-        "classification": "personal"
+        "type": "file",
+        "risk_level": "L2"
       }
-    ],
-    "sortOrder": 18
+    ]
   },
   {
-    "id": "social",
-    "th": "ข้อมูลความสัมพันธ์และเครือข่ายทางสังคม",
-    "en": "Social & Relationships",
+    "key": "relationships",
+    "title": "ข้อมูลความสัมพันธ์และเครือข่ายทางสังคม",
+    "title_en": "Social & Relationships",
+    "risk_level": "L3",
     "fields": [
       {
-        "id": "relationship_status",
+        "key": "relationship_status",
         "label": "สถานะความสัมพันธ์",
-        "inputType": "dropdown",
-        "classification": "sensitive"
+        "type": "dropdown",
+        "risk_level": "L3",
+        "options": [
+          "โสด",
+          "กำลังคบหา",
+          "สมรส",
+          "แยกกันอยู่",
+          "หย่าร้าง",
+          "หม้าย",
+          "ไม่ประสงค์ระบุ"
+        ]
       },
       {
-        "id": "important_people",
+        "key": "important_people",
         "label": "บุคคลสำคัญในชีวิต",
-        "inputType": "textarea",
-        "classification": "sensitive"
+        "type": "textarea",
+        "risk_level": "L3"
       },
       {
-        "id": "communities",
+        "key": "communities",
         "label": "กลุ่มหรือชุมชนที่เข้าร่วม",
-        "inputType": "repeater",
-        "classification": "personal"
+        "type": "repeater",
+        "risk_level": "L3"
       },
       {
-        "id": "member_organizations",
+        "key": "member_organizations",
         "label": "องค์กรที่เป็นสมาชิก",
-        "inputType": "repeater",
-        "classification": "personal"
+        "type": "repeater",
+        "risk_level": "L3"
       },
       {
-        "id": "professional_networks",
+        "key": "professional_network",
         "label": "เครือข่ายทางวิชาชีพ",
-        "inputType": "repeater",
-        "classification": "personal"
+        "type": "repeater",
+        "risk_level": "L3"
       },
       {
-        "id": "social_activities_interest",
+        "key": "social_activities_interests",
         "label": "กิจกรรมทางสังคมที่สนใจ",
-        "inputType": "checkbox",
-        "classification": "personal"
+        "type": "checkbox",
+        "risk_level": "L3",
+        "options": [
+          "จิตอาสา",
+          "กิจกรรมชุมชน",
+          "กิจกรรมวิชาชีพ",
+          "กิจกรรมสาธารณะ",
+          "กิจกรรมเพื่อสิ่งแวดล้อม",
+          "อื่น ๆ"
+        ]
       },
       {
-        "id": "social_contact_channels",
+        "key": "social_contact_channels",
         "label": "ช่องทางการติดต่อทางสังคม",
-        "inputType": "url",
-        "classification": "personal"
+        "type": "url",
+        "risk_level": "L3"
       }
-    ],
-    "sortOrder": 19
+    ]
   },
   {
-    "id": "account_privacy",
-    "th": "ข้อมูลบัญชีและความเป็นส่วนตัว",
-    "en": "Account & Privacy",
+    "key": "account",
+    "title": "ข้อมูลบัญชีและความเป็นส่วนตัว",
+    "title_en": "Account & Privacy",
+    "risk_level": "L2",
     "fields": [
       {
-        "id": "username",
+        "key": "username",
         "label": "ชื่อผู้ใช้งาน",
-        "inputType": "text",
-        "classification": "account_internal"
+        "type": "readonly",
+        "risk_level": "L2"
       },
       {
-        "id": "login_email",
+        "key": "login_email",
         "label": "อีเมลสำหรับเข้าสู่ระบบ",
-        "inputType": "email",
-        "classification": "account_internal"
+        "type": "readonly",
+        "risk_level": "L2"
       },
       {
-        "id": "password",
+        "key": "password",
         "label": "รหัสผ่าน",
-        "inputType": "password",
-        "classification": "account_internal"
+        "type": "password",
+        "risk_level": "L2"
       },
       {
-        "id": "authentication_settings",
+        "key": "mfa_setting",
         "label": "การยืนยันตัวตน",
-        "inputType": "authentication_setting",
-        "classification": "account_internal"
+        "type": "auth",
+        "risk_level": "L2"
       },
       {
-        "id": "notification_settings",
+        "key": "notifications",
         "label": "การแจ้งเตือน",
-        "inputType": "switch",
-        "classification": "account_internal"
+        "type": "toggle",
+        "risk_level": "L2"
       },
       {
-        "id": "site_language",
+        "key": "site_language_setting",
         "label": "ภาษาของเว็บไซต์",
-        "inputType": "dropdown",
-        "classification": "account_internal"
+        "type": "dropdown",
+        "risk_level": "L2",
+        "options": [
+          "ไทย",
+          "English"
+        ]
       },
       {
-        "id": "site_theme",
+        "key": "theme",
         "label": "ธีมเว็บไซต์",
-        "inputType": "radio",
-        "classification": "account_internal"
+        "type": "radio",
+        "risk_level": "L2",
+        "options": [
+          "สว่าง",
+          "มืด",
+          "ตามระบบ"
+        ]
       },
       {
-        "id": "profile_visibility",
+        "key": "profile_visibility",
         "label": "การแสดงโปรไฟล์",
-        "inputType": "radio",
-        "classification": "account_internal"
+        "type": "radio",
+        "risk_level": "L2",
+        "options": [
+          "ส่วนตัว",
+          "แสดงเฉพาะที่อนุญาต",
+          "สาธารณะ"
+        ]
       },
       {
-        "id": "data_sharing_preferences",
+        "key": "data_usage_consent",
         "label": "การอนุญาตให้ใช้ข้อมูล",
-        "inputType": "checkbox",
-        "classification": "account_internal"
+        "type": "checkbox",
+        "risk_level": "L2",
+        "options": [
+          "อนุญาตให้ใช้ข้อมูลตามคำขอและวัตถุประสงค์ที่ยืนยันแล้ว"
+        ]
       },
       {
-        "id": "marketing_consent",
+        "key": "news_consent",
         "label": "การอนุญาตรับข่าวสาร",
-        "inputType": "checkbox",
-        "classification": "account_internal"
+        "type": "checkbox",
+        "risk_level": "L2",
+        "options": [
+          "อนุญาตรับข่าวสารจาก IDCHOICE"
+        ]
       },
       {
-        "id": "download_personal_data",
+        "key": "download_data",
         "label": "การดาวน์โหลดข้อมูลส่วนตัว",
-        "inputType": "button",
-        "classification": "account_internal"
+        "type": "action",
+        "risk_level": "L2"
       },
       {
-        "id": "delete_account",
+        "key": "delete_account",
         "label": "การลบบัญชี",
-        "inputType": "button",
-        "classification": "account_internal"
+        "type": "action",
+        "risk_level": "L2"
       },
       {
-        "id": "device_management",
+        "key": "device_management",
         "label": "การจัดการอุปกรณ์ที่เข้าสู่ระบบ",
-        "inputType": "device_management",
-        "classification": "account_internal"
+        "type": "device",
+        "risk_level": "L2"
       }
-    ],
-    "sortOrder": 20
+    ]
   }
 ];
+const CLASSIFICATION = { L1: "basic", L2: "personal", L3: "sensitive", L4: "restricted" };
 
-export const PROFILE_CATEGORIES = RAW.map((category) => ({
-  id: category.id,
-  labelTh: category.th,
-  labelEn: category.en,
-  sortOrder: category.sortOrder,
-  fields: category.fields.map((field, index) => ({
-    id: field.id,
+export const PROFILE_CATEGORIES = RAW.map((category, categoryIndex) => ({
+  id: category.key,
+  labelTh: category.title,
+  labelEn: category.title_en,
+  sortOrder: categoryIndex + 1,
+  fields: category.fields.map((field, fieldIndex) => ({
+    id: `${category.key}.${field.key}`,
+    key: field.key,
+    categoryId: category.key,
     labelTh: field.label,
-    labelEn: field.id.replaceAll("_", " "),
-    inputType: field.inputType,
-    classification: field.classification === "personal" && field.id === "exercise_frequency" ? "sensitive" : field.classification,
-    sortOrder: index + 1,
+    labelEn: field.label,
+    inputType: field.type,
+    riskLevel: field.risk_level,
+    classification: CLASSIFICATION[field.risk_level] || "personal",
+    options: field.options || [],
+    sortOrder: fieldIndex + 1,
     partnerShareable: false,
-    storagePolicy: field.id === "password" ? "write_only_action" : "profile_value",
-    explicitConsentRequired: true
+    explicitConsentRequired: true,
+    storagePolicy: field.type === "password" ? "write_only_action" : ["readonly","auto","auth","device","action","toggle"].includes(field.type) ? "system_control" : "profile_value"
   }))
 }));
 
@@ -1751,19 +2691,21 @@ export const PROFILE_FIELD_COUNT = PROFILE_CATEGORIES.reduce(
   (total, category) => total + category.fields.length, 0
 );
 
-export function getProfileField(fieldId) {
+export function getProfileField(fieldKey, categoryId) {
   for (const category of PROFILE_CATEGORIES) {
-    const field = category.fields.find((candidate) => candidate.id === fieldId);
-    if (field) return { ...field, categoryId: category.id };
+    if (categoryId && category.id !== categoryId) continue;
+    const field = category.fields.find((candidate) => candidate.key === fieldKey || candidate.id === fieldKey);
+    if (field) return field;
   }
   return null;
 }
 
 export function getProfileProgress(values = {}) {
   const fields = PROFILE_CATEGORIES.flatMap((category) => category.fields)
-    .filter((field) => field.classification !== "account_internal");
+    .filter((field) => !["system_control","write_only_action"].includes(field.storagePolicy)
+      && !["image","file","auto","readonly","auth","device","action","toggle"].includes(field.inputType));
   const completed = fields.filter((field) => {
-    const value = values[field.id];
+    const value = values[field.id] ?? values[field.categoryId + "." + field.key] ?? values[field.key];
     return value !== undefined && value !== null && value !== "";
   }).length;
   return {
