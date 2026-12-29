@@ -1,181 +1,1997 @@
-import { PROFILE_CATEGORIES, PROFILE_FIELD_COUNT } from "../domain/profile-catalog.js";
+const APP_NAME = "IDCHOICE";
+const SESSION_COOKIE = "idchoice_session";
+const TRUST_COOKIE = "idc_trusted";
+const encoder = new TextEncoder();
+const PHONE_COUNTRIES = [{"iso":"AF","dial":"93","name":"Afghanistan"},{"iso":"AX","dial":"358","name":"Åland Islands"},{"iso":"AL","dial":"355","name":"Albania"},{"iso":"DZ","dial":"213","name":"Algeria"},{"iso":"AD","dial":"376","name":"Andorra"},{"iso":"AO","dial":"244","name":"Angola"},{"iso":"AQ","dial":"672","name":"Antarctica"},{"iso":"AR","dial":"54","name":"Argentina"},{"iso":"AM","dial":"374","name":"Armenia"},{"iso":"AW","dial":"297","name":"Aruba"},{"iso":"AU","dial":"61","name":"Australia"},{"iso":"AT","dial":"43","name":"Austria"},{"iso":"AZ","dial":"994","name":"Azerbaijan"},{"iso":"BH","dial":"973","name":"Bahrain"},{"iso":"BD","dial":"880","name":"Bangladesh"},{"iso":"BY","dial":"375","name":"Belarus"},{"iso":"BE","dial":"32","name":"Belgium"},{"iso":"BZ","dial":"501","name":"Belize"},{"iso":"BJ","dial":"229","name":"Benin"},{"iso":"BT","dial":"975","name":"Bhutan"},{"iso":"BO","dial":"591","name":"Bolivia"},{"iso":"BQ","dial":"599","name":"Caribbean Netherlands"},{"iso":"BA","dial":"387","name":"Bosnia"},{"iso":"BW","dial":"267","name":"Botswana"},{"iso":"BV","dial":"47","name":"Bouvet Island"},{"iso":"BR","dial":"55","name":"Brazil"},{"iso":"IO","dial":"246","name":"British Indian Ocean Territory"},{"iso":"BN","dial":"673","name":"Brunei"},{"iso":"BG","dial":"359","name":"Bulgaria"},{"iso":"BF","dial":"226","name":"Burkina Faso"},{"iso":"BI","dial":"257","name":"Burundi"},{"iso":"CV","dial":"238","name":"Cape Verde"},{"iso":"KH","dial":"855","name":"Cambodia"},{"iso":"CM","dial":"237","name":"Cameroon"},{"iso":"CA","dial":"1","name":"Canada"},{"iso":"CF","dial":"236","name":"Central African Republic"},{"iso":"TD","dial":"235","name":"Chad"},{"iso":"CL","dial":"56","name":"Chile"},{"iso":"CN","dial":"86","name":"China"},{"iso":"HK","dial":"852","name":"Hong Kong"},{"iso":"MO","dial":"853","name":"Macao"},{"iso":"CX","dial":"61","name":"Christmas Island"},{"iso":"CC","dial":"61","name":"Cocos Islands"},{"iso":"CO","dial":"57","name":"Colombia"},{"iso":"KM","dial":"269","name":"Comoros"},{"iso":"CG","dial":"242","name":"Congo - Brazzaville"},{"iso":"CK","dial":"682","name":"Cook Islands"},{"iso":"CR","dial":"506","name":"Costa Rica"},{"iso":"HR","dial":"385","name":"Croatia"},{"iso":"CU","dial":"53","name":"Cuba"},{"iso":"CW","dial":"599","name":"Curaçao"},{"iso":"CY","dial":"357","name":"Cyprus"},{"iso":"CZ","dial":"420","name":"Czechia"},{"iso":"KP","dial":"850","name":"North Korea"},{"iso":"CD","dial":"243","name":"Congo - Kinshasa"},{"iso":"DK","dial":"45","name":"Denmark"},{"iso":"DJ","dial":"253","name":"Djibouti"},{"iso":"EC","dial":"593","name":"Ecuador"},{"iso":"EG","dial":"20","name":"Egypt"},{"iso":"SV","dial":"503","name":"El Salvador"},{"iso":"GQ","dial":"240","name":"Equatorial Guinea"},{"iso":"ER","dial":"291","name":"Eritrea"},{"iso":"EE","dial":"372","name":"Estonia"},{"iso":"SZ","dial":"268","name":"Eswatini"},{"iso":"ET","dial":"251","name":"Ethiopia"},{"iso":"FK","dial":"500","name":"Falkland Islands"},{"iso":"FO","dial":"298","name":"Faroe Islands"},{"iso":"FJ","dial":"679","name":"Fiji"},{"iso":"FI","dial":"358","name":"Finland"},{"iso":"FR","dial":"33","name":"France"},{"iso":"GF","dial":"594","name":"French Guiana"},{"iso":"PF","dial":"689","name":"French Polynesia"},{"iso":"TF","dial":"262","name":"French Southern Territories"},{"iso":"GA","dial":"241","name":"Gabon"},{"iso":"GM","dial":"220","name":"Gambia"},{"iso":"GE","dial":"995","name":"Georgia"},{"iso":"DE","dial":"49","name":"Germany"},{"iso":"GH","dial":"233","name":"Ghana"},{"iso":"GI","dial":"350","name":"Gibraltar"},{"iso":"GR","dial":"30","name":"Greece"},{"iso":"GL","dial":"299","name":"Greenland"},{"iso":"GP","dial":"590","name":"Guadeloupe"},{"iso":"GT","dial":"502","name":"Guatemala"},{"iso":"GG","dial":"44","name":"Guernsey"},{"iso":"GN","dial":"224","name":"Guinea"},{"iso":"GW","dial":"245","name":"Guinea-Bissau"},{"iso":"GY","dial":"592","name":"Guyana"},{"iso":"HT","dial":"509","name":"Haiti"},{"iso":"HM","dial":"672","name":"Heard & McDonald Islands"},{"iso":"HN","dial":"504","name":"Honduras"},{"iso":"HU","dial":"36","name":"Hungary"},{"iso":"IS","dial":"354","name":"Iceland"},{"iso":"IN","dial":"91","name":"India"},{"iso":"ID","dial":"62","name":"Indonesia"},{"iso":"IR","dial":"98","name":"Iran"},{"iso":"IQ","dial":"964","name":"Iraq"},{"iso":"IE","dial":"353","name":"Ireland"},{"iso":"IM","dial":"44","name":"Isle of Man"},{"iso":"IL","dial":"972","name":"Israel"},{"iso":"IT","dial":"39","name":"Italy"},{"iso":"CI","dial":"225","name":"Côte d’Ivoire"},{"iso":"JP","dial":"81","name":"Japan"},{"iso":"JE","dial":"44","name":"Jersey"},{"iso":"JO","dial":"962","name":"Jordan"},{"iso":"KZ","dial":"7","name":"Kazakhstan"},{"iso":"KE","dial":"254","name":"Kenya"},{"iso":"KI","dial":"686","name":"Kiribati"},{"iso":"KW","dial":"965","name":"Kuwait"},{"iso":"KG","dial":"996","name":"Kyrgyzstan"},{"iso":"LA","dial":"856","name":"Laos"},{"iso":"LV","dial":"371","name":"Latvia"},{"iso":"LB","dial":"961","name":"Lebanon"},{"iso":"LS","dial":"266","name":"Lesotho"},{"iso":"LR","dial":"231","name":"Liberia"},{"iso":"LY","dial":"218","name":"Libya"},{"iso":"LI","dial":"423","name":"Liechtenstein"},{"iso":"LT","dial":"370","name":"Lithuania"},{"iso":"LU","dial":"352","name":"Luxembourg"},{"iso":"MG","dial":"261","name":"Madagascar"},{"iso":"MW","dial":"265","name":"Malawi"},{"iso":"MY","dial":"60","name":"Malaysia"},{"iso":"MV","dial":"960","name":"Maldives"},{"iso":"ML","dial":"223","name":"Mali"},{"iso":"MT","dial":"356","name":"Malta"},{"iso":"MH","dial":"692","name":"Marshall Islands"},{"iso":"MQ","dial":"596","name":"Martinique"},{"iso":"MR","dial":"222","name":"Mauritania"},{"iso":"MU","dial":"230","name":"Mauritius"},{"iso":"YT","dial":"262","name":"Mayotte"},{"iso":"MX","dial":"52","name":"Mexico"},{"iso":"FM","dial":"691","name":"Micronesia"},{"iso":"MC","dial":"377","name":"Monaco"},{"iso":"MN","dial":"976","name":"Mongolia"},{"iso":"ME","dial":"382","name":"Montenegro"},{"iso":"MA","dial":"212","name":"Morocco"},{"iso":"MZ","dial":"258","name":"Mozambique"},{"iso":"MM","dial":"95","name":"Myanmar"},{"iso":"NA","dial":"264","name":"Namibia"},{"iso":"NR","dial":"674","name":"Nauru"},{"iso":"NP","dial":"977","name":"Nepal"},{"iso":"NL","dial":"31","name":"Netherlands"},{"iso":"NC","dial":"687","name":"New Caledonia"},{"iso":"NZ","dial":"64","name":"New Zealand"},{"iso":"NI","dial":"505","name":"Nicaragua"},{"iso":"NE","dial":"227","name":"Niger"},{"iso":"NG","dial":"234","name":"Nigeria"},{"iso":"NU","dial":"683","name":"Niue"},{"iso":"NF","dial":"672","name":"Norfolk Island"},{"iso":"MK","dial":"389","name":"North Macedonia"},{"iso":"NO","dial":"47","name":"Norway"},{"iso":"OM","dial":"968","name":"Oman"},{"iso":"PK","dial":"92","name":"Pakistan"},{"iso":"PW","dial":"680","name":"Palau"},{"iso":"PA","dial":"507","name":"Panama"},{"iso":"PG","dial":"675","name":"Papua New Guinea"},{"iso":"PY","dial":"595","name":"Paraguay"},{"iso":"PE","dial":"51","name":"Peru"},{"iso":"PH","dial":"63","name":"Philippines"},{"iso":"PN","dial":"870","name":"Pitcairn"},{"iso":"PL","dial":"48","name":"Poland"},{"iso":"PT","dial":"351","name":"Portugal"},{"iso":"PR","dial":"1","name":"Puerto Rico"},{"iso":"QA","dial":"974","name":"Qatar"},{"iso":"KR","dial":"82","name":"South Korea"},{"iso":"MD","dial":"373","name":"Moldova"},{"iso":"RE","dial":"262","name":"Réunion"},{"iso":"RO","dial":"40","name":"Romania"},{"iso":"RU","dial":"7","name":"Russia"},{"iso":"RW","dial":"250","name":"Rwanda"},{"iso":"BL","dial":"590","name":"St. Barthélemy"},{"iso":"SH","dial":"290","name":"St. Helena"},{"iso":"MF","dial":"590","name":"St. Martin"},{"iso":"PM","dial":"508","name":"St. Pierre & Miquelon"},{"iso":"WS","dial":"685","name":"Samoa"},{"iso":"SM","dial":"378","name":"San Marino"},{"iso":"ST","dial":"239","name":"São Tomé & Príncipe"},{"iso":"SA","dial":"966","name":"Saudi Arabia"},{"iso":"SN","dial":"221","name":"Senegal"},{"iso":"RS","dial":"381","name":"Serbia"},{"iso":"SC","dial":"248","name":"Seychelles"},{"iso":"SL","dial":"232","name":"Sierra Leone"},{"iso":"SG","dial":"65","name":"Singapore"},{"iso":"SK","dial":"421","name":"Slovakia"},{"iso":"SI","dial":"386","name":"Slovenia"},{"iso":"SB","dial":"677","name":"Solomon Islands"},{"iso":"SO","dial":"252","name":"Somalia"},{"iso":"ZA","dial":"27","name":"South Africa"},{"iso":"GS","dial":"500","name":"South Georgia & South Sandwich Islands"},{"iso":"SS","dial":"211","name":"South Sudan"},{"iso":"ES","dial":"34","name":"Spain"},{"iso":"LK","dial":"94","name":"Sri Lanka"},{"iso":"PS","dial":"970","name":"Palestine"},{"iso":"SD","dial":"249","name":"Sudan"},{"iso":"SR","dial":"597","name":"Suriname"},{"iso":"SJ","dial":"47","name":"Svalbard & Jan Mayen"},{"iso":"SE","dial":"46","name":"Sweden"},{"iso":"CH","dial":"41","name":"Switzerland"},{"iso":"SY","dial":"963","name":"Syria"},{"iso":"TW","dial":"886","name":"Taiwan"},{"iso":"TJ","dial":"992","name":"Tajikistan"},{"iso":"TH","dial":"66","name":"Thailand"},{"iso":"TL","dial":"670","name":"Timor-Leste"},{"iso":"TG","dial":"228","name":"Togo"},{"iso":"TK","dial":"690","name":"Tokelau"},{"iso":"TO","dial":"676","name":"Tonga"},{"iso":"TN","dial":"216","name":"Tunisia"},{"iso":"TR","dial":"90","name":"Türkiye"},{"iso":"TM","dial":"993","name":"Turkmenistan"},{"iso":"TV","dial":"688","name":"Tuvalu"},{"iso":"UG","dial":"256","name":"Uganda"},{"iso":"UA","dial":"380","name":"Ukraine"},{"iso":"AE","dial":"971","name":"United Arab Emirates"},{"iso":"GB","dial":"44","name":"UK"},{"iso":"TZ","dial":"255","name":"Tanzania"},{"iso":"US","dial":"1","name":"US"},{"iso":"UY","dial":"598","name":"Uruguay"},{"iso":"UZ","dial":"998","name":"Uzbekistan"},{"iso":"VU","dial":"678","name":"Vanuatu"},{"iso":"VE","dial":"58","name":"Venezuela"},{"iso":"VN","dial":"84","name":"Vietnam"},{"iso":"WF","dial":"681","name":"Wallis & Futuna"},{"iso":"EH","dial":"212","name":"Western Sahara"},{"iso":"YE","dial":"967","name":"Yemen"},{"iso":"ZM","dial":"260","name":"Zambia"},{"iso":"ZW","dial":"263","name":"Zimbabwe"}];
 
-const JSON_HEADERS = {
-  "content-type": "application/json; charset=utf-8",
-  "cache-control": "no-store",
-  "x-content-type-options": "nosniff",
-  "referrer-policy": "strict-origin-when-cross-origin"
-};
+function uid() {
+  return Array.from(crypto.getRandomValues(new Uint8Array(16))).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+}
+function bytesToB64(bytes) {
+  let s = "";
+  for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+function b64ToBytes(s) {
+  const raw = atob(s.replace(/-/g, "+").replace(/_/g, "/"));
+  return Uint8Array.from(raw, function (c) { return c.charCodeAt(0); });
+}
 
-function jsonResponse(body, status = 200, requestId = crypto.randomUUID(), extraHeaders = {}) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: {
-      ...JSON_HEADERS,
-      "x-request-id": requestId,
-      ...extraHeaders
-    }
+function concatBytes() {
+  const arrays = Array.from(arguments), out = new Uint8Array(arrays.reduce((n,a)=>n+a.length,0));
+  let offset=0; for(const a of arrays){out.set(a,offset);offset+=a.length;} return out;
+}
+function cborDecode(bytes) {
+  let offset=0;
+  function length(add){if(add<24)return add;const sizes={24:1,25:2,26:4,27:8},size=sizes[add];if(!size||offset+size>bytes.length)throw new Error("WEBAUTHN_CBOR_INVALID");let n=0;for(let i=0;i<size;i++)n=n*256+bytes[offset++];return n;}
+  function item(){if(offset>=bytes.length)throw new Error("WEBAUTHN_CBOR_TRUNCATED");const head=bytes[offset++],major=head>>5,add=head&31;if(add===31)throw new Error("WEBAUTHN_CBOR_INDEFINITE_UNSUPPORTED");const n=length(add);
+    if(major===0)return n;if(major===1)return -1-n;
+    if(major===2||major===3){if(offset+n>bytes.length)throw new Error("WEBAUTHN_CBOR_TRUNCATED");const part=bytes.slice(offset,offset+n);offset+=n;return major===2?part:new TextDecoder().decode(part);}
+    if(major===4){const a=[];for(let i=0;i<n;i++)a.push(item());return a;}
+    if(major===5){const m=new Map();for(let i=0;i<n;i++)m.set(item(),item());return m;}
+    if(major===7&&add===20)return false;if(major===7&&add===21)return true;if(major===7&&add===22)return null;
+    throw new Error("WEBAUTHN_CBOR_TYPE_UNSUPPORTED");
+  }
+  const result=item();if(offset!==bytes.length)throw new Error("WEBAUTHN_CBOR_TRAILING_DATA");return result;
+}
+function derEcdsaToRaw(b){if(b.length===64)return b;if(b.length<8||b[0]!==48)throw new Error("WEBAUTHN_SIGNATURE_INVALID");let p=2;if(b[p++]!==2)throw new Error("WEBAUTHN_SIGNATURE_INVALID");const rl=b[p++],r=b.slice(p,p+rl);p+=rl;if(b[p++]!==2)throw new Error("WEBAUTHN_SIGNATURE_INVALID");const sl=b[p++],v=b.slice(p,p+sl);function pad(x){while(x.length>32&&x[0]===0)x=x.slice(1);if(x.length>32)throw new Error("WEBAUTHN_SIGNATURE_INVALID");const o=new Uint8Array(32);o.set(x,32-x.length);return o;}return concatBytes(pad(r),pad(v));}
+function parseClientData(encoded,type,challenge,origin){const raw=b64ToBytes(encoded),data=JSON.parse(new TextDecoder().decode(raw));if(data.type!==type||data.challenge!==challenge||data.origin!==origin||data.crossOrigin===true)throw new Error("WEBAUTHN_CLIENT_DATA_INVALID");return crypto.subtle.digest("SHA-256",raw);}
+function webauthnRpId(request,env){const host=new URL(request.url).hostname,configured=String(env.PASSKEY_RP_ID||host).toLowerCase();if(host!==configured&&!host.endsWith("."+configured))throw new Error("WEBAUTHN_RP_ID_INVALID");return configured;}
+async function consumeWebauthnChallenge(env,challenge,purpose){const row=await first(env,"SELECT * FROM webauthn_challenges WHERE challenge=? AND purpose=? AND expires_at>?",[challenge,purpose,new Date().toISOString()]);if(row)await run(env,"DELETE FROM webauthn_challenges WHERE id=?",[row.id]);return row;}
+async function createWebauthnChallenge(env,userId,purpose){await run(env,"DELETE FROM webauthn_challenges WHERE expires_at<=?",[new Date().toISOString()]);const challenge=bytesToB64(crypto.getRandomValues(new Uint8Array(32))),now=new Date().toISOString();await run(env,"INSERT INTO webauthn_challenges (id,challenge,user_id,purpose,expires_at,created_at) VALUES (?,?,?,?,?,?)",[uid(),challenge,userId||null,purpose,new Date(Date.now()+300000).toISOString(),now]);return challenge;}
+async function validateWebauthnClient(request,encoded,type,challenge){return await parseClientData(encoded,type,challenge,new URL(request.url).origin);}
+
+async function sha256(value) {
+  const digest = await crypto.subtle.digest("SHA-256", encoder.encode(value));
+  return Array.from(new Uint8Array(digest)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+}
+function cookieValue(request, name) {
+  const cookie = request.headers.get("Cookie") || "";
+  const part = cookie.split(";").map(function (x) { return x.trim(); }).find(function (x) { return x.startsWith(name + "="); });
+  return part ? decodeURIComponent(part.slice(name.length + 1)) : "";
+}
+function cookie(name, value, age) {
+  return name + "=" + encodeURIComponent(value) + "; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=" + age;
+}
+function clearCookie(name) {
+  return name + "=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0";
+}
+function json(data, status, extraHeaders) {
+  const headers = new Headers(extraHeaders || {});
+  headers.set("Content-Type", "application/json; charset=utf-8");
+  headers.set("Cache-Control", "no-store");
+  headers.set("X-Content-Type-Options", "nosniff");
+  headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  headers.set("X-Frame-Options", "DENY");
+  return new Response(JSON.stringify(data), { status: status || 200, headers: headers });
+}
+function fail(message, status) {
+  return json({ ok: false, message: message || "ไม่สามารถทำรายการได้" }, status || 400);
+}
+async function bodyJson(request) {
+  const size = Number(request.headers.get("Content-Length") || 0);
+  if (size > 1024 * 1024) throw new Error("payload");
+  return await request.json();
+}
+async function run(env, sql, params) {
+  let statement = env.DB.prepare(sql);
+  if (params && params.length) statement = statement.bind.apply(statement, params);
+  return await statement.run();
+}
+async function first(env, sql, params) {
+  let statement = env.DB.prepare(sql);
+  if (params && params.length) statement = statement.bind.apply(statement, params);
+  return await statement.first();
+}
+async function all(env, sql, params) {
+  let statement = env.DB.prepare(sql);
+  if (params && params.length) statement = statement.bind.apply(statement, params);
+  const result = await statement.all();
+  return result.results || [];
+}
+function ipAddress(request) {
+  return request.headers.get("CF-Connecting-IP") || "unknown";
+}
+async function audit(env, actorType, actorId, action, targetType, targetId, metadata, request) {
+  await run(env,
+    "INSERT INTO audit_logs (id,actor_type,actor_id,action,target_type,target_id,metadata_json,ip_hash,created_at) VALUES (?,?,?,?,?,?,?,?,?)",
+    [uid(), actorType, actorId || null, action, targetType || null, targetId || null, JSON.stringify(metadata || {}), await sha256(ipAddress(request)), new Date().toISOString()]);
+}
+async function checkRate(env, key) {
+  const now = Date.now();
+  const cutoff = new Date(now - 15 * 60 * 1000).toISOString();
+  const row = await first(env, "SELECT COUNT(*) AS n FROM login_attempts WHERE attempt_key=? AND attempted_at>?", [key, cutoff]);
+  return Number(row && row.n || 0) >= 8;
+}
+async function recordAttempt(env, key, success) {
+  await run(env, "INSERT INTO login_attempts (attempt_key,attempted_at,success) VALUES (?,?,?)",
+    [key, new Date().toISOString(), success ? 1 : 0]);
+}
+// Cloudflare Workers production WebCrypto caps PBKDF2 at 100,000 iterations.
+const PASSWORD_HASH_ITERATIONS = 100000;
+async function passwordHash(password) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const material = await crypto.subtle.importKey("raw", encoder.encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: salt, iterations: PASSWORD_HASH_ITERATIONS, hash: "SHA-256" }, material, 256);
+  return "pbkdf2$" + PASSWORD_HASH_ITERATIONS + "$" + bytesToB64(salt) + "$" + bytesToB64(new Uint8Array(bits));
+}
+async function verifyPassword(password, stored) {
+  try {
+    const parts = String(stored || "").split("$");
+    if (parts.length !== 4 || parts[0] !== "pbkdf2") return false;
+    const iterations = Number(parts[1]);
+    // Reject unsupported legacy hashes rather than throwing in the hosted Workers runtime.
+    if (!Number.isInteger(iterations) || iterations < 10000 || iterations > PASSWORD_HASH_ITERATIONS) return false;
+    if (!/^[A-Za-z0-9_-]{22}$/.test(parts[2]) || !/^[A-Za-z0-9_-]{43}$/.test(parts[3])) return false;
+    const material = await crypto.subtle.importKey("raw", encoder.encode(password), "PBKDF2", false, ["deriveBits"]);
+    const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: b64ToBytes(parts[2]), iterations: iterations, hash: "SHA-256" }, material, 256);
+    const actual = bytesToB64(new Uint8Array(bits));
+    return constantTimeEqual(actual, parts[3]);
+  } catch (_) { return false; }
+}
+async function verifyAdminCredential(input, verifier, legacySecret) {
+  const candidate = String(input || "");
+  if (verifier) {
+    const stored = String(verifier);
+    if (stored.startsWith("pbkdf2$")) return await verifyPassword(candidate, stored);
+    return constantTimeEqual(candidate, stored);
+  }
+  if (legacySecret) return constantTimeEqual(candidate, String(legacySecret));
+  return false;
+}
+function constantTimeEqual(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+  let x = 0;
+  for (let i = 0; i < a.length; i++) x |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return x === 0;
+}
+async function makeSession(env, accountType, userId, state, remember, request) {
+  const token = bytesToB64(crypto.getRandomValues(new Uint8Array(32)));
+  const now = new Date();
+  const seconds = state === "mfa_pending" ? 600 : (remember ? 30 * 86400 : 12 * 3600);
+  const expires = new Date(now.getTime() + seconds * 1000).toISOString();
+  await run(env,
+    "INSERT INTO sessions (id,token_hash,user_id,account_type,state,remember_me,ip_hash,user_agent_hash,expires_at,created_at,last_seen_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+    [uid(), await sha256(token), userId || null, accountType, state, remember ? 1 : 0,
+      await sha256(ipAddress(request)), await sha256(request.headers.get("User-Agent") || ""), expires, now.toISOString(), now.toISOString()]);
+  return { token: token, age: seconds };
+}
+async function loadSession(request, env) {
+  const token = cookieValue(request, SESSION_COOKIE);
+  if (!token) return null;
+  const row = await first(env, "SELECT * FROM sessions WHERE token_hash=? AND expires_at>?", [await sha256(token), new Date().toISOString()]);
+  if (!row || row.state === "revoked") return null;
+  await run(env, "UPDATE sessions SET last_seen_at=? WHERE id=?", [new Date().toISOString(), row.id]);
+  return row;
+}
+async function requireAdmin(request, env) {
+  const session = await loadSession(request, env);
+  return session && session.account_type === "admin" && session.state === "active" ? session : null;
+}
+async function requireUser(request, env) {
+  const session = await loadSession(request, env);
+  return session && session.account_type === "user" && session.state === "active" && session.user_id ? session : null;
+}
+async function getTrusted(request, env, userId) {
+  const token = cookieValue(request, TRUST_COOKIE);
+  if (!token) return false;
+  const row = await first(env, "SELECT id FROM trusted_devices WHERE user_id=? AND token_hash=? AND expires_at>?", [userId, await sha256(token), new Date().toISOString()]);
+  if (!row) return false;
+  await run(env, "UPDATE trusted_devices SET last_used_at=? WHERE id=?", [new Date().toISOString(), row.id]);
+  return true;
+}
+function base32Encode(buffer) {
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  let bits = 0, value = 0, output = "";
+  for (let i = 0; i < buffer.length; i++) {
+    value = (value << 8) | buffer[i]; bits += 8;
+    while (bits >= 5) { output += alphabet[(value >>> (bits - 5)) & 31]; bits -= 5; }
+  }
+  if (bits > 0) output += alphabet[(value << (5 - bits)) & 31];
+  return output;
+}
+function base32Decode(input) {
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  let bits = 0, value = 0; const out = [];
+  const text = input.toUpperCase().replace(/=+$/g, "");
+  for (let i = 0; i < text.length; i++) {
+    const n = alphabet.indexOf(text[i]);
+    if (n < 0) continue;
+    value = (value << 5) | n; bits += 5;
+    if (bits >= 8) { out.push((value >>> (bits - 8)) & 255); bits -= 8; }
+  }
+  return new Uint8Array(out);
+}
+async function totp(secret, timestamp) {
+  const key = await crypto.subtle.importKey("raw", base32Decode(secret), { name: "HMAC", hash: "SHA-1" }, false, ["sign"]);
+  const counter = Math.floor((timestamp || Date.now()) / 30000);
+  const msg = new Uint8Array(8);
+  let n = counter;
+  for (let i = 7; i >= 0; i--) { msg[i] = n & 255; n = Math.floor(n / 256); }
+  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, msg));
+  const offset = mac[mac.length - 1] & 15;
+  const binary = ((mac[offset] & 127) << 24) | ((mac[offset + 1] & 255) << 16) | ((mac[offset + 2] & 255) << 8) | (mac[offset + 3] & 255);
+  return String(binary % 1000000).padStart(6, "0");
+}
+async function verifyTotp(secret, code) {
+  if (!/^\d{6}$/.test(String(code || ""))) return false;
+  const now = Date.now();
+  for (let drift = -1; drift <= 1; drift++) {
+    if (constantTimeEqual(await totp(secret, now + drift * 30000), String(code))) return true;
+  }
+  return false;
+}
+async function encryptSecret(env, secret) {
+  if (!env.MFA_ENCRYPTION_KEY) throw new Error("mfa_key");
+  const raw = await crypto.subtle.digest("SHA-256", encoder.encode(env.MFA_ENCRYPTION_KEY));
+  const key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt"]);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const encrypted = await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, encoder.encode(secret));
+  const combined = new Uint8Array(iv.length + encrypted.byteLength);
+  combined.set(iv, 0); combined.set(new Uint8Array(encrypted), iv.length);
+  return bytesToB64(combined);
+}
+async function decryptSecret(env, value) {
+  if (!env.MFA_ENCRYPTION_KEY) throw new Error("mfa_key");
+  const combined = b64ToBytes(value);
+  const iv = combined.slice(0, 12);
+  const ciphertext = combined.slice(12);
+  const raw = await crypto.subtle.digest("SHA-256", encoder.encode(env.MFA_ENCRYPTION_KEY));
+  const key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
+  const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: iv }, key, ciphertext);
+  return new TextDecoder().decode(plain);
+}
+function safeHtml(value) {
+  return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
+    return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
   });
 }
 
-function getAllowedOrigins(env) {
-  return String(env.ALLOWED_ORIGINS || "")
-    .split(",")
-    .map((origin) => origin.trim())
-    .filter(Boolean);
+function emailShell(origin, title, contentHtml) {
+  const logo = String(origin || "https://idchoice.mywebapp.website") + "/logo.webp";
+  return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#f3f5fa;font-family:Arial,sans-serif;color:#182235"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f3f5fa;padding:28px 12px"><tr><td align="center"><table role="presentation" width="600" cellspacing="0" cellpadding="0" style="max-width:600px;width:100%;background:#fff;border:1px solid #e6eaf1;border-radius:16px;overflow:hidden"><tr><td style="background:#fff;padding:18px 26px;border-bottom:1px solid #e7ebf2"><img src="' + safeHtml(logo) + '" width="190" alt="IDCHOICE" style="display:block;width:190px;max-width:70%;height:auto"></td></tr><tr><td style="padding:28px 26px"><h1 style="font-size:22px;line-height:1.35;margin:0 0 20px;color:#17213a">' + safeHtml(title) + '</h1>' + contentHtml + '<p style="margin:28px 0 0;color:#778196;font-size:12px;line-height:1.6">อีเมลฉบับนี้ส่งโดยระบบ IDCHOICE โดยอัตโนมัติ กรุณาอย่าตอบกลับอีเมลนี้</p></td></tr></table><p style="font-size:11px;color:#8b95a7;margin:14px 0">IDCHOICE · Your Identity. Your Choice.</p></td></tr></table></body></html>';
 }
-
-function corsHeaders(request, env) {
-  const origin = request.headers.get("Origin");
-  if (!origin || !getAllowedOrigins(env).includes(origin)) return {};
-  return {
-    "access-control-allow-origin": origin,
-    "access-control-allow-methods": "GET, OPTIONS",
-    "access-control-allow-headers": "content-type, authorization, x-request-id",
-    "access-control-max-age": "600",
-    "vary": "Origin"
-  };
-}
-
-async function getReadiness(env) {
-  if (!env.DB || !env.PRIVATE_FILES) {
-    return { ready: false };
+let gmailAccessTokenCache = "";
+let gmailAccessTokenExpiresAt = 0;
+async function gmailAccessToken(env) {
+  if (!env.GMAIL_CLIENT_ID || !env.GMAIL_CLIENT_SECRET || !env.GMAIL_REFRESH_TOKEN) throw new Error("GMAIL_OAUTH_NOT_CONFIGURED");
+  if (gmailAccessTokenCache && Date.now() < gmailAccessTokenExpiresAt - 60000) return gmailAccessTokenCache;
+  const form = new URLSearchParams({client_id:env.GMAIL_CLIENT_ID,client_secret:env.GMAIL_CLIENT_SECRET,refresh_token:env.GMAIL_REFRESH_TOKEN,grant_type:"refresh_token"});
+  const response = await fetch("https://oauth2.googleapis.com/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:form.toString()});
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok || !payload.access_token) {
+    console.error("IDCHOICE_GMAIL_OAUTH_ERROR",Number(response.status),String(payload.error||"unknown"));
+    throw new Error("GMAIL_OAUTH_FAILED");
   }
-
-  await env.DB.prepare("SELECT 1 AS ready").first();
-  return { ready: true };
+  gmailAccessTokenCache = payload.access_token;
+  gmailAccessTokenExpiresAt = Date.now() + Math.max(60,Number(payload.expires_in||3600))*1000;
+  return gmailAccessTokenCache;
+}
+function utf8Base64(value) {
+  const bytes = new TextEncoder().encode(String(value));
+  let binary = "";
+  for (let i=0;i<bytes.length;i+=0x8000) binary += String.fromCharCode(...bytes.subarray(i,i+0x8000));
+  return btoa(binary);
+}
+function base64Url(value) { return utf8Base64(value).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,""); }
+async function sendTransactionalEmail(env,to,subject,html,text) {
+  if (!env.GMAIL_SENDER_EMAIL) throw new Error("GMAIL_SENDER_NOT_CONFIGURED");
+  const recipient=String(to||"").trim(), sender=String(env.GMAIL_SENDER_EMAIL).trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient) || /[\r\n]/.test(recipient+sender)) throw new Error("GMAIL_INVALID_ADDRESS");
+  const boundary="idchoice_"+crypto.randomUUID().replace(/-/g,"");
+  const encodedSubject="=?UTF-8?B?"+utf8Base64(subject)+"?=";
+  const message=[
+    "From: IDCHOICE <"+sender+">","To: "+recipient,"Subject: "+encodedSubject,
+    "MIME-Version: 1.0",'Content-Type: multipart/alternative; boundary="'+boundary+'"',"",
+    "--"+boundary,"Content-Type: text/plain; charset=UTF-8","Content-Transfer-Encoding: base64","",utf8Base64(text||""),
+    "--"+boundary,"Content-Type: text/html; charset=UTF-8","Content-Transfer-Encoding: base64","",utf8Base64(html||""),
+    "--"+boundary+"--",""
+  ].join("\r\n");
+  const accessToken=await gmailAccessToken(env);
+  const response=await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send",{
+    method:"POST",headers:{"Authorization":"Bearer "+accessToken,"Content-Type":"application/json"},
+    body:JSON.stringify({raw:base64Url(message)})
+  });
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok||!payload.id){
+    console.error("IDCHOICE_GMAIL_SEND_ERROR",Number(response.status),String(payload.error&&payload.error.status||"unknown"));
+    if(response.status===401){gmailAccessTokenCache="";gmailAccessTokenExpiresAt=0;}
+    throw new Error(response.status===429?"GMAIL_RATE_LIMIT":"GMAIL_SEND_FAILED");
+  }
+  return {id:payload.id,threadId:payload.threadId||null};
+}
+function emailSendFailureMessage(error) {
+  const code=String(error && (error.code || error.message) || "");
+  if(code==="GMAIL_OAUTH_NOT_CONFIGURED"||code==="GMAIL_SENDER_NOT_CONFIGURED") return "ระบบส่งอีเมล Gmail ยังตั้งค่าไม่ครบ กรุณาติดต่อผู้ดูแลระบบ";
+  if(code==="GMAIL_OAUTH_FAILED") return "ไม่สามารถยืนยันตัวตนกับ Gmail ได้ กรุณาตรวจสอบ Google OAuth และสิทธิ์ gmail.send";
+  if(code==="GMAIL_RATE_LIMIT") return "Gmail จำกัดการส่งอีเมลชั่วคราว กรุณารอสักครู่แล้วลองใหม่";
+  if(code==="GMAIL_SEND_FAILED") return "Gmail ไม่สามารถส่งอีเมลได้ กรุณาตรวจสอบสิทธิ์และสถานะบัญชีผู้ส่ง";
+  if(code==="GMAIL_INVALID_ADDRESS") return "กรุณาตรวจสอบอีเมลผู้ส่งและอีเมลผู้รับ";
+  return "ไม่สามารถส่งอีเมลได้ในขณะนี้ กรุณาลองอีกครั้งภายหลัง";
 }
 
-async function getProfileCatalog(env) {
-  if (!env.DB) throw new Error("database_binding_unavailable");
+function oidcIssuer(env) { return String(env.OIDC_ISSUER || "https://idchoice.mywebapp.website").replace(/\/+$/,""); }
+function oidcHtml(value) { return String(value==null?"":value).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+async function oidcSigningKeyset(env) {
+  const row=await first(env,"SELECT value_json FROM system_settings WHERE key='oidc_signing_keyset'");
+  if(!row)throw new Error("OIDC_SIGNING_KEY_NOT_CONFIGURED");
+  const stored=JSON.parse(row.value_json||"{}");
+  if(!stored.kid||!stored.public_jwk||!stored.private_jwk_enc)throw new Error("OIDC_SIGNING_KEYSET_INVALID");
+  const privateJwk=JSON.parse(await decryptSecret(env,stored.private_jwk_enc));
+  return {kid:String(stored.kid),publicJwk:stored.public_jwk,privateJwk:privateJwk};
+}
+async function oidcPublicJwk(env) {
+  const keys=await oidcSigningKeyset(env),jwk=keys.publicJwk;
+  return {kty:"RSA",n:jwk.n,e:jwk.e,use:"sig",alg:"RS256",kid:keys.kid};
+}
+async function oidcSignJwt(env,claims) {
+  const keys=await oidcSigningKeyset(env);
+  const key=await crypto.subtle.importKey("jwk",keys.privateJwk,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["sign"]);
+  const enc=function(v){return bytesToB64(encoder.encode(JSON.stringify(v)));};
+  const input=enc({alg:"RS256",typ:"JWT",kid:keys.kid})+"."+enc(claims);
+  const signature=await crypto.subtle.sign("RSASSA-PKCS1-v1_5",key,encoder.encode(input));
+  return input+"."+bytesToB64(new Uint8Array(signature));
+}
+function oidcNormalizeRedirect(uri) {
+  try { const u=new URL(uri);if((u.protocol!=="https:"&&!(u.protocol==="http:"&&u.hostname==="localhost"))||u.username||u.password||u.hash)return null;return u.toString(); } catch(_){return null;}
+}
+async function oidcIssueCode(env,authRequest) {
+  const code=bytesToB64(crypto.getRandomValues(new Uint8Array(32))),now=new Date().toISOString();
+  await run(env,"INSERT INTO oidc_authorization_codes (id,code_hash,client_app_id,user_id,redirect_uri,scope_json,nonce_value,code_challenge,expires_at,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
+    [uid(),await sha256(code),authRequest.client_app_id,authRequest.user_id,authRequest.redirect_uri,authRequest.scope_json,authRequest.nonce_value,authRequest.code_challenge,new Date(Date.now()+60000).toISOString(),now]);
+  return code;
+}
+async function oidcGetUserClaims(env,userId,scopes) {
+  const user=await first(env,"SELECT id,email,username,email_verified FROM users WHERE id=? AND status='active'",[userId]);
+  if(!user)return null;
+  const profile=await first(env,"SELECT first_name,last_name,locale FROM user_profiles WHERE user_id=?",[userId]);
+  const claims={sub:user.id};
+  if(scopes.includes("email")){claims.email=user.email;claims.email_verified=Number(user.email_verified)===1;}
+  if(scopes.includes("profile")){
+    const given=profile&&profile.first_name||"",family=profile&&profile.last_name||"";
+    claims.preferred_username=user.username;
+    if(given||family)claims.name=[given,family].filter(Boolean).join(" ");
+    if(given)claims.given_name=given;if(family)claims.family_name=family;
+    if(profile&&profile.locale)claims.locale=profile.locale;
+  }
+  return claims;
+}
+async function oidcClientById(env,clientId) {
+  return await first(env,"SELECT p.id,p.name,p.client_id,p.client_secret_hash,p.redirect_uris_json,p.status,a.status AS application_status FROM partner_apps p JOIN partner_applications a ON a.id=p.application_id WHERE p.client_id=?",[clientId]);
+}
+function oidcClientActive(app) { return !!app&&app.status==="approved"&&["approved","api_enabled"].includes(app.application_status)&&!!app.client_secret_hash; }
+async function oidcAuthenticateClient(request,body,env) {
+  let id=String(body.client_id||""),secret=String(body.client_secret||"");
+  const header=request.headers.get("Authorization")||"";
+  if(header.startsWith("Basic ")){
+    try{const decoded=atob(header.slice(6)),colon=decoded.indexOf(":");if(colon>0){id=decoded.slice(0,colon);secret=decoded.slice(colon+1);}}catch(_){return null;}
+  }
+  if(!id||!secret)return null;
+  const app=await oidcClientById(env,id);
+  if(!oidcClientActive(app)||!await verifyPassword(secret,app.client_secret_hash))return null;
+  return app;
+}
+async function oidcReadRequestBody(request) {
+  const type=request.headers.get("Content-Type")||"";
+  if(type.includes("application/x-www-form-urlencoded")||type.includes("multipart/form-data")){
+    const form=await request.formData(),out={};for(const [key,value] of form.entries())if(typeof value==="string")out[key]=value;return out;
+  }
+  return await bodyJson(request);
+}
 
-  const rows = await env.DB.prepare(
-    `SELECT
-       c.id,
-       c.label_th AS labelTh,
-       c.label_en AS labelEn,
-       c.sort_order AS sortOrder,
-       COUNT(f.id) AS fieldCount
-     FROM profile_categories c
-     LEFT JOIN profile_fields f ON f.category_id = c.id AND f.is_enabled = 1
-     WHERE c.is_enabled = 1
-     GROUP BY c.id
-     ORDER BY c.sort_order ASC`
-  ).all();
-
+function headersForHtml() {
   return {
-    categories: rows.results || [],
-    categoryCount: (rows.results || []).length,
-    fieldCount: PROFILE_FIELD_COUNT
+    "Content-Type": "text/html; charset=utf-8",
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+    "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
   };
 }
-
-function fallbackHtml() {
-  return `<!doctype html>
-<html lang="th">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#f7f7fb">
-  <title>IDCHOICE — Your Identity. Your Choice.</title>
-  <style>
-    :root{font-family:Inter,"IBM Plex Sans Thai",system-ui,sans-serif;color:#17182b;background:#f7f7fb}
-    body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;box-sizing:border-box}
-    main{width:min(560px,100%);background:#fff;border:1px solid #e8e8f0;border-radius:24px;padding:36px;box-sizing:border-box;box-shadow:0 24px 70px rgba(29,27,72,.08)}
-    .brand{font-weight:750;letter-spacing:-.06em;font-size:28px;color:#3420a7}
-    .eyebrow{font-size:11px;letter-spacing:.16em;color:#77758b;margin-top:8px}
-    h1{font-size:26px;letter-spacing:-.04em;margin:38px 0 12px}
-    p{color:#737487;line-height:1.8;margin:0}
-    .rule{height:1px;background:#ececf2;margin:28px 0}
-    .status{display:inline-flex;align-items:center;gap:8px;color:#5c4acb;font-size:13px;font-weight:650}
-    .dot{width:7px;height:7px;border-radius:50%;background:#7867df}
-    footer{font-size:12px;color:#9695a5;margin-top:30px}
-  </style>
-</head>
-<body>
-  <main>
-    <div class="brand">IDCHOICE</div>
-    <div class="eyebrow">YOUR IDENTITY. YOUR CHOICE.</div>
-    <div class="rule"></div>
-    <div class="status"><span class="dot"></span> กำลังเตรียมระบบ</div>
-    <h1>แพลตฟอร์มตัวตนดิจิทัลของคุณ</h1>
-    <p>ขณะนี้ IDCHOICE อยู่ระหว่างการพัฒนา กรุณากลับมาใช้งานอีกครั้งเมื่อระบบพร้อมให้บริการ</p>
-    <footer>IDCHOICE · Identity Platform</footer>
-  </main>
-</body>
-</html>`;
+const LOGO_DATA_URI = "data:image/webp;base64,UklGRooXAABXRUJQVlA4IH4XAAAQzQCdASoaBEQBPwGAu1UrLy0opDSZceAgCWVu9TTkzDRRxVWoOPBiWw8/B58DqmbM/H+pN7x5nvOgso7ISfOv+27fPNOzIiZfKu2x2V8AL2L/kN6zAJ3o86r79o2MzniHqFjEGC6VDqZSeQEqHUyk8gJUOplJ5ASodTKTyAlQ6mUnkBKGR9Vi9Bv8ikPXnYkvJZCTuplJ5ASodTKTyAlQ6mUnkBKh1MpPICVDqZSeQEojkrn42YLSOBq4PIYOyk8gJUOplJ5ASodTKTyAlQ6mUnkBKh1MpPICUSVvbg36wvRvyjx0qHUyk8gJUOplJ5ASodTKTyAlQ6mUnkBKh1MpMhX+zHLKLTctw6oRfunOvIZ7tRwpqHsGtkYTHx1DqZSeQEqHUyk8gJUOplJ5ASodTKTyAlQ3E1FxqzZcz2KIFF+TVRw9XAXCbtFpf/5NpZ+15A+0WSN9rcIzY9P6mUnkBKh1MpPICVDqZSeQEqHUyk8gJUOplGzHnkparH8IQXNIC1Jxyy4t9IQTQlmyJOzMpFN6ksM+2C6mUnkBKh1MpPICVDqZHqUc30XwXUyk8f9D6PyHSI2fHBog/W/syZ8EqWr9OaAOFZLae+oxE2kZ8Cb+ftuyU1+8r3khfVfo+dTtExfkLglL0atgoYVRXWhQ4XlcRKq5wud7RS6SDac5jttJBlS//qiNZSFU1g0N/sART/7EpBEGfmfpT8rwkpnYQmKeEwYi3/6AwnStf4vvardmJ3fI8ladwYgOtJETZPZSLroUUM/LdbL3xJTKhHAncyPRLrMrFi/buYyxTEmqpUHg3cNeXLhGWdUzZsRFiUSJ4PrdZ1E/T11E6fHVLvP44IRMLnYbi1sS12/9ndzbRt8k2JhwRu5eFjQtXhmxbSc1hWSDlEqlZgOosRdDI5R3+PP0Xlpy22UI3hW3Cr8nKPmPHERlAA5IaFvDPxel+zWT0ZsSiu/pDDbtPVh7AhTCdKWDlAIb00xzTwgWtUve/ok89dhkJ7eysNTRLWYS1ljSd95XdBCu39r0GlQxj/31Fc7r6PQnSLqccdENykGQf649DuYwOlCZ9EuVl/ZRseu4UFTbAy6K1rr9TtqJdQ3CxFWagfKBBIvfFi3Mp1tJ53GaYRU9MJNVIuaGNu+ZXnv2k6N/atF0OXGDRQ8ZBCHkqay4uE3v22gZjK+b3hodLbYyb6r8771TjRlcb807fcCQKfx95JM53y+davlhoFxT/6/GZg1MPqlUGXTpC0i97Ea/izIFnlY6YuRMHhd7zdVPd8e6Fl1ktqNHoVNLBL7TrJgcJZe+yCmseKUM8zUTmKhIv3JgFQ7ZyGue22brlTZF7ydMikt02Acy/+8AimiLg4ZrQJVbCV/fCI+29G/KoDIpksGesyaivnMcPPd4Uf5JJ10YQ5vMiIxVV1qaqG+IxOWgmUid07l8nYyltwA4l2pehszvdUQkAYgisW//65gYrrtu+ixgP1dUWexElEtYC9gSmT/fA3KYuIXbEmQioaP4FsTYbKhJnbWz9yYR7DufCAxA9T9/wgltZrjbAXJxsEXVu8wOBq1YiZZ3zjsmQU2TGanRXf19pdy/PpP2zzmb99TkO1QotrC9J6m1porljtrrDdZQRegP1asZCbRWHxXVhPI4aNhiqMuqrc+Xj3b5S8G+zw71CU1ZetTbpTESt0+94A3UYQYPoVL1eEJZWJBBocq8GyGAB+ojfxJ7mXElugcqeFzBekK8jntaHkSmt3xRy9Avt4oU1dSGBtTc+LheRHqAI3RchLv00BRuTKrV3boqJeq3P1JxehyFh7XSesI6N3hcPBTLz1vpLq0zqIsTPaiMPCg4Bd2oS9BkORBpyVzeKOqeFNosAJpM7wzNfX0PJOI79jfRfBf+lTW8VJ5G+fBUQ9U05+y5jeFlhRG71MzavoEEvzSSswfG1/Hneur+no4/LqZT5qhlzG+i+S04ENsb6L4LqZTWhdsb6L3UOJXACHIaQR31bDwYgAGPD6Agv/5S/NJ1iAXSodTKTyAlR9eQEqHUyk8jfLmN9F8F04F9ifZjToxFbVPXlrxQ//xeDn5jfRfBdTKTyAlQ6mUnkBKh1MpPICVDqZSeQEqHVUlTwXUyk8gJUOplJ5ASodTKTyAlQ6mUnkBKh1MpPICVH15ASodTKTyAlQ6mUnkBKh1MpPICVDqZSeQEqHUyAAD+7zsAAAAAAAAj+M52xG2ruIpxESMNUKrlD0Ow1d/vj6hkLjFjNZjTsqRkt024OUUHnaQgumawJKWnLJ7mJQIhvSvcINS09P7+CTSXnsAAAAAALvFRNsd6TP7OQAo2mKg+/WsA/VeG9HoP2wF6AGxETw7llTW4z+dcSZEx0Qw4eqBRq14UPR3yhYNAAAAAAAY0A6+3Kv76xXIDMzurLASipdyhqWtTT3uph/y+mFrqQonzIqzpWiDBrXtAAAAAAA2lPit/+8vsDa64Pehy5O5Z8YdaeBegLfQtY6rkQmj6qj3b0yhYTbL/rDq05lqN94agmQfc/olKIZ/UvCJIshwjKYwNEfchqIQ/l7/2qSj5hnQH1IuCtBApB4G3/oeVF73Vhfm+iscWmbEPbY4gP6oCLqUCPBY0zSZuBB7iAAAAAABu6UxLY2dbWQ/p76fA7fxVC6UTBMmRF3jJQ1jqO8ybumUtDE16m32IwZopupUjx3S9vkVKkqYWt2Ga6L0yKSNaI3WNI08pNGLKTXio+HddKH9vJub3PaPZ9XL+rcTQ0schEP201xBLCNqNSNmtOZRb3qNmdYrgxHxdHezQCAUJseVDumm42k3uLF+pwM0xA9UJ1vpyicfyHRL/pCjEWqlBMcz8QrSz19dEswyxayBm67SkeDz8sGkQ55n1/dDAAAAAAAA/YM9JxYl/x8Y9umoxyHnA6iJKf/7Or5OQe8PTbbDYukKZDTnYQ1OyCOIVXstYab8l/QAQzt4hz1DJyliZZWhkSXj+F/JCyuSPk4hYFUfNMhFJAcPL+9AwfRZ0liDzpPlFXLgqXzrrLcrqvFkAZ/9R7BAAADK+GAAsJvc8UeKpQ/ltT8SjM77E3kOi8EDZ7TArfA+eGFZUxopZmBYKjcrFE+J1A3hpvq/Dmdq8rQF5+yILfkniUB+ghn0vtVLuXR87t0q9vy5BpBfX/L7EOr5Pv/E66fwmGbVkYNOu27b9JkBLg2YbAX1VH/6LbCBCQmA8XemaKw0/WQeALTY4QqVhginmmd9vv7JRvcHAtfupYycpTHToJ9xoL79+d7jN9UW+Ubo0jKTgYjc43dEHSFdZxORRphUvIONhRIaQ8z8viiUvZ8HUK/QNXJJZuxiOgyNprRZYAHFPovaRJwCTD8xDZuZ08RZGMSqqe+mwQkHQ0M5rSGfTyHt6/iVcYquPwYVX3R2w+Q76zCetbLc4s0NKEHRJlcfZA6CsWsQXdCYDo/HvlfGynZtT1VDittINPjDACRUs+2YRfYq2vIdvkO7lOtUTGb48tCMGf0Gyjd3WG4p2l9+R8cOJeaJ2I+qCJGgXkYSsxzeoKyuIC8sjFqy0ci1OLDxLuYq7UdP+d1304S27gSZ4X+8xSWYerJS0e+eK5jmNRBlB8zrZuq5Se4suiiVX1Poy63fnaucmp/3I8pO/imFOG1N6d/5Efx5NdlNjyhI5eVK/nxjFO+CQU38FMI8qfx1JcQb8wjs/wK6UdYsD/fTmYsL2BQompVsXiABn7YjUgHpyk7YmmGMlILuFpw0/GNAZdtgMO3FESOleEhWb9XOY6OxNRDC/jyGixiSyeYVK3ddrdhlqbNKpa3EbW3X4KQFmaCvBUNm1GrVPpi2vtuS2vYYWPWBQzy8JnKkvWic8hd2a9krlIQDqdnclC7JyImdo8/HfNRRUogj1KQaouF+Svh0XyNqat2PXzeeYVOyZeMpaEcnzS6pADrRqHbTleDKoqcJjFFSrwsO1UmDixFSRqiYkVTJDXiBDNFDi7euCgvhoXpe4WQ4YPPNHHniThKZtGe8ZFw+DdsZF7KtwlNQHiGHO526ss1MrjY+urMkBM0Vq1rdpDOGmAcVOY1BtfzLzf1qI528JeW4CkO6aYcYwLVqWJ0Ge/5r5zYXu/mJcV8nWlYq1M4+es/o0ZBSK4YdHzUMVFCXV0V2pXUNuQm0Xmzynqpnq3wOyKlqTkxL+Aj2mwcvFrMBWC9n894cRxQYicHL+YfDOK8pg33nPTXD1ZPrR6AQnygiDFDvciOBjFQ5VdIMyyqsG4xMFsvjYEAxMbWUXeOhwIQ4tvmjwi97R7ixflpI7PL/O0nB8gaac+2KrrybzLnMO0UyBbuye5n1dF707QO5FTgYquZTGzpX4XEkF4Nbibqx996b8GrZDxx/4v1CVsj7GUwHm2nQmd62uTmPC5L7Eu+fKekWCXlnoiuHDWUshNZUyT1zy4jQaygkroeNgvJibwPkOIVjImCZFvy59+0C1aeRUx0OazubqcfuSCTFccwrkVTRVV+Xldw1ZjExkocqdwJ8M//UJOfH9mQBadkaibPHAbiBrmi+9/VRBPlgfkl6pWI83Jw4wTzTPIOe3VVmXkttsBgNn95lU9mJEX1voObxMrirJIYwT5BLSKfY6FLqpe1desN4utktaMrYh9vLF64VO/KLIDYDgSrlIz5COsJ2hhJcWP5GGCcW83d85NLN03QAwggiIksHGTH1VNTNcd87AY0rzleFXYsv5E2kB84qrCjx0vI5NYxUJwvnw7DGHXoTUUbnWlHHJ6O3f621c9jTbzkCnUGWv1EN81VQv9X0+higtIgR1qCtQapUQUE+SxJ9CxFmKpDTXq9J/cgA+Dpb6u5QWTjjZq0uUvsAJ/kq50WyYC9yB5Qltx9izDKFXqOrh4kCQifMTGMx819lHLWQ6Z1TkyeY7s5lN1Ln2LGIjuOpvA9MyB9735Q9yeb/20kvGSYTpy0M+b8/lJt7+IMY75xcenTMk2H2R6euacI1HZ+OsreLZrEbXxmnUkuQBJIVHxbG7kvTrwMw+4W6xzgfv0pg4M+IJARrFOPtFhR/k46NWUkfd/42rHneVW90OVELgutBLU3gYBxuJH4y+Dh5pASdsQp/YhwcPQiQ6lmcmI2RqnYKQvSgUNFtNYdMiRXtJLG0hq+apDJPgnhUrp3FAgmhA3mPQchzMebItENjS2r4vIHN4TPq7X2jgOQXnRF0RdEXH1Qpb/yIUxnTG1ZF0CQVwT9rvhWov8woT/SHQl7FVVgHIWFhjd3qexmTHXUGR8+uNOC3leEwg88Fh8UGVbWiAD1sVEq2GTPBfn0dbJxPDycmzKMNQgKVSpd5LVv0BXuh2s+X7CtTbUeIbm5iBklzeegAdPK8xOE3CvA4Jbw87pshC3OIKkvs77pJipatdNxISPWvJMW7zwsJQUioOKj99jExtS0jX8ZPr/8dvNODjXUOctiRnHQQWSqq5oE7ySm3eViEc8+im+HBG3LdRActwsnluj4yJskjAn4HF1SgrrhqFrEfkw5p2tU1tX6H4LpD/cfk/vjZ4siFzjZI83DkIb27qH5HS+LjCVZZ4qS1urbzC/XkAxivHRuy1JZyRkDDNPED6sMg+oGNMSbVJDPN/3SJgelbototnJ9tiXhHJDjmMt7fJJNFbt67pjvJvYpa+XCFqjyqxh9r4rXNBpCGw+LgGcCcI1MPicmINFBoy+NnC0IaNJlBIbzEVhqumAwGLE5XpoPcFq/ocVz5rPy0lS67boIc5ui6Q+wQGT6uVle2xQ7hrJR76QGfzC9PW76/fnskyWHrAtOTeeXI4fkP2ZU5ElfjcwtYx6I5I1BE+Y6WuXpSbR6Pu99FBLS5bhOZE4EQwuEk5+prN/E3Xbn10/fOjHbew+zSUBu5IdOPL3UQeoBXxGGHyHpsO1tsgJhdXl7T+O3mm2kcTm4g+nCulTCK9Il0zFf3ZOzSxSN6Yt6K/b8PfrfA50j6FNoPK5wZOIWZf2RCQBV8QHSkAoVl3PPNt8Lkqjmrno2Zmb1iHkJGyx5/MpR50Cd2b+dkZdrUvO70CynR7UEb+4Of1rrqgT/J2OH2DL9lGrE3XPKCGLw4mJrdZy2HAuamSy4fumLILwsZJRh/T7fj2gR3XbTjwecC1V0JPEbHFWq2qcEZUPVwCJJ9amE9o+9gh9NjRtsXGNzH+cfzGV49d9mGyR+6sY9onlFqF2gP0rcYJMZAcTpG8Lld4KF4xdTLFgPBPQQOV0pQr5TnXA5HR+60LVzsjEgR4q8fURRnMplvkRqEXJdcZspqmScZ6xzNmaU+CM7wcXwsnp2ZMJgKP2hNtrzcSdhsH4vtXOs4zLPs/WGDWwG4O+wp3VahqheKJOF1X1/I2wtdfPTRwR5bo0b8d/Xb/vURNDRCVFUkrMZ5VIw7gP2cEBwniW0jPU+e9W0bfd4yi0cqvOrrNL++H709nxE6sY0Q+r+u1G9WOEH3seUJFU12Bf6lYfUi5o6IBcVBkOQLfDR7nySL2681caWriCDlwLHXqBZhNyY1LMp01MvQa08o2zDPL0gaJk9ZUw+2HGHe60MX+vr++naoRBSB6+FGJmmqrPOoyWHCQ1aOywkror2MPtgGqBzDlLB9HfdE73sgAWCiOdJ5h8kkdK9zx/sBPZo0WluOEswmhcVrO+ryS0dVgg8nm/9sMPopFUbq8RpPMNnV7PF8/3lTQ3pyITf7IrgWW6wp5vz+UnGYqEqJR0o9SG8FrRbBBKcmFElgNMUAURC48IHoUteZ+bBb4P9hMXkKQBDZPv5Ux23BYedTJbn12W79KtOba9z86JL2G/EJYYtlau5eeyNLSYgHI9ZBKRpT/jYIYH+NPz+ky+AivX6DdVm+XXd/BMyCwvnWxR4OyFVeizQjB9ec6KOt1rTaadPUyvybF7LcxUdqQSIAtV8XVCxcBxf8HhZz/PnlYZXF8V69hTQD8raRPyqS46U7zf3JUY3e3BNAwzKeadRD5BlT+QkjdBAFhgJQDXvQoqsevH5Ph4sJyXP6VH641lhijG1HZcjTAPcc2/LyP4cIR2Q8J7Bxfhzg9uQAMSiwrMiIn+AEb35k9hrC4/X3TWViB0iIAXPLgTuNdHid6lY/U0qiOxHC6wptzeTrz3+r9prwGZ+el2OP++5SHJ0BhqhoqjznJCJ1n1QDevjF/u/5T6ekPkBA3ieD+MT6JD9b/ycbZrbOay/wAAJIT4rTWaqH7UaZhD3tziaNmzS8eHlumV4Ut4ADnfytpHTYFZkUMtBKhV3Yvyk3qhJYpmQzfRBdAHIQXUKQw4LYyl19ZT77gGt2ETsGVpsD2ao0fWhub4jp5l4bBhdr8TbGgzMaTkV0WID3q0s+ygfEQTBHLs1mZiJxlMPrGG7TicgNyGUkMf1F9ziXAfOjpvRUW2dKceMnB+qSPADRisBi3nmsJ5FCZ9AuqkdQeF/p96vmZAh2TFJsCGc5hZGy4mRnJIQg/DIqik811yZNgjtDhVWZ0OS/S5AEkxzbG3qB8OaHViz6OhjpsRsXExDjViCx5NA3FJb5ASULfi6NHMhH5eXEBETW9vPxGf9gef/XawHkWknT2ex0O3KU/hdGdQKFiQuwAA48A4ALdgAddxc66owMdqb9sLedfjTri9f40s6FoIVkB5kRt82hDGMmYkOk2f8SwGgwZUC1QhUgd5eSlxCRLZJeej8OjHz5gQkExedtEgHAIzoq6HyWRZINYQ4G65lTQi2P/yx/iUlIoV75sZJVczrsv2qR1ZYaAaihHB3VwDwP24mAJ8IGD0JZ2c2YP6d/soLsgodPYP2HgBgs+WZbkTrLvzRmTYmzu4NNW7Ehcv67dl2WgsROB6XwtXUqnfI+s9iV34ZWxHk5Xf1eFw/633Gcp4c8PSTP+v/3NPxDN4BsaN8RkkW0irXAhuN+GnMhAAAAAAABDioZW+r74/eixVEqj5MIyb/mpSiFR3xa4kuEf+n5tp6sKDrsed+HNk3kG/KeV0HTNOSM96Iy5v76qFfwAAAAAAAADga2oAAAAAAAAAAAAAAAAAA==";
+const CSS = ' :root{font-family:Inter,"IBM Plex Sans Thai",system-ui,sans-serif;color:#182235;background:#f4f7fb;font-synthesis:none}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(145deg,#f6f8fc,#eef3fa)}button,input,select,textarea{font:inherit}button{cursor:pointer}.top{height:74px;background:#fff;border-bottom:1px solid #e6ebf3;display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100vw - 1180px)/2));position:sticky;top:0;z-index:2}.brand{display:flex;align-items:center;min-width:190px}.brand-logo{display:block;width:188px;height:62px;object-fit:contain;object-position:left center}.top small{color:#7a8799}.wrap{max-width:1180px;margin:38px auto;padding:0 22px}.card{background:white;border:1px solid #e5eaf2;border-radius:18px;box-shadow:0 12px 35px rgba(35,59,92,.07);padding:30px}.narrow{max-width:500px;margin:38px auto}.wide{width:100%}.title{font-size:26px;margin:0 0 8px;font-weight:750;letter-spacing:-.02em}.muted{color:#69778c;line-height:1.65}.field{margin:17px 0}.field label{display:block;font-size:13px;font-weight:650;margin-bottom:7px;color:#344258}.field input,.field select,.field textarea{width:100%;border:1px solid #d9e0eb;border-radius:10px;padding:12px 13px;background:#fff;outline:none;color:#1b2739}.field input:focus,.field select:focus,.field textarea:focus{border-color:#5285ed;box-shadow:0 0 0 3px rgba(57,112,232,.12)}.row{display:flex;gap:14px}.row>.field{flex:1;min-width:0}.btn{border:0;border-radius:10px;padding:12px 17px;background:#2563eb;color:white;font-weight:700}.btn:hover{background:#1d4ed8}.btn.secondary{background:#eef3fb;color:#23416f}.btn.danger{background:#b42318}.btn.full{width:100%}.link{border:0;background:transparent;color:#245ed3;font-weight:650;padding:4px}.check{display:flex;align-items:center;gap:9px;color:#536176;font-size:14px;margin:14px 0}.check input{width:16px;height:16px}.notice{padding:12px 14px;border-radius:10px;background:#f0f5ff;color:#31558b;font-size:13px;line-height:1.6;margin:14px 0}.error{background:#fff1f0;color:#9b2720}.success{background:#edf8f1;color:#21643b}.actions{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.tabs{display:flex;gap:8px;border-bottom:1px solid #e7ecf3;padding-bottom:12px;margin:20px 0}.tabs button{background:#f1f4f9;color:#4b5a70;border:0;border-radius:9px;padding:10px 13px}.tabs button.active{background:#e6efff;color:#1c55b0;font-weight:700}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0}.stat{border:1px solid #e7ecf3;border-radius:13px;padding:17px;background:#fbfcfe}.stat strong{font-size:25px;display:block;margin-top:8px}.table-wrap{overflow:auto;border:1px solid #e8edf4;border-radius:12px}table{width:100%;border-collapse:collapse;min-width:600px}th,td{text-align:left;padding:12px 14px;border-bottom:1px solid #edf0f5;font-size:13px}th{background:#f8fafc;color:#536176;font-weight:700}.pill{border-radius:999px;padding:4px 9px;background:#edf2f9;color:#50617b;font-size:11px;font-weight:700}.brandfoot{text-align:center;color:#8b96a8;font-size:12px;padding:28px}.split{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px}.side{padding:16px}.side button{width:100%;text-align:left;margin:4px 0}.panel{min-height:400px}.empty{padding:28px;text-align:center;color:#8995a5}.mono{font-family:ui-monospace,monospace;word-break:break-all;background:#f5f7fa;border:1px solid #e3e8f0;border-radius:9px;padding:10px}.small{font-size:12px}.hide{display:none!important}.password-wrap{display:flex;gap:8px;align-items:center}.password-wrap input{flex:1;min-width:0}.password-eye{border:1px solid #d9e0eb;border-radius:9px;background:#f8fafc;color:#344258;padding:11px 14px}.strength-track{height:7px;background:#e7edf5;border-radius:999px;overflow:hidden;margin-top:10px}.strength-fill{height:100%;width:0;background:#dc2626;transition:width .2s}.strength-3,.strength-4{background:#d97706}.strength-5{background:#16a34a}.password-rules{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding-left:18px;font-size:12px}.email-row{align-items:flex-end;gap:8px}.email-row>.field:first-child{flex:1}.email-send{flex:0 0 auto}.otp-boxes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:12px 0}.otp-boxes input{width:100%;min-width:0;text-align:center;font-size:22px;font-weight:700;padding:12px 4px;border:1px solid #d9e0eb;border-radius:10px;background:#fff}.otp-boxes input:focus{border-color:#5285ed;box-shadow:0 0 0 3px rgba(57,112,232,.12);outline:0}.otp-boxes input:disabled{background:#edf8f1;color:#21643b}.spinner{width:24px;height:24px;border:3px solid #dbe5fb;border-top-color:#2563eb;border-radius:50%;animation:idcspin .8s linear infinite;margin:0 auto 12px}@keyframes idcspin{to{transform:rotate(360deg)}}.valid{color:#21643b}.invalid{color:#b42318}.phone-row{display:flex;gap:8px}.country-field{flex:1.6}.phone-field{flex:2}.legal-modal{position:fixed;inset:0;background:rgba(15,23,42,.58);z-index:20;display:grid;place-items:center;padding:18px}.legal-dialog{background:#fff;border-radius:16px;width:min(760px,100%);height:min(82vh,760px);padding:16px;display:flex;flex-direction:column;gap:12px}.legal-dialog iframe{width:100%;height:100%;border:1px solid #e5eaf2;border-radius:10px;background:#fff}.legal-dialog .actions{flex-shrink:0}@media(max-width:760px){.wrap{margin:20px auto;padding:0 13px}.card{padding:21px;border-radius:15px}.top{height:62px;padding:0 15px}.stats{grid-template-columns:repeat(2,1fr)}.split{grid-template-columns:1fr}.row{display:block}.narrow{margin:20px auto}.title{font-size:23px}}';
+const CLIENT = "(function () {\n  var app = document.getElementById(\"app\");\n  var requestedNext = new URLSearchParams(location.search).get(\"next\") || \"\";\n  var postAuthPath = requestedNext === \"/demo/dashboard\" || (requestedNext.indexOf(\"/oauth/authorize?\") === 0 && requestedNext.indexOf(\"\\\\\") < 0 && requestedNext.indexOf(\"//\") !== 0) ? requestedNext : \"\"; \n  function completeUserLogin(){ if(postAuthPath){ location.href=postAuthPath; } else { userHome(); } }\n  var phoneCountries = __PHONE_COUNTRIES_JSON__;\n  var adminMode = location.pathname === \"/dashboard\" || location.pathname.indexOf(\"/admin/setup/\") === 0;\n  var setupToken = location.pathname.indexOf(\"/admin/setup/\") === 0 ? location.pathname.split(\"/\").pop() : \"\";\n  var resetToken = location.pathname.indexOf(\"/reset-password/\") === 0 ? decodeURIComponent(location.pathname.slice(\"/reset-password/\".length)) : \"\";\n  function esc(v) { return String(v == null ? \"\" : v).replace(/[&<>\"\\x27]/g, function (c) { if (c === \"&\") return \"&amp;\"; if (c === \"<\") return \"&lt;\"; if (c === \">\") return \"&gt;\"; if (c.charCodeAt(0) === 34) return \"&quot;\"; return \"&#39;\"; }); }\n  function b64urlToBuffer(v){var s=String(v||\"\").replace(/-/g,\"+\").replace(/_/g,\"/\");while(s.length%4)s+=\"=\";var r=atob(s),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o.buffer;}\n  function bufferToB64url(v){var b=new Uint8Array(v),r=\"\";for(var i=0;i<b.length;i++)r+=String.fromCharCode(b[i]);return btoa(r).replace(/\\\\+/g,\"-\").replace(/\\\\//g,\"_\").replace(/=+$/g,\"\");}\n  function publicKeyOptions(o){var x=Object.assign({},o);if(x.challenge)x.challenge=b64urlToBuffer(x.challenge);if(x.user&&x.user.id)x.user=Object.assign({},x.user,{id:b64urlToBuffer(x.user.id)});[\"allowCredentials\",\"excludeCredentials\"].forEach(function(k){if(Array.isArray(x[k]))x[k]=x[k].map(function(v){return Object.assign({},v,{id:b64urlToBuffer(v.id)});});});return x;}\n  function credentialPayload(c){var r={clientDataJSON:bufferToB64url(c.response.clientDataJSON)};if(c.response.attestationObject){r.attestationObject=bufferToB64url(c.response.attestationObject);r.transports=c.response.getTransports?c.response.getTransports():[];}else{r.authenticatorData=bufferToB64url(c.response.authenticatorData);r.signature=bufferToB64url(c.response.signature);r.userHandle=c.response.userHandle?bufferToB64url(c.response.userHandle):null;}return {id:c.id,rawId:bufferToB64url(c.rawId),response:r};}\n  function createPasskeyForCurrentUser(){if(!window.PublicKeyCredential||!navigator.credentials||!navigator.credentials.create)return Promise.reject(new Error(\"อุปกรณ์นี้ไม่รองรับ Passkey\"));return api(\"/api/user/passkeys/register/options\",\"POST\",{}).then(function(d){return navigator.credentials.create({publicKey:publicKeyOptions(d.publicKey)}).then(function(c){if(!c)throw new Error(\"ยกเลิกการเพิ่ม Passkey\");var p=credentialPayload(c);return api(\"/api/user/passkeys/register/verify\",\"POST\",{challenge:d.publicKey.challenge,deviceName:(navigator.userAgentData&&navigator.userAgentData.platform)||\"อุปกรณ์นี้\",id:p.id,rawId:p.rawId,response:p.response});});});}\n  function passkeyLogin(){if(!window.PublicKeyCredential||!navigator.credentials||!navigator.credentials.get){notice(\"อุปกรณ์นี้ไม่รองรับ Passkey\");return;}var b=document.getElementById(\"passkeyLogin\");if(b){b.disabled=true;b.textContent=\"กำลังตรวจสอบ...\";}api(\"/api/auth/passkey/options\",\"POST\",{}).then(function(d){return navigator.credentials.get({publicKey:publicKeyOptions(d.publicKey)}).then(function(c){if(!c)throw new Error(\"ยกเลิกการเข้าสู่ระบบ\");var p=credentialPayload(c);return api(\"/api/auth/passkey/verify\",\"POST\",{challenge:d.publicKey.challenge,remember:!!(document.querySelector('[name=\\\"remember\\\"]')&&document.querySelector('[name=\\\"remember\\\"]').checked),id:p.id,rawId:p.rawId,response:p.response});});}).then(function(r){if(r.mfaRequired)mfaChallenge();else completeUserLogin();}).catch(function(e){notice(e.message||\"ไม่สามารถเข้าสู่ระบบด้วย Passkey ได้\");}).finally(function(){if(b){b.disabled=false;b.textContent=\"เข้าสู่ระบบด้วยพาสคีย์\";}});}\n  function api(path, method, data) {\n    return fetch(path, { method: method || \"GET\", credentials: \"same-origin\", headers: data ? { \"Content-Type\": \"application/json\" } : {}, body: data ? JSON.stringify(data) : undefined })\n      .then(function (r) { return r.json().then(function (j) { if (!r.ok || j.ok === false) throw new Error(j.message || \"ไม่สามารถทำรายการได้\"); return j; }); });\n  }\n  function header() { return '<header class=\"top\"><div class=\"brand\"><img class=\"brand-logo\" src=\"__IDCHOICE_LOGO__\" alt=\"IDCHOICE\"></div><small>' + (adminMode ? \"ADMIN CONSOLE\" : \"IDENTITY PORTAL\") + '</small></header>'; }\n  function shell(content) { app.innerHTML = header() + '<main class=\"wrap\">' + content + '</main><div class=\"brandfoot\">IDCHOICE · Your Identity. Your Choice.</div>'; }\n  function notice(text, kind) { var el = document.getElementById(\"message\"); if (el) { el.className = \"notice \" + (kind || \"error\"); el.textContent = text; } }\n  function loginView() {\n    if (adminMode) {\n      shell('<section class=\"card narrow\"><h1 class=\"title\">เข้าสู่ระบบผู้ดูแลระบบ</h1><p class=\"muted\">ยืนยันตัวตนเพื่อเข้าสู่ระบบจัดการ IDCHOICE</p><div id=\"message\" class=\"notice hide\"></div><form id=\"loginForm\"><div class=\"field\"><label>รหัสยืนยันตัวตน</label><input name=\"identityCode\" type=\"password\" autocomplete=\"off\" required></div><div class=\"field\"><label>PIN ยืนยันตัวตน (8 หลัก)</label><input name=\"pin\" type=\"password\" inputmode=\"numeric\" pattern=\"[0-9]{8}\" maxlength=\"8\" required></div><label class=\"check\"><input type=\"checkbox\" name=\"remember\"> จดจำการเข้าสู่ระบบ</label><button class=\"btn full\">เข้าสู่ระบบ</button></form></section>');\n      document.getElementById(\"loginForm\").onsubmit = function (e) { e.preventDefault(); var f = new FormData(e.target); api(\"/api/auth/admin/login\", \"POST\", { identityCode: f.get(\"identityCode\"), pin: f.get(\"pin\"), remember: f.get(\"remember\") === \"on\" }).then(adminHome).catch(function (x) { notice(x.message); }); };\n    } else {\n      shell('<section class=\"card narrow\"><h1 class=\"title\">ยินดีต้อนรับสู่ IDCHOICE</h1><p class=\"muted\">บัญชีเดียว เชื่อมต่อบริการต่าง ๆ พร้อมควบคุมข้อมูลของคุณ</p><div id=\"message\" class=\"notice hide\"></div><form id=\"loginForm\"><div class=\"field\"><label>อีเมลหรือชื่อผู้ใช้</label><input name=\"identifier\" autocomplete=\"username\" required></div><div class=\"field\"><label>รหัสผ่าน</label><input name=\"password\" type=\"password\" autocomplete=\"current-password\" required></div><label class=\"check\"><input type=\"checkbox\" name=\"remember\"> จดจำการเข้าสู่ระบบ</label><button class=\"btn full\">เข้าสู่ระบบ</button></form><button class=\"btn secondary full\" type=\"button\" id=\"passkeyLogin\">เข้าสู่ระบบด้วยพาสคีย์</button><div class=\"actions\"><button class=\"link\" id=\"registerLink\">สมัครสมาชิก</button><button class=\"link\" id=\"forgotLink\">ลืมรหัสผ่าน?</button></div><div class=\"notice\">สามารถเปิดใช้การยืนยันตัวตนสองชั้นได้จากการตั้งค่าความปลอดภัย</div></section>');\n      document.getElementById(\"loginForm\").onsubmit = function (e) { e.preventDefault(); var f = new FormData(e.target); api(\"/api/auth/login\", \"POST\", { identifier: f.get(\"identifier\"), password: f.get(\"password\"), remember: f.get(\"remember\") === \"on\" }).then(function (x) { if (x.mfaRequired) mfaChallenge(); else completeUserLogin(); }).catch(function (x) { notice(x.message); }); };\n      document.getElementById(\"passkeyLogin\").onclick = passkeyLogin;\n      document.getElementById(\"registerLink\").onclick = registerView;\n      document.getElementById(\"forgotLink\").onclick = forgotView;\n    }\n  }\n  function registerView() {\n    var countryOptions = phoneCountries.map(function(c) {\n      var flag = String.fromCodePoint.apply(null, c.iso.split(\"\").map(function(ch){return 127397+ch.charCodeAt(0);}));\n      var name = c.name;\n      try { name = new Intl.DisplayNames([\"th\"], {type:\"region\"}).of(c.iso) || c.name; } catch (_) {}\n      return '<option value=\"'+esc(c.dial)+'\" data-iso=\"'+c.iso+'\" '+(c.iso===\"TH\"?'selected':'')+'>'+flag+' '+esc(name)+' (+'+esc(c.dial)+')</option>';\n    }).join(\"\");\n    shell('<section class=\"card narrow\"><h1 class=\"title\">สร้างบัญชี IDCHOICE</h1><p class=\"muted\">กรอกข้อมูลพื้นฐานเพื่อเริ่มต้นใช้งาน</p><div id=\"message\" class=\"notice hide\"></div><form id=\"regForm\" novalidate>'+\n      '<div class=\"field\"><label>คำนำหน้า</label><select name=\"prefix\" id=\"regPrefix\" required><option value=\"\">เลือกคำนำหน้า</option><option>เด็กหญิง</option><option>เด็กชาย</option><option>นาย</option><option>นาง</option><option>นางสาว</option><option value=\"อื่น ๆ\">อื่น ๆ</option></select></div>'+\n      '<div class=\"field hide\" id=\"customPrefixWrap\"><label>คำนำหน้าพิเศษ</label><input name=\"customPrefix\" id=\"customPrefix\" maxlength=\"40\" placeholder=\"กรอกคำนำหน้าที่ต้องการ\"></div>'+\n      '<div class=\"row\"><div class=\"field\"><label>ชื่อ</label><input name=\"firstName\" id=\"regFirstName\" maxlength=\"100\" autocomplete=\"given-name\" required></div><div class=\"field\"><label>นามสกุล</label><input name=\"lastName\" id=\"regLastName\" maxlength=\"100\" autocomplete=\"family-name\" required></div></div>'+\n      '<div class=\"field\"><label>อีเมล</label><div class=\"row email-row\"><div class=\"field\"><input name=\"email\" id=\"regEmail\" type=\"email\" autocomplete=\"email\" maxlength=\"254\" required></div><div class=\"field email-send\"><button type=\"button\" class=\"btn secondary\" id=\"sendEmailCode\">รับรหัสยืนยัน</button></div></div><div id=\"emailOtpStatus\" class=\"muted small\" aria-live=\"polite\">กรุณากดยืนยันอีเมลก่อนสร้างบัญชี</div><div id=\"emailOtpArea\" class=\"hide\"><p class=\"muted small\">กรอกรหัส 6 หลักที่ส่งไปยังอีเมล รหัสมีอายุ 5 นาที</p><div class=\"otp-boxes\">'+Array.from({length:6},(_,i)=>'<input data-email-otp type=\"text\" inputmode=\"numeric\" maxlength=\"1\" pattern=\"[0-9]\" aria-label=\"รหัสยืนยันหลักที่ '+(i+1)+'\" autocomplete=\"one-time-code\">').join(\"\")+'</div><div class=\"actions\"><small id=\"emailOtpCountdown\" class=\"muted\">05:00</small><button type=\"button\" class=\"link\" id=\"resendEmailCode\">ส่งรหัสอีกครั้ง</button></div></div></div>'+\n      '<div class=\"field\"><label>เบอร์โทรศัพท์</label><div class=\"row phone-row\"><div class=\"field country-field\"><select name=\"phoneCountry\" id=\"phoneCountry\" aria-label=\"รหัสประเทศ\">'+countryOptions+'</select></div><div class=\"field phone-field\"><input name=\"phone\" id=\"regPhone\" type=\"tel\" inputmode=\"tel\" autocomplete=\"tel-national\" placeholder=\"หมายเลขโทรศัพท์\" maxlength=\"24\"></div></div><small class=\"muted\" id=\"phonePreview\">ระบบจะบันทึกหมายเลขในรูปแบบสากล (+E.164)</small></div>'+\n      '<div class=\"field\"><label>ชื่อผู้ใช้ (5–20 ตัวอักษร)</label><input name=\"username\" id=\"regUsername\" minlength=\"5\" maxlength=\"20\" pattern=\"[A-Za-z0-9._]{5,20}\" autocomplete=\"username\" required><div class=\"actions\"><small class=\"muted\">ใช้ a-z, 0-9, จุด และขีดล่าง</small><button type=\"button\" class=\"link\" id=\"suggestUsername\">แนะนำชื่อผู้ใช้</button></div><small id=\"usernameHint\" class=\"muted\"></small></div>'+\n      '<div class=\"field\"><label>กำหนดรหัสผ่าน</label><div class=\"password-wrap\"><input name=\"password\" id=\"regPassword\" type=\"password\" autocomplete=\"new-password\" required><button class=\"password-eye\" type=\"button\" data-eye=\"regPassword\" aria-label=\"แสดงรหัสผ่าน\">ดู</button></div>'+\n      '<div class=\"strength-track\"><div id=\"passwordStrength\" class=\"strength-fill\"></div></div><small id=\"passwordStrengthLabel\" class=\"muted\">ระดับความปลอดภัย: ยังไม่ได้ตั้งรหัสผ่าน</small>'+\n      '<ul class=\"password-rules\" id=\"passwordRules\"><li data-rule=\"length\">✕ อย่างน้อย 12 ตัวอักษร</li><li data-rule=\"lower\">✕ มีตัวพิมพ์เล็ก</li><li data-rule=\"upper\">✕ มีตัวพิมพ์ใหญ่</li><li data-rule=\"number\">✕ มีตัวเลข</li><li data-rule=\"special\">✕ มีอักขระพิเศษ</li></ul></div>'+\n      '<div class=\"field\"><label>ยืนยันรหัสผ่าน</label><div class=\"password-wrap\"><input name=\"confirmPassword\" id=\"regConfirmPassword\" type=\"password\" autocomplete=\"new-password\" required><button class=\"password-eye\" type=\"button\" data-eye=\"regConfirmPassword\" aria-label=\"แสดงรหัสผ่าน\">ดู</button></div><small id=\"passwordMatch\" class=\"muted\"></small></div>'+\n      '<div class=\"field\"><label>เพิ่มพาสคีย์ (ไม่บังคับ)</label><label class=\"check\"><input type=\"checkbox\" name=\"addPasskey\" id=\"addPasskey\"> เพิ่มพาสคีย์ให้บัญชีนี้</label><small class=\"muted\">ใช้นิ้วมือ ใบหน้า หรือ PIN ของอุปกรณ์เพื่อเข้าสู่ระบบครั้งต่อไป</small></div>'+\n      '<label class=\"check\"><input type=\"checkbox\" name=\"acceptedTerms\" value=\"yes\" required> ฉันยอมรับ <button type=\"button\" class=\"link\" id=\"showPrivacy\">นโยบายความเป็นส่วนตัว</button> &amp; <button type=\"button\" class=\"link\" id=\"showTerms\">เงื่อนไขการให้บริการ</button></label>'+\n      '<div id=\"legalModal\" class=\"legal-modal hide\"><div class=\"legal-dialog\"><div class=\"actions\"><b id=\"legalTitle\">เอกสาร</b><button type=\"button\" class=\"link\" id=\"closeLegal\">ปิด</button></div><iframe id=\"legalFrame\" sandbox=\"\" title=\"เอกสารทางกฎหมาย\"></iframe></div></div>'+\n      '<button class=\"btn full\" type=\"submit\">สร้างบัญชี</button></form><button class=\"link\" id=\"backLogin\">กลับสู่หน้าเข้าสู่ระบบ</button></section>');\n    var form=document.getElementById(\"regForm\");\n    var prefix=document.getElementById(\"regPrefix\");\n    var customWrap=document.getElementById(\"customPrefixWrap\");\n    var customPrefix=document.getElementById(\"customPrefix\");\n    prefix.onchange=function(){var on=prefix.value===\"อื่น ๆ\";customWrap.classList.toggle(\"hide\",!on);customPrefix.required=on;if(!on)customPrefix.value=\"\";};\n    document.getElementById(\"backLogin\").onclick=loginView;\n    var emailInput=document.getElementById(\"regEmail\");\n    var sendCodeButton=document.getElementById(\"sendEmailCode\");\n    var resendCodeButton=document.getElementById(\"resendEmailCode\");\n    var otpArea=document.getElementById(\"emailOtpArea\");\n    var otpStatus=document.getElementById(\"emailOtpStatus\");\n    var otpBoxes=Array.from(document.querySelectorAll(\"[data-email-otp]\"));\n    var emailVerified=false,verifiedEmail=\"\",otpExpiresAt=0,otpTimer=null,otpVerifying=false;\n    function otpMessage(message,success){\n      otpStatus.textContent=message;\n      otpStatus.className=success?\"valid small\":\"invalid small\";\n    }\n    function stopOtpTimer(){if(otpTimer){clearInterval(otpTimer);otpTimer=null;}}\n    function updateOtpTimer(){\n      var remaining=Math.max(0,Math.ceil((otpExpiresAt-Date.now())/1000));\n      var mm=String(Math.floor(remaining/60)).padStart(2,\"0\");\n      var ss=String(remaining%60).padStart(2,\"0\");\n      document.getElementById(\"emailOtpCountdown\").textContent=mm+\":\"+ss;\n      if(remaining<=0){\n        stopOtpTimer();\n        otpBoxes.forEach(function(box){box.disabled=true;});\n        otpMessage(\"✕ รหัสยืนยันตัวตนหมดอายุ กรุณาขอรหัสใหม่\",false);\n      }\n    }\n    function requestEmailCode(){\n      var email=emailInput.value.trim().toLowerCase();\n      if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){otpMessage(\"กรุณากรอกอีเมลให้ถูกต้อง\",false);emailInput.focus();return;}\n      emailVerified=false;verifiedEmail=\"\";otpVerifying=false;\n      sendCodeButton.disabled=true;resendCodeButton.disabled=true;\n      sendCodeButton.textContent=\"กำลังส่ง...\";\n      api(\"/api/auth/email-verification/send\",\"POST\",{email:email}).then(function(result){\n        otpArea.classList.remove(\"hide\");\n        otpBoxes.forEach(function(box){box.value=\"\";box.disabled=false;});\n        otpExpiresAt=Date.now()+Number(result.expires_in||300)*1000;\n        otpMessage(\"ส่งรหัสยืนยันแล้ว กรุณาตรวจสอบอีเมล\",true);\n        stopOtpTimer();updateOtpTimer();otpTimer=setInterval(updateOtpTimer,1000);\n        otpBoxes[0].focus();\n      }).catch(function(error){\n        otpMessage(\"✕ \"+(error.message||\"ไม่สามารถส่งรหัสยืนยันได้\"),false);\n      }).finally(function(){\n        sendCodeButton.disabled=false;resendCodeButton.disabled=false;\n        sendCodeButton.textContent=\"รับรหัสยืนยัน\";\n      });\n    }\n    sendCodeButton.onclick=requestEmailCode;\n    resendCodeButton.onclick=requestEmailCode;\n    emailInput.addEventListener(\"input\",function(){\n      var current=emailInput.value.trim().toLowerCase();\n      if(verifiedEmail&&current!==verifiedEmail){\n        emailVerified=false;verifiedEmail=\"\";stopOtpTimer();\n        otpArea.classList.add(\"hide\");otpMessage(\"อีเมลเปลี่ยนแล้ว กรุณายืนยันใหม่\",false);\n      }\n    });\n    function verifyOtpAutomatically(){\n      if(otpVerifying||emailVerified)return;\n      var code=otpBoxes.map(function(box){return box.value;}).join(\"\");\n      if(code.length!==6||!/^\\d{6}$/.test(code))return;\n      otpVerifying=true;\n      api(\"/api/auth/email-verification/verify\",\"POST\",{email:emailInput.value.trim().toLowerCase(),code:code}).then(function(){\n        emailVerified=true;verifiedEmail=emailInput.value.trim().toLowerCase();\n        stopOtpTimer();otpBoxes.forEach(function(box){box.disabled=true;});\n        otpMessage(\"✓ ยืนยันตัวตนสำเร็จ\",true);\n      }).catch(function(error){\n        otpMessage(\"✕ \"+(error.message||\"รหัสยืนยันไม่ถูกต้อง\"),false);\n        if(error.message&&error.message.indexOf(\"หมดอายุ\")>=0)stopOtpTimer();\n        else otpBoxes.forEach(function(box){box.value=\"\";});\n        otpBoxes[0].focus();\n      }).finally(function(){otpVerifying=false;});\n    }\n    otpBoxes.forEach(function(box,index){\n      box.addEventListener(\"input\",function(){\n        box.value=box.value.replace(/\\D/g,\"\").slice(-1);\n        if(box.value&&index<otpBoxes.length-1)otpBoxes[index+1].focus();\n        verifyOtpAutomatically();\n      });\n      box.addEventListener(\"keydown\",function(event){\n        if(event.key===\"Backspace\"&&!box.value&&index>0)otpBoxes[index-1].focus();\n      });\n      box.addEventListener(\"paste\",function(event){\n        event.preventDefault();\n        var pasted=(event.clipboardData||window.clipboardData).getData(\"text\").replace(/\\D/g,\"\").slice(0,6);\n        pasted.split(\"\").forEach(function(digit,i){otpBoxes[i].value=digit;});\n        if(pasted.length===6)verifyOtpAutomatically();else otpBoxes[Math.min(pasted.length,5)].focus();\n      });\n    });\n    var first=document.getElementById(\"regFirstName\"),last=document.getElementById(\"regLastName\"),username=document.getElementById(\"regUsername\");\n    document.getElementById(\"suggestUsername\").onclick=function(){\n      var base=(first.value+\".\"+last.value).normalize(\"NFKD\").replace(/[\\u0300-\\u036f]/g,\"\").toLowerCase().replace(/[^a-z0-9._]/g,\"\");\n      if(base.length<5)base=\"idc\"+Math.floor(100000+Math.random()*900000);\n      base=base.slice(0,16);\n      username.value=base;\n      username.dispatchEvent(new Event(\"input\",{bubbles:true}));\n    };\n    username.oninput=function(){var ok=/^[a-z0-9._]{5,20}$/i.test(username.value);document.getElementById(\"usernameHint\").textContent=ok?\"รูปแบบชื่อผู้ใช้ถูกต้อง\":\"ชื่อผู้ใช้ต้องมี 5–20 ตัวอักษร\";document.getElementById(\"usernameHint\").style.color=ok?\"#21643b\":\"#9b2720\";};\n    var phone=document.getElementById(\"regPhone\"),country=document.getElementById(\"phoneCountry\");\n    function normalizedPhone(){\n      var digits=phone.value.replace(/\\D/g,\"\");\n      var dial=country.value;\n      if(!digits)return \"\";\n      if(digits.indexOf(dial)===0 && phone.value.trim().startsWith(\"+\"))return \"+\"+digits;\n      if(digits.charAt(0)===\"0\")digits=digits.slice(1);\n      return \"+\"+dial+digits;\n    }\n    function updatePhone(){document.getElementById(\"phonePreview\").textContent=normalizedPhone()||\"ระบบจะบันทึกหมายเลขในรูปแบบสากล (+E.164)\";}\n    phone.addEventListener(\"input\",updatePhone);country.addEventListener(\"change\",updatePhone);\n    function passwordRules(){\n      var p=document.getElementById(\"regPassword\").value;\n      var rules={length:p.length>=12,lower:/[a-z]/.test(p),upper:/[A-Z]/.test(p),number:/\\d/.test(p),special:/[^A-Za-z0-9]/.test(p)};\n      var passed=Object.keys(rules).filter(function(k){return rules[k];}).length;\n      Object.keys(rules).forEach(function(k){var el=document.querySelector('[data-rule=\"'+k+'\"]');if(el){el.textContent=(rules[k]?\"✓ \":\"✕ \")+({length:\"อย่างน้อย 12 ตัวอักษร\",lower:\"มีตัวพิมพ์เล็ก\",upper:\"มีตัวพิมพ์ใหญ่\",number:\"มีตัวเลข\",special:\"มีอักขระพิเศษ\"}[k]);el.className=rules[k]?\"valid\":\"invalid\";}});\n      var fill=document.getElementById(\"passwordStrength\");fill.style.width=(passed*20)+\"%\";fill.className=\"strength-fill strength-\"+passed;\n      document.getElementById(\"passwordStrengthLabel\").textContent=\"ระดับความปลอดภัย: \"+(passed<=2?\"ต่ำ\":passed<=4?\"ปานกลาง\":\"สูง\");\n      matchPasswords();\n      return passed===5;\n    }\n    function matchPasswords(){\n      var a=document.getElementById(\"regPassword\").value,b=document.getElementById(\"regConfirmPassword\").value,el=document.getElementById(\"passwordMatch\");\n      if(!b){el.textContent=\"\";el.className=\"muted small\";return false;}\n      var same=a===b;el.textContent=same?\"✓ รหัสผ่านตรงกัน\":\"✕ รหัสผ่านไม่ตรงกัน\";el.className=same?\"valid small\":\"invalid small\";return same;\n    }\n    document.getElementById(\"regPassword\").addEventListener(\"input\",passwordRules);\n    document.getElementById(\"regConfirmPassword\").addEventListener(\"input\",matchPasswords);\n    document.getElementById(\"regConfirmPassword\").addEventListener(\"paste\",function(e){e.preventDefault();});\n    Array.from(document.querySelectorAll(\"[data-eye]\")).forEach(function(button){button.onclick=function(){var input=document.getElementById(button.dataset.eye);input.type=input.type===\"password\"?\"text\":\"password\";button.textContent=input.type===\"password\"?\"ดู\":\"ซ่อน\";};});\n    function showLegal(kind){\n      var modal=document.getElementById(\"legalModal\"),frame=document.getElementById(\"legalFrame\");\n      document.getElementById(\"legalTitle\").textContent=kind===\"privacy\"?\"นโยบายความเป็นส่วนตัว\":\"เงื่อนไขการให้บริการ\";\n      api(\"/api/public/legal\").then(function(d){\n        var html=kind===\"privacy\"?d.privacy_html:d.terms_html;\n        var policy=\"<meta http-equiv=\\\"Content-Security-Policy\\\" content=\\\"default-src 'none'; img-src https: data:; style-src 'unsafe-inline'; script-src 'none'; form-action 'none'; base-uri 'none'\\\"><style>body{font:16px system-ui;line-height:1.7;padding:16px;color:#182235}</style>\"+String(html||\"ยังไม่มีเนื้อหาเอกสาร\").replace(/<\\/?script[^>]*>/gi,\"\");\n        frame.srcdoc=policy;modal.classList.remove(\"hide\");\n      }).catch(function(){frame.srcdoc=\"ไม่สามารถโหลดเอกสารได้\";modal.classList.remove(\"hide\");});\n    }\n    document.getElementById(\"showPrivacy\").onclick=function(){showLegal(\"privacy\");};\n    document.getElementById(\"showTerms\").onclick=function(){showLegal(\"terms\");};\n    document.getElementById(\"closeLegal\").onclick=function(){document.getElementById(\"legalModal\").classList.add(\"hide\");};\n    document.getElementById(\"regEmail\").addEventListener(\"change\",function(){if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(this.value.trim()))notice(\"กรุณาตรวจสอบรูปแบบอีเมล\");});\n    form.onsubmit=function(e){\n      e.preventDefault();\n      if(!emailVerified||verifiedEmail!==emailInput.value.trim().toLowerCase()){notice(\"กรุณายืนยันอีเมลก่อนสร้างบัญชี\");return;}\n      if(prefix.value===\"อื่น ๆ\"&&!customPrefix.value.trim()){notice(\"กรุณากรอกคำนำหน้าพิเศษ\");return;}\n      if(!passwordRules()){notice(\"กรุณาตั้งรหัสผ่านให้ครบทุกเงื่อนไข\");return;}\n      if(!matchPasswords()){notice(\"รหัสผ่านไม่ตรงกัน\");return;}\n      if(form.querySelector('[name=\"acceptedTerms\"]').checked!==true){notice(\"กรุณายอมรับนโยบายความเป็นส่วนตัวและเงื่อนไขการให้บริการ\");return;}\n      var f=new FormData(form);\n      api(\"/api/auth/register\",\"POST\",{\n        prefix:f.get(\"prefix\"),customPrefix:f.get(\"customPrefix\"),firstName:f.get(\"firstName\"),lastName:f.get(\"lastName\"),\n        email:f.get(\"email\"),username:f.get(\"username\"),phone:normalizedPhone(),password:f.get(\"password\"),\n        confirmPassword:f.get(\"confirmPassword\"),acceptedTerms:f.get(\"acceptedTerms\")===\"yes\"\n      }).then(function(){\n        if(!form.querySelector('[name=\"addPasskey\"]').checked){loginView();notice(\"สร้างบัญชีสำเร็จ กรุณาเข้าสู่ระบบ\",\"success\");return;}\n        return api(\"/api/auth/login\",\"POST\",{identifier:f.get(\"username\"),password:f.get(\"password\"),remember:false}).then(function(){return createPasskeyForCurrentUser();}).then(function(){userHome();alert(\"เพิ่มพาสคีย์สำเร็จ\");}).catch(function(e){loginView();notice(\"สร้างบัญชีสำเร็จ แต่เพิ่ม Passkey ไม่สำเร็จ: \"+(e.message||\"กรุณาเพิ่มจากเมนูความปลอดภัย\"));});\n      }).catch(function(x){notice(x.message);});\n    };\n  }\n  function forgotView() {\n    shell('<section class=\"card narrow\"><h1 class=\"title\">ลืมรหัสผ่าน?</h1><p class=\"muted\">กรอกอีเมลที่ใช้สมัครบัญชี ระบบจะส่งลิงก์ยืนยันตัวตนสำหรับตั้งรหัสผ่านใหม่</p><div id=\"message\" class=\"notice hide\"></div><form id=\"forgotForm\"><div class=\"field\"><label>อีเมล</label><input type=\"email\" name=\"email\" id=\"forgotEmail\" autocomplete=\"email\" required></div><button class=\"btn full\" id=\"sendResetLink\">ส่งลิงก์ยืนยันตัวตน</button></form><div id=\"resetWait\" class=\"notice hide\"><div class=\"spinner\" aria-label=\"กำลังรอการยืนยัน\"></div><b>กำลังรอการยืนยันตัวตน</b><p id=\"resetWaitText\" class=\"muted\">กรุณาเปิดอีเมลและกดปุ่มยืนยันตัวตนในข้อความที่ส่งไป</p></div><button class=\"link\" id=\"back\">กลับสู่หน้าเข้าสู่ระบบ</button></section>');\n    var timer=null,requestId=\"\";\n    document.getElementById(\"back\").onclick=function(){if(timer)clearInterval(timer);loginView();};\n    document.getElementById(\"forgotForm\").onsubmit=function(event){\n      event.preventDefault();\n      var button=document.getElementById(\"sendResetLink\");\n      var email=document.getElementById(\"forgotEmail\").value.trim().toLowerCase();\n      button.disabled=true;button.textContent=\"กำลังส่งลิงก์...\";\n      api(\"/api/auth/password-reset/request\",\"POST\",{email:email}).then(function(result){\n        requestId=result.request_id;\n        document.getElementById(\"resetWait\").classList.remove(\"hide\");\n        document.getElementById(\"resetWaitText\").textContent=\"ส่งลิงก์แล้ว กรุณาเปิดอีเมลและกดปุ่มยืนยันตัวตน ลิงก์มีอายุ 15 นาที\";\n        if(timer)clearInterval(timer);\n        timer=setInterval(function(){\n          api(\"/api/auth/password-reset/status/\"+encodeURIComponent(requestId)).then(function(state){\n            if(state.completed){\n              clearInterval(timer);timer=null;\n              document.getElementById(\"resetWaitText\").textContent=\"ตั้งรหัสผ่านใหม่แล้ว กรุณาเข้าสู่ระบบด้วยรหัสผ่านใหม่\";\n            }else if(state.opened){\n              document.getElementById(\"resetWaitText\").textContent=\"ตรวจพบการเปิดลิงก์ยืนยันแล้ว กรุณาตั้งรหัสผ่านใหม่ในหน้าที่เปิดจากอีเมล\";\n            }else if(state.expired){\n              clearInterval(timer);timer=null;\n              document.getElementById(\"resetWaitText\").textContent=\"ลิงก์ยืนยันหมดอายุ กรุณาส่งคำขอใหม่\";\n            }\n          }).catch(function(){});\n        },2000);\n      }).catch(function(error){notice(error.message||\"ไม่สามารถส่งลิงก์ได้\");})\n        .finally(function(){button.disabled=false;button.textContent=\"ส่งลิงก์ยืนยันตัวตน\";});\n    };\n  }\n  function resetPasswordView(token) {\n    api(\"/api/auth/password-reset/open\",\"POST\",{token:token}).then(function(){\n      shell('<section class=\"card narrow\"><h1 class=\"title\">ตั้งรหัสผ่านใหม่</h1><p class=\"muted\">สร้างรหัสผ่านใหม่สำหรับบัญชี IDCHOICE ของคุณ</p><div id=\"message\" class=\"notice hide\"></div><form id=\"resetPasswordForm\"><div class=\"field\"><label>กำหนดรหัสผ่านใหม่</label><div class=\"password-wrap\"><input id=\"resetNewPassword\" name=\"password\" type=\"password\" autocomplete=\"new-password\" required><button type=\"button\" class=\"password-eye\" data-eye=\"resetNewPassword\">ดู</button></div><div class=\"strength-track\"><div id=\"resetStrength\" class=\"strength-fill\"></div></div><small id=\"resetStrengthLabel\" class=\"muted\">ระดับความปลอดภัย: ยังไม่ได้ตั้งรหัสผ่าน</small><ul class=\"password-rules\"><li data-reset-rule=\"length\">✕ อย่างน้อย 12 ตัวอักษร</li><li data-reset-rule=\"lower\">✕ มีตัวพิมพ์เล็ก</li><li data-reset-rule=\"upper\">✕ มีตัวพิมพ์ใหญ่</li><li data-reset-rule=\"number\">✕ มีตัวเลข</li><li data-reset-rule=\"special\">✕ มีอักขระพิเศษ</li></ul></div><div class=\"field\"><label>ยืนยันรหัสผ่าน</label><div class=\"password-wrap\"><input id=\"resetConfirmPassword\" name=\"confirmPassword\" type=\"password\" autocomplete=\"new-password\" required><button type=\"button\" class=\"password-eye\" data-eye=\"resetConfirmPassword\">ดู</button></div><small id=\"resetMatch\" class=\"muted\"></small></div><button class=\"btn full\">บันทึกรหัสผ่านใหม่</button></form></section>');\n      Array.from(document.querySelectorAll(\"[data-eye]\")).forEach(function(button){button.onclick=function(){var input=document.getElementById(button.dataset.eye);input.type=input.type===\"password\"?\"text\":\"password\";button.textContent=input.type===\"password\"?\"ดู\":\"ซ่อน\";};});\n      function validatePassword(){\n        var p=document.getElementById(\"resetNewPassword\").value;\n        var rules={length:p.length>=12,lower:/[a-z]/.test(p),upper:/[A-Z]/.test(p),number:/\\d/.test(p),special:/[^A-Za-z0-9]/.test(p)};\n        var count=Object.keys(rules).filter(function(k){return rules[k];}).length;\n        Object.keys(rules).forEach(function(k){var item=document.querySelector('[data-reset-rule=\"'+k+'\"]');item.textContent=(rules[k]?\"✓ \":\"✕ \")+({length:\"อย่างน้อย 12 ตัวอักษร\",lower:\"มีตัวพิมพ์เล็ก\",upper:\"มีตัวพิมพ์ใหญ่\",number:\"มีตัวเลข\",special:\"มีอักขระพิเศษ\"}[k]);item.className=rules[k]?\"valid\":\"invalid\";});\n        document.getElementById(\"resetStrength\").style.width=(count*20)+\"%\";\n        document.getElementById(\"resetStrength\").className=\"strength-fill strength-\"+count;\n        document.getElementById(\"resetStrengthLabel\").textContent=\"ระดับความปลอดภัย: \"+(count<=2?\"ต่ำ\":count<=4?\"ปานกลาง\":\"สูง\");\n        matchPassword();return count===5;\n      }\n      function matchPassword(){\n        var a=document.getElementById(\"resetNewPassword\").value,b=document.getElementById(\"resetConfirmPassword\").value,el=document.getElementById(\"resetMatch\");\n        if(!b){el.textContent=\"\";return false;}\n        var same=a===b;el.textContent=same?\"✓ รหัสผ่านตรงกัน\":\"✕ รหัสผ่านไม่ตรงกัน\";el.className=same?\"valid small\":\"invalid small\";return same;\n      }\n      document.getElementById(\"resetNewPassword\").oninput=validatePassword;\n      document.getElementById(\"resetConfirmPassword\").oninput=matchPassword;\n      document.getElementById(\"resetConfirmPassword\").addEventListener(\"paste\",function(event){event.preventDefault();});\n      document.getElementById(\"resetPasswordForm\").onsubmit=function(event){\n        event.preventDefault();\n        if(!validatePassword()){notice(\"กรุณาตั้งรหัสผ่านให้ครบทุกเงื่อนไข\");return;}\n        if(!matchPassword()){notice(\"รหัสผ่านไม่ตรงกัน\");return;}\n        var button=event.target.querySelector(\"button[type=submit]\");if(button){button.disabled=true;button.textContent=\"กำลังบันทึก...\";}\n        api(\"/api/auth/password-reset/complete\",\"POST\",{token:token,password:document.getElementById(\"resetNewPassword\").value,confirmPassword:document.getElementById(\"resetConfirmPassword\").value})\n          .then(function(){shell('<section class=\"card narrow\"><h1 class=\"title\">ตั้งรหัสผ่านใหม่สำเร็จ</h1><div class=\"notice success\">รหัสผ่านใหม่ถูกบันทึกแล้ว กรุณาเข้าสู่ระบบอีกครั้ง</div><button class=\"btn full\" id=\"goLogin\">เข้าสู่ระบบ</button></section>');document.getElementById(\"goLogin\").onclick=function(){history.replaceState({},\"\",\"/\");loginView();};})\n          .catch(function(error){notice(error.message||\"ไม่สามารถบันทึกรหัสผ่านได้\");if(button){button.disabled=false;button.textContent=\"บันทึกรหัสผ่านใหม่\";}});\n      };\n    }).catch(function(error){\n      shell('<section class=\"card narrow\"><h1 class=\"title\">ลิงก์ยืนยันไม่ถูกต้อง</h1><div class=\"notice error\">'+esc(error.message||\"ลิงก์นี้หมดอายุหรือถูกใช้ไปแล้ว\")+'</div><button class=\"btn full\" id=\"goLogin\">กลับสู่หน้าเข้าสู่ระบบ</button></section>');\n      document.getElementById(\"goLogin\").onclick=function(){history.replaceState({},\"\",\"/\");loginView();};\n    });\n  }\n  function mfaChallenge() {\n    shell('<section class=\"card narrow\"><h1 class=\"title\">ยืนยันตัวตนสองชั้น</h1><p class=\"muted\">กรอกรหัส 6 หลักจาก Google Authenticator หรือ Duo Mobile</p><div id=\"message\" class=\"notice hide\"></div><form id=\"mfaForm\"><div class=\"field\"><label>รหัสยืนยัน 6 หลัก</label><input name=\"code\" inputmode=\"numeric\" autocomplete=\"one-time-code\" maxlength=\"6\" pattern=\"[0-9]{6}\" required></div><button class=\"btn full\">ยืนยัน</button></form></section>');\n    document.getElementById(\"mfaForm\").onsubmit = function (e) { e.preventDefault(); api(\"/api/auth/mfa/challenge\", \"POST\", { code:new FormData(e.target).get(\"code\") }).then(completeUserLogin).catch(function (x) { notice(x.message); }); };\n  }\n  function adminHome() {\n    api(\"/api/admin/overview\").then(function (d) {\n      var s = d.stats || {};\n      shell('<div class=\"actions\"><div><h1 class=\"title\">Admin Dashboard</h1><p class=\"muted\">จัดการแพลตฟอร์ม IDCHOICE</p></div><button class=\"btn secondary\" id=\"logout\">ออกจากระบบ</button></div><div class=\"stats\"><div class=\"stat\">ผู้ใช้ทั้งหมด<strong>' + Number(s.users || 0) + '</strong></div><div class=\"stat\">Partner<strong>' + Number(s.partners || 0) + '</strong></div><div class=\"stat\">คำขอรอตรวจ<strong>' + Number(s.pending || 0) + '</strong></div><div class=\"stat\">Consent ที่ใช้งาน<strong>' + Number(s.consents || 0) + '</strong></div></div><div class=\"tabs\"><button class=\"active\" data-tab=\"users\">ผู้ใช้</button><button data-tab=\"applications\">คำขอ Partner</button><button data-tab=\"audit\">Audit Log</button><button data-tab=\"scopes\">Scope Catalog</button><button data-tab=\"scopeRequests\">คำขอ Scope</button><button data-tab=\"apps\">แอปเว็บไซต์ OAuth</button><button data-tab=\"oidc\">ตั้งค่า OpenID</button><button data-tab=\"settings\">ตั้งค่าเอกสาร</button></div><section class=\"card panel\" id=\"adminPanel\">กำลังโหลดข้อมูล...</section>');\n      document.getElementById(\"logout\").onclick = logout;\n      Array.from(document.querySelectorAll(\"[data-tab]\")).forEach(function (b) { b.onclick = function () { Array.from(document.querySelectorAll(\"[data-tab]\")).forEach(function (x) { x.classList.remove(\"active\"); }); b.classList.add(\"active\"); adminTab(b.dataset.tab); }; });\n      adminTab(\"users\");\n    }).catch(loginView);\n  }\n  function adminTab(tab) {\n    var panel = document.getElementById(\"adminPanel\"); if (!panel) return; panel.textContent = \"กำลังโหลดข้อมูล...\";\n    if (tab === \"users\") api(\"/api/admin/users\").then(function (d) {\n      panel.innerHTML = '<h2>บัญชีผู้ใช้</h2><div class=\"table-wrap\"><table><thead><tr><th>อีเมล</th><th>ชื่อผู้ใช้</th><th>สถานะ</th><th>สมัครเมื่อ</th><th></th></tr></thead><tbody>' + (d.users || []).map(function (u) { return '<tr><td>' + esc(u.email) + '</td><td>' + esc(u.username) + '</td><td>' + esc(u.status) + '</td><td>' + esc((u.created_at || \"\").slice(0,10)) + '</td><td><button class=\"link\" data-user=\"' + esc(u.id) + '\">ดูข้อมูล</button></td></tr>'; }).join(\"\") + '</tbody></table></div>';\n      Array.from(panel.querySelectorAll(\"[data-user]\")).forEach(function (b) { b.onclick = function () { adminUser(b.dataset.user); }; });\n    }).catch(function () { panel.textContent = \"ไม่สามารถโหลดข้อมูลได้\"; });\n    else if (tab === \"applications\") api(\"/api/admin/applications\").then(function (d) {\n      panel.innerHTML = '<h2>คำขอ Partner</h2><div class=\"table-wrap\"><table><thead><tr><th>ผู้สมัคร / ช่องทางติดต่อ</th><th>ข้อมูลธุรกิจ</th><th>วัตถุประสงค์ / ช่องทางออนไลน์</th><th>เอกสารยืนยันตัวตน</th><th>สถานะ</th><th>บันทึกผู้ดูแล</th></tr></thead><tbody>' + (d.applications || []).map(function (a) {\n        var social=[];try{social=JSON.parse(a.social_links_json||\"[]\");}catch(_){}\n        var socialHtml=social.map(function(s){return typeof s===\"string\"?esc(s):esc(s.name)+': <a href=\"'+esc(s.url)+'\" target=\"_blank\" rel=\"noopener\">'+esc(s.url)+'</a>';}).join(\"<br>\");\n        var documents=(a.documents||[]).map(function(doc){return '<div><a href=\"/api/admin/documents/'+encodeURIComponent(doc.id)+'\" target=\"_blank\" rel=\"noopener\">ดาวน์โหลด '+esc(doc.kind===\"national_id\"?\"สำเนาบัตรประชาชน\":doc.kind===\"company_certificate\"?\"หนังสือรับรองบริษัท\":doc.filename)+'</a><br><small>'+esc(doc.filename)+' · '+esc(doc.content_type)+'</small></div>';}).join(\"\");\n        return '<tr><td><b>' + esc(a.legal_name) + '</b><br><small>' + esc(a.applicant_email) + '</small><br><small>' + esc(a.contact_name||\"—\") + ' · ' + esc(a.contact_email||\"—\") + '</small><br><small>' + esc(a.phone||\"—\") + '</small></td><td>' + esc(a.business_name||\"—\") + '<br><small>ประเภท: '+esc(a.applicant_type)+'</small><br><small>เลขทะเบียน: '+esc(a.registration_number||\"—\")+'</small><br><small>ตำแหน่ง: '+esc(a.position||\"—\")+'</small><br><small>ผู้มีอำนาจลงนาม: '+esc(a.authorized_signatory||\"—\")+'</small><br><small>ที่อยู่: '+esc(a.address||\"—\")+'</small></td><td>' + esc(a.purpose) + (a.purpose_other?'<br><small>รายละเอียดอื่น ๆ: '+esc(a.purpose_other)+'</small>':\"\") + '<br><small>'+socialHtml+'</small></td><td>'+(documents||'<span class=\"muted\">ไม่มีเอกสาร</span>')+'</td><td>' + esc(a.status) + '<br><select data-status=\"' + esc(a.id) + '\"><option value=\"under_review\" '+(a.status===\"under_review\"||a.status===\"submitted\"?'selected':'')+'>ตรวจสอบ</option><option value=\"more_info\" '+(a.status===\"more_info\"?'selected':'')+'>ขอข้อมูลเพิ่ม</option><option value=\"approved\" '+(a.status===\"approved\"||a.status===\"api_enabled\"?'selected':'')+'>อนุมัติ</option><option value=\"rejected\" '+(a.status===\"rejected\"?'selected':'')+'>ปฏิเสธ</option></select></td><td><textarea data-note=\"' + esc(a.id) + '\" rows=\"3\" placeholder=\"ข้อความถึงผู้สมัคร\">' + esc(a.admin_note||\"\") + '</textarea><br><button class=\"link\" data-save=\"' + esc(a.id) + '\">บันทึกผล</button></td></tr>';\n      }).join(\"\") + '</tbody></table></div>';\n      Array.from(panel.querySelectorAll(\"[data-save]\")).forEach(function (b) { b.onclick = function () { var id = b.dataset.save; var select = panel.querySelector('[data-status=\"' + id + '\"]'); var note = panel.querySelector('[data-note=\"' + id + '\"]'); api(\"/api/admin/applications/\" + encodeURIComponent(id), \"PATCH\", { status:select.value, note:note ? note.value : \"\" }).then(function () { adminTab(\"applications\"); }).catch(function () { alert(\"ไม่สามารถทำรายการได้\"); }); }; });\n    }).catch(function () { panel.textContent = \"ไม่สามารถโหลดข้อมูลได้\"; });\n    else if (tab === \"audit\") api(\"/api/admin/audit\").then(function (d) {\n      panel.innerHTML = '<h2>ประวัติการใช้งานระบบ</h2><div class=\"table-wrap\"><table><thead><tr><th>เวลา</th><th>ผู้ดำเนินการ</th><th>กิจกรรม</th><th>เป้าหมาย</th></tr></thead><tbody>' + (d.logs || []).map(function (a) { return '<tr><td>' + esc(a.created_at) + '</td><td>' + esc(a.actor_type) + '</td><td>' + esc(a.action) + '</td><td>' + esc(a.target_type) + ' ' + esc(a.target_id) + '</td></tr>'; }).join(\"\") + '</tbody></table></div>';\n    }).catch(function () { panel.textContent = \"ไม่สามารถโหลดข้อมูลได้\"; });\n    else if(tab===\"settings\") api(\"/api/admin/settings/legal\").then(function(d){\n      panel.innerHTML='<h2>นโยบายและเงื่อนไข</h2><p class=\"muted\">แก้ไขเอกสารในรูปแบบ HTML ได้ ระบบจะแสดงในหน้าสมัครบัญชีภายในกรอบแสดงผลที่ปิดการทำงานของสคริปต์</p><div class=\"field\"><label>นโยบายความเป็นส่วนตัว (HTML)</label><textarea id=\"privacyHtml\" rows=\"12\" spellcheck=\"false\"></textarea></div><div class=\"field\"><label>เงื่อนไขการให้บริการ (HTML)</label><textarea id=\"termsHtml\" rows=\"12\" spellcheck=\"false\"></textarea></div><div class=\"actions\"><button class=\"btn\" id=\"saveLegal\">บันทึกเอกสาร</button><span id=\"legalSaveState\" class=\"muted\"></span></div>';\n      document.getElementById(\"privacyHtml\").value=d.privacy_html||\"\";\n      document.getElementById(\"termsHtml\").value=d.terms_html||\"\";\n      document.getElementById(\"saveLegal\").onclick=function(){\n        var button=this;button.disabled=true;\n        api(\"/api/admin/settings/legal\",\"PATCH\",{privacy_html:document.getElementById(\"privacyHtml\").value,terms_html:document.getElementById(\"termsHtml\").value})\n          .then(function(){document.getElementById(\"legalSaveState\").textContent=\"บันทึกแล้ว\";})\n          .catch(function(x){document.getElementById(\"legalSaveState\").textContent=x.message||\"บันทึกไม่สำเร็จ\";})\n          .finally(function(){button.disabled=false;});\n      };\n    }).catch(function(){panel.textContent=\"ไม่สามารถโหลดการตั้งค่าเอกสารได้\";});\n    else if (tab === \"oidc\") api(\"/api/admin/oidc/signing-key\").then(function(d){\n      panel.innerHTML='<h2>OpenID Connect Provider</h2><p class=\"muted\">ระบบลงนาม ID Token ด้วย RSA-256 และจัดเก็บ Private Key แบบเข้ารหัสด้วย MFA_ENCRYPTION_KEY ใน D1</p><div class=\"notice\">'+(d.configured?'สถานะ: พร้อมลงนาม ID Token':'สถานะ: ยังไม่ได้สร้าง Signing Key')+'<br>Issuer: '+esc(d.issuer)+'<br>JWKS: '+esc(d.jwks_uri||d.issuer+\"/oauth/jwks.json\")+(d.kid?'<br>Key ID: '+esc(d.kid):\"\")+'</div>'+(d.configured?'<p class=\"muted\">Signing Key ถูกสร้างแล้ว ไม่ควรสร้างใหม่โดยไม่วางแผนหมุนกุญแจ</p>':'<button class=\"btn\" id=\"initializeOidcKey\">สร้าง OIDC Signing Key</button><p class=\"muted small\">สร้างครั้งเดียวและเข้ารหัสก่อนจัดเก็บ ไม่แสดง Private Key บนหน้าจอ</p>');\n      var button=document.getElementById(\"initializeOidcKey\");if(button)button.onclick=function(){if(!confirm(\"ยืนยันสร้างกุญแจ RSA สำหรับลงนาม ID Token หรือไม่\"))return;button.disabled=true;api(\"/api/admin/oidc/signing-key/initialize\",\"POST\",{}).then(function(){adminTab(\"oidc\");}).catch(function(e){alert(e.message||\"ไม่สามารถสร้าง Signing Key ได้\");button.disabled=false;});};\n    }).catch(function(){panel.textContent=\"ไม่สามารถโหลดสถานะ OpenID Connect ได้\";});\n    else if (tab === \"apps\") api(\"/api/admin/partner/apps\").then(function(d){\n      panel.innerHTML='<h2>แอปเว็บไซต์ที่ขอใช้ Sign in with IDCHOICE</h2><p class=\"muted\">ตรวจสอบเจ้าของแอปและ Redirect URI ก่อนอนุมัติการใช้งาน OAuth / OpenID Connect</p><div class=\"table-wrap\"><table><thead><tr><th>แอป / เจ้าของ</th><th>Redirect URI</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody>'+(d.apps||[]).map(function(a){var uris=[];try{uris=JSON.parse(a.redirect_uris_json||\"[]\");}catch(_){}return '<tr><td><b>'+esc(a.name)+'</b><br><small>'+esc(a.owner_email)+'</small><br><small>'+esc(a.client_id)+'</small></td><td>'+uris.map(function(x){return esc(x);}).join(\"<br>\")+'</td><td>'+esc(a.status)+' / '+esc(a.application_status)+'</td><td><select data-app-status=\"'+esc(a.id)+'\"><option value=\"pending\" '+(a.status===\"pending\"?'selected':'')+'>รอตรวจ</option><option value=\"approved\" '+(a.status===\"approved\"?'selected':'')+'>อนุมัติ</option><option value=\"rejected\" '+(a.status===\"rejected\"?'selected':'')+'>ไม่อนุมัติ</option><option value=\"suspended\" '+(a.status===\"suspended\"?'selected':'')+'>ระงับ</option></select><button class=\"link\" data-app-save=\"'+esc(a.id)+'\">บันทึก</button></td></tr>';}).join(\"\")+'</tbody></table></div>';\n      Array.from(panel.querySelectorAll(\"[data-app-save]\")).forEach(function(button){button.onclick=function(){var id=button.dataset.appSave,status=panel.querySelector('[data-app-status=\"'+id+'\"]').value;if(!confirm(\"ยืนยันเปลี่ยนสถานะแอปนี้หรือไม่\"))return;api(\"/api/admin/partner/apps/\"+encodeURIComponent(id),\"PATCH\",{status:status}).then(function(){adminTab(\"apps\");}).catch(function(e){alert(e.message||\"ไม่สามารถบันทึกสถานะได้\");});};});\n    }).catch(function(){panel.textContent=\"ไม่สามารถโหลดแอปเว็บไซต์ได้\";});\n    else if (tab === \"scopeRequests\") api(\"/api/admin/scope-requests\").then(function (d) {\n      panel.innerHTML = '<h2>คำขอ Scope จาก Partner</h2><div class=\"table-wrap\"><table><thead><tr><th>แอป</th><th>Partner</th><th>Scope</th><th>ความเสี่ยง</th><th>สถานะ</th><th>การตรวจสอบ</th></tr></thead><tbody>' + (d.requests || []).map(function (r) { return '<tr><td>' + esc(r.app_name) + '</td><td>' + esc(r.partner_email) + '</td><td>' + esc(r.scope) + '<br><small>' + esc(r.purpose) + '</small></td><td>' + esc(r.risk_level) + '</td><td>' + esc(r.status) + '</td><td><button class=\"link\" data-review=\"' + esc(r.id) + '\" data-value=\"approved\">อนุมัติ</button><button class=\"link\" data-review=\"' + esc(r.id) + '\" data-value=\"rejected\">ปฏิเสธ</button></td></tr>'; }).join(\"\") + '</tbody></table></div>';\n      Array.from(panel.querySelectorAll(\"[data-review]\")).forEach(function (b) { b.onclick = function () { api(\"/api/admin/scope-requests/\" + encodeURIComponent(b.dataset.review), \"PATCH\", { status:b.dataset.value }).then(function () { adminTab(\"scopeRequests\"); }).catch(function () { alert(\"ไม่สามารถทำรายการได้\"); }); }; });\n    }).catch(function () { panel.textContent = \"ไม่สามารถโหลดข้อมูลได้\"; });\n    else api(\"/api/admin/scopes\").then(function (d) {\n      panel.innerHTML = '<h2>Scope Catalog</h2><p class=\"muted\">เปิดหรือปิด Scope ที่สามารถให้ Partner ยื่นคำขออนุมัติได้</p><div class=\"table-wrap\"><table><thead><tr><th>Scope</th><th>หมวดหมู่</th><th>ระดับความเสี่ยง</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody>' + (d.scopes || []).map(function (x) { return '<tr><td>' + esc(x.scope) + '<br><small>'+esc(x.title_th)+'</small></td><td>' + esc(x.category_key) + '</td><td>' + esc(x.risk_level) + '</td><td>' + (x.active ? \"ใช้งาน\" : \"ปิด\") + '</td><td><button class=\"link\" data-scope-id=\"'+esc(x.id)+'\" data-scope-active=\"'+(x.active?\"1\":\"0\")+'\">'+(x.active?\"ปิด Scope\":\"เปิด Scope\")+'</button></td></tr>'; }).join(\"\") + '</tbody></table></div>';\n      Array.from(panel.querySelectorAll(\"[data-scope-id]\")).forEach(function(button){button.onclick=function(){\n        var next=button.dataset.scopeActive!==\"1\";\n        if(!confirm(next?\"ยืนยันเปิด Scope นี้หรือไม่\":\"ยืนยันปิด Scope นี้หรือไม่\"))return;\n        api(\"/api/admin/scopes/\"+encodeURIComponent(button.dataset.scopeId),\"PATCH\",{active:next}).then(function(){adminTab(\"scopes\");}).catch(function(){alert(\"ไม่สามารถทำรายการได้\");});\n      };});\n    }).catch(function () { panel.textContent = \"ไม่สามารถโหลดข้อมูลได้\"; });\n  }\n  function adminUser(id) {\n    var panel=document.getElementById(\"adminPanel\");\n    if(!panel)return;\n    panel.textContent=\"กำลังโหลดข้อมูล...\";\n    api(\"/api/admin/users/\"+encodeURIComponent(id)).then(function(d){\n      var currentStatus=d.user.status;\n      function prettyValue(row){\n        var value=row.value_json;\n        try{value=JSON.parse(value);}catch(_){}\n        if(value && typeof value===\"object\"){\n          if(value.document && value.document.filename)return value.document.filename+(value.value!==undefined?\" · \"+String(value.value):\"\");\n          if(value.filename)return value.filename;\n          if(value.value!==undefined && Object.keys(value).length<=2)return String(value.value);\n        }\n        if(Array.isArray(value))return value.join(\", \");\n        if(value && typeof value===\"object\")return JSON.stringify(value);\n        return value==null?\"—\":String(value);\n      }\n      var categories=d.categories||[];\n      var grouped=categories.map(function(category,index){\n        var rows=(d.data||[]).filter(function(row){return row.category_key===category.key;});\n        return '<details class=\"field-category\"><summary><b>'+esc((index+1)+\". \"+category.title)+'</b><span class=\"muted\"> · '+rows.length+' รายการ</span></summary>'+(rows.length?'<div class=\"table-wrap\"><table><thead><tr><th>ข้อมูล</th><th>ค่า</th><th>ระดับ</th><th>อัปเดต</th></tr></thead><tbody>'+rows.map(function(row){\n          var field=category.fields.find(function(item){return item.key===row.field_key;});\n          return '<tr><td>'+esc(field?field.label:row.field_key)+'<br><small class=\"muted\">'+esc(row.field_key)+'</small></td><td>'+esc(prettyValue(row))+'</td><td>'+esc(row.risk_level||\"\")+'</td><td>'+esc(row.updated_at||\"\")+'</td></tr>';\n        }).join(\"\")+'</tbody></table></div>':'<div class=\"notice\">ยังไม่มีข้อมูลในหมวดนี้</div>')+'</details>';\n      }).join(\"\");\n      panel.innerHTML='<button class=\"link\" id=\"backUsers\">กลับไปหน้าผู้ใช้</button><h2>รายละเอียดบัญชีผู้ใช้</h2><div class=\"notice\"><b>'+esc(d.user.email)+'</b> · '+esc(d.user.username)+'<br>ชื่อ: '+esc([d.profile&&d.profile.prefix,d.profile&&d.profile.first_name,d.profile&&d.profile.last_name].filter(Boolean).join(\" \"))+'<br>เบอร์โทรศัพท์: '+esc(d.profile&&d.profile.phone_e164)+'<br>สถานะ: <b>'+esc(currentStatus)+'</b> · ยืนยันอีเมล: '+(d.user.email_verified?\"ยืนยันแล้ว\":\"ยังไม่ยืนยัน\")+'<br>สมัครเมื่อ: '+esc(d.user.created_at)+' · เข้าใช้ล่าสุด: '+esc(d.user.last_login_at||\"—\")+'</div><div class=\"actions\"><button class=\"btn '+(currentStatus===\"suspended\"?\"\":\"danger\")+'\" id=\"toggleUserStatus\">'+(currentStatus===\"suspended\"?\"เปิดใช้งานบัญชี\":\"ระงับบัญชี\")+'</button><button class=\"btn secondary\" id=\"revokeUserAccess\">ออกจากระบบทุกอุปกรณ์</button></div><h3>การยืนยันตัวตนและอุปกรณ์</h3><div class=\"notice\">MFA: '+(d.mfa&&d.mfa.enabled?\"เปิดใช้งาน\":\"ยังไม่เปิดใช้งาน\")+(d.mfa&&d.mfa.label?\" · \"+esc(d.mfa.label):\"\")+'<br>อุปกรณ์ที่เชื่อถือ: '+(d.devices||[]).length+' เครื่อง · Session ที่บันทึก: '+(d.sessions||[]).length+' รายการ</div>'+(d.devices||[]).map(function(device){return '<div class=\"notice\">'+esc(device.device_label)+' · ใช้ล่าสุด '+esc(device.last_used_at||\"—\")+' · หมดอายุ '+esc(device.expires_at)+'</div>';}).join(\"\")+'<h3>ข้อมูลที่ผู้ใช้กรอก (ครบทุกหมวด)</h3>'+grouped+'<h3>เอกสารส่วนตัว</h3>'+((d.documents||[]).map(function(doc){return '<div class=\"notice\">'+esc(doc.filename)+' · '+Math.ceil(doc.size_bytes/1024)+' KB · <a href=\"/api/admin/documents/'+encodeURIComponent(doc.id)+'\">ดาวน์โหลด</a></div>';}).join(\"\")||'<div class=\"notice\">ไม่มีเอกสาร</div>')+'<h3>ประวัติการอนุญาตให้ Partner ใช้ข้อมูล</h3>'+((d.consents||[]).map(function(consent){return '<div class=\"notice\">'+esc(consent.partner_name)+' · '+esc(consent.status)+'<br>วัตถุประสงค์: '+esc(consent.purpose)+'<br>อนุญาตเมื่อ: '+esc(consent.granted_at)+' · หมดอายุ: '+esc(consent.expires_at||\"ไม่ระบุ\")+'</div>';}).join(\"\")||'<div class=\"notice\">ไม่มีรายการ Consent</div>');\n      document.getElementById(\"backUsers\").onclick=function(){adminTab(\"users\");};\n      document.getElementById(\"toggleUserStatus\").onclick=function(){\n        var next=currentStatus===\"suspended\"?\"active\":\"suspended\";\n        if(!confirm(next===\"suspended\"?\"ยืนยันระงับบัญชีและออกจากระบบทุกอุปกรณ์หรือไม่\":\"ยืนยันเปิดใช้งานบัญชีนี้หรือไม่\"))return;\n        api(\"/api/admin/users/\"+encodeURIComponent(id),\"PATCH\",{status:next}).then(function(){adminUser(id);}).catch(function(){alert(\"ไม่สามารถทำรายการได้\");});\n      };\n      document.getElementById(\"revokeUserAccess\").onclick=function(){\n        if(!confirm(\"ยืนยันให้ออกจากระบบทุกอุปกรณ์และยกเลิกอุปกรณ์ที่จดจำทั้งหมดหรือไม่\"))return;\n        api(\"/api/admin/users/\"+encodeURIComponent(id)+\"/revoke-access\",\"POST\",{}).then(function(){adminUser(id);}).catch(function(){alert(\"ไม่สามารถทำรายการได้\");});\n      };\n    }).catch(function(){panel.textContent=\"ไม่สามารถโหลดข้อมูลได้\";});\n  }\n    var THAI_PROVINCE_CODES = {\"กรุงเทพมหานคร\":\"10\",\"สมุทรปราการ\":\"11\",\"นนทบุรี\":\"12\",\"ปทุมธานี\":\"13\",\"พระนครศรีอยุธยา\":\"14\",\"อ่างทอง\":\"15\",\"ลพบุรี\":\"16\",\"สิงห์บุรี\":\"17\",\"ชัยนาท\":\"18\",\"สระบุรี\":\"19\",\"ชลบุรี\":\"20\",\"ระยอง\":\"21\",\"จันทบุรี\":\"22\",\"ตราด\":\"23\",\"ฉะเชิงเทรา\":\"24\",\"ปราจีนบุรี\":\"25\",\"นครนายก\":\"26\",\"สระแก้ว\":\"27\",\"นครราชสีมา\":\"30\",\"บุรีรัมย์\":\"31\",\"สุรินทร์\":\"32\",\"ศรีสะเกษ\":\"33\",\"อุบลราชธานี\":\"34\",\"ยโสธร\":\"35\",\"ชัยภูมิ\":\"36\",\"อำนาจเจริญ\":\"37\",\"บึงกาฬ\":\"38\",\"หนองบัวลำภู\":\"39\",\"ขอนแก่น\":\"40\",\"อุดรธานี\":\"41\",\"เลย\":\"42\",\"หนองคาย\":\"43\",\"มหาสารคาม\":\"44\",\"ร้อยเอ็ด\":\"45\",\"กาฬสินธุ์\":\"46\",\"สกลนคร\":\"47\",\"นครพนม\":\"48\",\"มุกดาหาร\":\"49\",\"เชียงใหม่\":\"50\",\"ลำพูน\":\"51\",\"ลำปาง\":\"52\",\"อุตรดิตถ์\":\"53\",\"แพร่\":\"54\",\"น่าน\":\"55\",\"พะเยา\":\"56\",\"เชียงราย\":\"57\",\"แม่ฮ่องสอน\":\"58\",\"นครสวรรค์\":\"60\",\"อุทัยธานี\":\"61\",\"กำแพงเพชร\":\"62\",\"ตาก\":\"63\",\"สุโขทัย\":\"64\",\"พิษณุโลก\":\"65\",\"พิจิตร\":\"66\",\"เพชรบูรณ์\":\"67\",\"ราชบุรี\":\"70\",\"กาญจนบุรี\":\"71\",\"สุพรรณบุรี\":\"72\",\"นครปฐม\":\"73\",\"สมุทรสาคร\":\"74\",\"สมุทรสงคราม\":\"75\",\"เพชรบุรี\":\"76\",\"ประจวบคีรีขันธ์\":\"77\",\"นครศรีธรรมราช\":\"80\",\"กระบี่\":\"81\",\"พังงา\":\"82\",\"ภูเก็ต\":\"83\",\"สุราษฎร์ธานี\":\"84\",\"ระนอง\":\"85\",\"ชุมพร\":\"86\",\"สงขลา\":\"90\",\"สตูล\":\"91\",\"ตรัง\":\"92\",\"พัทลุง\":\"93\",\"ปัตตานี\":\"94\",\"ยะลา\":\"95\",\"นราธิวาส\":\"96\"};\n  function userHome() {\n    api(\"/api/auth/me\").then(function(d) {\n      shell('<div class=\"actions\"><div><h1 class=\"title\">บัญชี IDCHOICE</h1><p class=\"muted\">สวัสดี ' + esc(d.user && d.user.username) + '</p></div><button class=\"btn secondary\" id=\"logout\">ออกจากระบบ</button></div><div class=\"tabs\"><button data-ut=\"home\" class=\"active\">หน้าหลัก</button><button data-ut=\"addData\">เพิ่มข้อมูล</button><button data-ut=\"notifications\">การแจ้งเตือน</button><button data-ut=\"security\">ความปลอดภัย</button><button data-ut=\"partner\">สมัคร Partner</button><button data-ut=\"connectedApps\">เว็บไซต์ที่เชื่อมต่อ</button></div><div class=\"card panel\" id=\"userPanel\"></div>');\n      document.getElementById(\"logout\").onclick=logout;\n      Array.from(document.querySelectorAll(\"[data-ut]\")).forEach(function(b){\n        b.onclick=function(){\n          Array.from(document.querySelectorAll(\"[data-ut]\")).forEach(function(x){x.classList.remove(\"active\");});\n          b.classList.add(\"active\");\n          userTab(b.dataset.ut);\n        };\n      });\n      userTab(\"home\");\n    }).catch(loginView);\n  }\n  function valueIsFilledClient(value) {\n    if(value===null || value===undefined) return false;\n    if(typeof value===\"string\") return value.trim().length>0;\n    if(Array.isArray(value)) return value.length>0;\n    if(typeof value===\"object\") return Object.keys(value).length>0;\n    return true;\n  }\n  function fieldValueText(value) {\n    if(value===null || value===undefined) return \"\";\n    if(typeof value===\"object\" && !Array.isArray(value)) {\n      if(value.filename) return value.filename;\n      if(value.document && value.document.filename) return value.document.filename;\n      if(value.value!==undefined) return fieldValueText(value.value);\n      return \"\";\n    }\n    if(Array.isArray(value)) return value.join(\", \");\n    return String(value);\n  }\n  function makeFieldControl(category,field,value) {\n    var id=\"field-\"+category+\"-\"+field.key;\n    var type=field.type;\n    var options=field.options||[];\n    var current=value;\n    var display=fieldValueText(current);\n    if(type===\"auto\") return '<input class=\"input\" id=\"'+id+'\" value=\"'+esc(display)+'\" readonly><small class=\"muted\">คำนวณจากวันเดือนปีเกิดอัตโนมัติ</small>';\n    if(type===\"readonly\" || type===\"device\" || type===\"auth\" || type===\"password\" || type===\"action\") {\n      var shown=display || (type===\"password\"?\"ตั้งค่ารหัสผ่านแล้ว\":type===\"auth\"?\"จัดการในเมนูความปลอดภัย\":type===\"device\"?\"จัดการอุปกรณ์\":type===\"action\"?\"เลือกคำสั่งที่ต้องการ\":\"\");\n      return '<div class=\"notice\">'+esc(shown)+'</div>' + (type===\"auth\"?'<button type=\"button\" class=\"btn secondary\" data-security-link=\"1\">จัดการการยืนยันตัวตน</button>':type===\"device\"?'<button type=\"button\" class=\"btn secondary\" data-security-link=\"1\">จัดการอุปกรณ์ที่เชื่อถือ</button>':type===\"password\"?'<button type=\"button\" class=\"btn secondary\" data-password-link=\"1\">เปลี่ยนรหัสผ่าน</button>':type===\"action\" && field.key===\"download_data\"?'<button type=\"button\" class=\"btn secondary\" data-download-data=\"1\">ดาวน์โหลดข้อมูลของฉัน</button>':type===\"action\" && field.key===\"delete_account\"?'<button type=\"button\" class=\"btn danger\" data-delete-account=\"1\">ลบบัญชีและข้อมูลส่วนตัว</button>':\"\");\n    }\n    if(type===\"image\" || type===\"file\") {\n      return (display?'<div class=\"notice\">ไฟล์ปัจจุบัน: '+esc(display)+'</div>':'')+'<input class=\"input\" id=\"'+id+'\" type=\"file\" accept=\"'+(type===\"image\"?'image/png,image/jpeg':'.pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png')+'\"><small class=\"muted\">รองรับ PDF, JPG, PNG ขนาดไม่เกิน 10 MB'+(type===\"image\"?' (รูปภาพเท่านั้น)':'')+'</small>';\n    }\n    if(type===\"number_file\") return '<input class=\"input\" id=\"'+id+'\" type=\"number\" step=\"any\" value=\"'+esc(display)+'\" placeholder=\"ระบุคะแนน\"><input class=\"input\" id=\"'+id+'-file\" type=\"file\" accept=\".pdf,.jpg,.jpeg,.png\">';\n    if(type===\"url_file\") return '<input class=\"input\" id=\"'+id+'\" type=\"url\" value=\"'+esc(display)+'\" placeholder=\"https://...\"><input class=\"input\" id=\"'+id+'-file\" type=\"file\" accept=\".pdf,.jpg,.jpeg,.png\">';\n    if(type===\"textarea\" || type===\"textarea_decline\") return '<textarea class=\"input\" id=\"'+id+'\" rows=\"3\">'+esc(display)+'</textarea>'+(type===\"textarea_decline\"?'<label class=\"choice\"><input id=\"'+id+'-decline\" type=\"checkbox\" '+(String(current||\"\")===\"ไม่ประสงค์ระบุ\"?'checked':'')+'> ไม่ประสงค์ระบุ</label>':\"\");\n    if(type===\"tags\") return '<div class=\"tag-control\" data-tag-control=\"'+id+'\"><div id=\"'+id+'-chips\" class=\"tag-chips\"></div><div class=\"actions\"><input class=\"input\" id=\"'+id+'-input\" type=\"text\" placeholder=\"พิมพ์แล้วกด Enter หรือกดเพิ่ม\"><button type=\"button\" class=\"btn secondary\" data-tag-add=\"'+id+'\">เพิ่ม</button></div><textarea class=\"input\" id=\"'+id+'\" rows=\"1\" hidden>'+esc(display.replace(/,\\\\s*/g,\"\\\\n\"))+'</textarea></div>';\n    if(type===\"repeater\") return '<div class=\"repeater-control\" data-repeater-control=\"'+id+'\"><div class=\"repeater-rows\" id=\"'+id+'-rows\">'+(Array.isArray(current)?current:display.split(/[,\\\\n]+/).filter(Boolean)).map(function(item){return '<div class=\"actions\" data-repeater-row=\"'+id+'\"><input class=\"input\" type=\"text\" value=\"'+esc(item)+'\"><button type=\"button\" class=\"btn secondary\" data-repeater-remove=\"1\">ลบ</button></div>';}).join(\"\")+'</div><button type=\"button\" class=\"btn secondary\" data-repeater-add=\"'+id+'\">เพิ่มรายการ</button><textarea class=\"input\" id=\"'+id+'\" rows=\"1\" hidden>'+esc(display.replace(/,\\\\s*/g,\"\\\\n\"))+'</textarea></div>';\n    if(type===\"multi\") return '<select class=\"input\" id=\"'+id+'\" multiple size=\"5\">'+options.map(function(option){var selected=Array.isArray(current)&&current.indexOf(option)>=0;return '<option value=\"'+esc(option)+'\" '+(selected?'selected':'')+'>'+esc(option)+'</option>';}).join(\"\")+'</select><small class=\"muted\">เลือกได้มากกว่าหนึ่งรายการ (กด Ctrl หรือ Command ค้างไว้)</small>';\n    if(type===\"checkbox\" && !options.length) return '<textarea class=\"input\" id=\"'+id+'\" rows=\"2\" placeholder=\"ระบุรายการ\">'+esc(display)+'</textarea>';\n    if(type===\"checkbox\") {\n      return '<div class=\"choice-list\">'+options.map(function(option){var checked=Array.isArray(current)&&current.indexOf(option)>=0;return '<label class=\"choice\"><input type=\"checkbox\" data-choice-category=\"'+category+'\" data-choice-field=\"'+field.key+'\" value=\"'+esc(option)+'\" '+(checked?'checked':'')+'> '+esc(option)+'</label>';}).join(\"\")+'</div>';\n    }\n    if(type===\"radio\" || type===\"radio_decline\") {\n      var radioOptions=options.length?options:[\"ใช่\",\"ไม่ใช่\"];\n      if(type===\"radio_decline\" && radioOptions.indexOf(\"ไม่ประสงค์ระบุ\")<0) radioOptions.push(\"ไม่ประสงค์ระบุ\");\n      return '<div class=\"choice-list\">'+radioOptions.map(function(option){return '<label class=\"choice\"><input type=\"radio\" name=\"'+id+'\" data-input-id=\"'+id+'\" value=\"'+esc(option)+'\" '+(String(current||\"\")===option?'checked':'')+'> '+esc(option)+'</label>';}).join(\"\")+'</div>';\n    }\n    if(type===\"dropdown\" || type===\"select_text\" || type===\"rating\") {\n      var selectOptions=options.length?options:(type===\"rating\"?[\"1\",\"2\",\"3\",\"4\",\"5\"]:type===\"select_text\"?[\"อื่น ๆ\",\"ไม่ประสงค์ระบุ\"]:[\"อื่น ๆ\",\"ไม่ประสงค์ระบุ\"]);\n      var allowOther=type===\"select_text\" || (type===\"dropdown\" && selectOptions.indexOf(\"อื่น ๆ\")>=0);\n      var customValue=selectOptions.indexOf(String(current||\"\"))<0 && display ? display : \"\";\n      var selectValue=customValue && selectOptions.indexOf(\"อื่น ๆ\")>=0 ? \"อื่น ๆ\" : String(current||\"\");\n      var addressLevel=category===\"contact\" && [\"province\",\"district\",\"subdistrict\"].indexOf(field.key)>=0 ? field.key : \"\";\n      var addressAttr=addressLevel?' data-address-level=\"'+addressLevel+'\"':\"\";\n      var addressPlaceholder=addressLevel===\"district\"?\"เลือกจังหวัดก่อน\":addressLevel===\"subdistrict\"?\"เลือกอำเภอก่อน\":\"เลือกจังหวัด\";\n      return '<select class=\"input\" id=\"'+id+'\"'+addressAttr+'><option value=\"\">'+(addressLevel?addressPlaceholder:\"เลือกข้อมูล\")+'</option>'+selectOptions.map(function(option){return '<option value=\"'+esc(option)+'\" '+(selectValue===String(option)?'selected':'')+'>'+esc(option)+'</option>';}).join(\"\")+'</select>'+(allowOther?'<input class=\"input\" id=\"'+id+'-other\" placeholder=\"ระบุเพิ่มเติม\" value=\"'+esc(customValue)+'\">':\"\");\n    }\n    if(type===\"toggle\") return '<label class=\"choice\"><input id=\"'+id+'\" type=\"checkbox\" '+(current===true||current===\"true\"||current===\"เปิด\"?'checked':'')+'> เปิดใช้งาน</label>';\n    var inputType=type===\"email\"?\"email\":type===\"phone\"?\"tel\":type===\"url\"?\"url\":type===\"date\"?\"date\":type===\"time\"?\"time\":type===\"number\"||type===\"year\"?\"number\":type===\"color\"?\"color\":\"text\";\n    var extra=type===\"year\"?' min=\"1900\" max=\"2100\"':type===\"number\"?' step=\"any\"':'';\n    return '<input class=\"input\" id=\"'+id+'\" type=\"'+inputType+'\" value=\"'+esc(display)+'\"'+extra+'>';\n  }\n  function openMissingFields(fields) {\n    userTab(\"addData\");\n    window.setTimeout(function(){\n      (fields||[]).forEach(function(field){\n        var section=document.querySelector('[data-category=\"'+field.category_key+'\"]');\n        if(section) section.open=true;\n        var item=document.getElementById(\"field-\"+field.category_key+\"-\"+field.field_key);\n        if(item && item.scrollIntoView) item.scrollIntoView({behavior:\"smooth\",block:\"center\"});\n      });\n    },80);\n  }\n  function saveField(category,field) {\n    var id=\"field-\"+category+\"-\"+field.key;\n    var element=document.getElementById(id);\n    var fileElement=field.type===\"number_file\"||field.type===\"url_file\"?document.getElementById(id+\"-file\"):element;\n    var file=(field.type===\"image\"||field.type===\"file\"||field.type===\"number_file\"||field.type===\"url_file\") && fileElement && fileElement.files ? fileElement.files[0] : null;\n    function uploadFieldFile() {\n      if(!file) return Promise.resolve();\n      var form=new FormData();\n      form.append(\"file\",file);\n      form.append(\"category_key\",category);\n      form.append(\"field_key\",field.key);\n      return fetch(\"/api/user/documents\",{method:\"POST\",credentials:\"same-origin\",body:form}).then(function(r){return r.json().then(function(j){if(!r.ok||j.ok===false)throw new Error(\"ไม่สามารถทำรายการได้\");return j;});});\n    }\n    if(field.type===\"image\" || field.type===\"file\") {\n      if(!file){alert(\"กรุณาเลือกไฟล์\");return;}\n      uploadFieldFile().then(function(){userTab(\"addData\");}).catch(function(){alert(\"ไม่สามารถทำรายการได้\");});\n      return;\n    }\n    var value=\"\";\n    if(field.type===\"checkbox\" && field.options && field.options.length) {\n      value=Array.from(document.querySelectorAll('[data-choice-category=\"'+category+'\"][data-choice-field=\"'+field.key+'\"]:checked')).map(function(x){return x.value;});\n    } else if(field.type===\"radio\" || field.type===\"radio_decline\") {\n      var selected=document.querySelector('input[name=\"'+id+'\"]:checked');\n      value=selected?selected.value:\"\";\n    } else if(field.type===\"multi\") {\n      value=element?Array.from(element.selectedOptions).map(function(x){return x.value;}):[];\n    } else if(field.type===\"tags\" || field.type===\"repeater\" || (field.type===\"checkbox\" && !(field.options||[]).length) || field.type===\"language_skills\") {\n      value=String(element && element.value || \"\").split(/[,\\\\n]+/).map(function(x){return x.trim();}).filter(Boolean);\n    } else if(field.type===\"textarea_decline\") {\n      var decline=document.getElementById(id+\"-decline\");\n      value=decline && decline.checked?\"ไม่ประสงค์ระบุ\":String(element && element.value||\"\");\n    } else if(field.type===\"toggle\") {\n      value=!!(element && element.checked);\n    } else if(field.type===\"number\" || field.type===\"year\" || field.type===\"rating\" || field.type===\"number_file\") {\n      value=element && element.value!==\"\"?Number(element.value):\"\";\n    } else if(field.type===\"select_text\" || field.type===\"dropdown\") {\n      value=element && element.value===\"อื่น ๆ\" ? String((document.getElementById(id+\"-other\")||{}).value||\"\").trim() : String(element && element.value||\"\");\n    } else {\n      value=String(element && element.value || \"\");\n    }\n    api(\"/api/user/data\",\"PUT\",{category_key:category,field_key:field.key,value:value}).then(function(){\n      return uploadFieldFile();\n    }).then(function(){userTab(\"addData\");}).catch(function(){alert(\"ไม่สามารถบันทึกข้อมูลได้\");});\n  }\n  function renderPartnerApplication(panel, existing) {\n    var status=existing&&existing.status||\"\";\n    var labels={submitted:\"ส่งคำขอแล้ว\",under_review:\"อยู่ระหว่างตรวจสอบ\",more_info:\"ต้องการข้อมูลเพิ่มเติม\",approved:\"อนุมัติแล้ว\",api_enabled:\"เปิดใช้งาน API แล้ว\",rejected:\"ไม่อนุมัติ\"};\n    if(existing&&[\"submitted\",\"under_review\",\"approved\",\"api_enabled\"].indexOf(status)>=0){\n      var submittedDocs=[];try{submittedDocs=JSON.parse(existing.document_keys_json||\"[]\");}catch(_){}\n      panel.innerHTML='<h2>สถานะการยืนยันตัวตน Partner</h2><div class=\"notice\"><b>'+esc(labels[status]||status)+'</b><p>ชื่อผู้สมัคร: '+esc(existing.legal_name)+'</p><p>ชื่อร้านค้า/บริษัท: '+esc(existing.business_name||\"—\")+'</p><p>ส่งคำขอเมื่อ: '+esc(existing.submitted_at||\"—\")+'</p>'+(existing.admin_note?'<p>ข้อความจากทีม IDCHOICE: '+esc(existing.admin_note)+'</p>':\"\")+(submittedDocs.length?'<p>เอกสารที่ส่ง: '+esc(submittedDocs.map(function(x){return x.filename||x.kind;}).join(\", \"))+'</p>':\"\")+'</div><p class=\"muted\">ระบบจะแจ้งเตือนในบัญชี IDCHOICE เมื่อมีการเปลี่ยนแปลงสถานะ และจะแจ้งผลทางอีเมลเมื่อระบบอีเมลพร้อมใช้งาน</p>';\n      return;\n    }\n    if(existing&&status===\"rejected\"){\n      panel.innerHTML='<h2>ผลการสมัคร Partner</h2><div class=\"notice error\">คำขอล่าสุดไม่ได้รับการอนุมัติ'+(existing.admin_note?'<p>'+esc(existing.admin_note)+'</p>':\"\")+'</div><button class=\"btn\" id=\"newPartnerApplication\">ยื่นคำขอใหม่</button>';\n      document.getElementById(\"newPartnerApplication\").onclick=function(){renderPartnerApplication(panel,null);};\n      return;\n    }\n    var updating=!!(existing&&status===\"more_info\");\n    function val(key){return esc(existing&&existing[key]||\"\");}\n    var purposeOptions=[\"ใช้บริการ IDCHOICE\",\"ยืนยันตัวตนและตรวจสอบข้อมูล (KYC)\",\"ตรวจสอบข้อมูลลูกค้า\",\"ป้องกันการฉ้อโกงและทุจริต\",\"พิจารณาสินเชื่อและบริการทางการเงิน\",\"สมัคร/เปิดบัญชีหรือบริการ\",\"จัดส่งสินค้าและบริการ\",\"ให้บริการหลังการขายและดูแลลูกค้า\",\"วิเคราะห์และปรับปรุงบริการ\",\"ตรวจสอบคุณสมบัติหรือสิทธิประโยชน์\",\"อื่น ๆ\"];\n    var currentPurpose=existing&&existing.purpose||\"\";\n    var isOther=purposeOptions.indexOf(currentPurpose)<0||currentPurpose===\"อื่น ๆ\";\n    var purposeValue=isOther?\"อื่น ๆ\":currentPurpose;\n    var social=[];try{social=JSON.parse(existing&&existing.social_links_json||\"[]\");}catch(_){}\n    if(!Array.isArray(social))social=[];\n    social=social.map(function(x){return typeof x===\"string\"?{name:\"\",url:x}:x;});\n    var docs=[];try{docs=JSON.parse(existing&&existing.document_keys_json||\"[]\");}catch(_){}\n    if(!Array.isArray(docs))docs=[];\n    var docSummary=docs.map(function(x){return '<div class=\"notice small\">'+esc(x.filename||x.kind)+' · แนบแล้ว</div>';}).join(\"\");\n    panel.innerHTML='<h2>'+(updating?'ส่งข้อมูล Partner เพิ่มเติม':'ยืนยันตัวตนเพื่อขอใช้/เข้าถึง API')+'</h2><p class=\"muted\">กรอกข้อมูลเพื่อขออนุมัติการใช้ API ของ IDCHOICE</p><div class=\"notice\">การขอใช้/เข้าถึงข้อมูล จำเป็นต้องส่งเอกสารพร้อมลายเซ็น หรือตราประทับบริษัท (ถ้ามี) เพื่อยืนยันตัวตน</div>'+(updating?'<div class=\"notice\">ทีมงานขอข้อมูลเพิ่มเติม: '+esc(existing.admin_note||\"กรุณาตรวจสอบข้อมูลและส่งอีกครั้ง\")+'</div>':\"\")+\n      '<form id=\"partnerForm\"><div class=\"field\"><label>ประเภทผู้สมัคร</label><select name=\"applicantType\" id=\"partnerApplicantType\"><option value=\"individual\" '+(!existing||existing.applicant_type===\"individual\"?'selected':'')+'>บุคคลธรรมดา / ร้านค้า</option><option value=\"company\" '+(existing&&existing.applicant_type===\"company\"?'selected':'')+'>บริษัท / นิติบุคคล</option></select></div>'+\n      '<div class=\"field\"><label id=\"partnerLegalNameLabel\">ชื่อ-นามสกุลผู้ยื่น</label><input name=\"legalName\" value=\"'+val(\"legal_name\")+'\" required maxlength=\"200\"></div>'+\n      '<div class=\"field\"><label id=\"partnerBusinessLabel\">ชื่อร้านค้า</label><input name=\"businessName\" value=\"'+val(\"business_name\")+'\" maxlength=\"200\"></div>'+\n      '<div class=\"field\"><label>วัตถุประสงค์</label><select name=\"purpose\" id=\"partnerPurpose\" required>'+purposeOptions.map(function(x){return '<option value=\"'+esc(x)+'\" '+(purposeValue===x?'selected':'')+'>'+esc(x)+'</option>';}).join(\"\")+'</select></div>'+\n      '<div class=\"field '+(isOther?'':'hide')+'\" id=\"partnerPurposeOtherWrap\"><label>วัตถุประสงค์อื่น ๆ</label><textarea name=\"purposeOther\" id=\"partnerPurposeOther\" rows=\"2\" maxlength=\"2000\">'+(isOther?val(\"purpose_other\")+(currentPurpose&&currentPurpose!==\"อื่น ๆ\"&&!existing.purpose_other?val(\"purpose\"):\"\"):\"\")+'</textarea></div>'+\n      '<div class=\"field '+(existing&&existing.applicant_type===\"company\"?'':'hide')+'\" id=\"partnerCompanyNumberWrap\"><label>เลขทะเบียนบริษัท/นิติบุคคล</label><input name=\"registrationNumber\" value=\"'+val(\"registration_number\")+'\" maxlength=\"50\"></div>'+\n      '<div class=\"field '+(existing&&existing.applicant_type===\"company\"?'':'hide')+'\" id=\"partnerPositionWrap\"><label>ตำแหน่ง</label><input name=\"position\" value=\"'+val(\"position\")+'\" maxlength=\"120\"></div>'+\n      '<h3>ช่องทางโซเชียลมีเดีย</h3><p class=\"muted small\">เพิ่มชื่อช่องทางและลิงก์ URL ได้ไม่จำกัด</p><div id=\"partnerSocialRows\"></div><button type=\"button\" class=\"btn secondary\" id=\"addPartnerSocial\">+ เพิ่มช่องทาง</button>'+\n      '<div class=\"field\"><label>ชื่อผู้ประสานงาน</label><input name=\"contactName\" value=\"'+val(\"contact_name\")+'\" maxlength=\"150\"></div>'+\n      '<div class=\"field\"><label>อีเมลติดต่อ</label><input name=\"contactEmail\" type=\"email\" value=\"'+val(\"contact_email\")+'\" maxlength=\"254\"></div>'+\n      '<div class=\"field\"><label>เบอร์โทรศัพท์</label><input name=\"phone\" id=\"partnerPhone\" type=\"tel\" value=\"'+val(\"phone\")+'\" maxlength=\"30\"></div>'+\n      '<div class=\"field '+(existing&&existing.applicant_type===\"company\"?'':'hide')+'\" id=\"partnerAddressWrap\"><label>ที่อยู่บริษัท/นิติบุคคล</label><textarea name=\"address\" rows=\"3\" maxlength=\"1000\">'+val(\"address\")+'</textarea></div>'+\n      '<div class=\"field '+(existing&&existing.applicant_type===\"company\"?'':'hide')+'\" id=\"partnerSigningWrap\"><label>ประเภทการลงนาม / การยืนยัน</label><input name=\"signingType\" value=\"'+val(\"signing_type\")+'\" maxlength=\"120\"><label>ผู้มีอำนาจลงนาม</label><input name=\"authorizedSignatory\" value=\"'+val(\"authorized_signatory\")+'\" maxlength=\"150\"></div>'+\n      '<h3>เอกสารประกอบการขออนุมัติ</h3><p class=\"muted small\">รองรับ PDF, JPG และ PNG ขนาดไม่เกิน 10 MB ต่อไฟล์</p>'+docSummary+\n      '<div class=\"field\"><label>สำเนาบัตรประจำตัวประชาชน</label><input type=\"file\" id=\"partnerNationalIdFile\" accept=\".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png\"><small class=\"muted\">จำเป็นต้องแนบเพื่อยืนยันตัวตน</small></div>'+\n      '<div class=\"field '+(existing&&existing.applicant_type===\"company\"?'':'hide')+'\" id=\"partnerCompanyDocWrap\"><label>หนังสือรับรองบริษัท / นิติบุคคล</label><input type=\"file\" id=\"partnerCompanyFile\" accept=\".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png\"><small class=\"muted\">จำเป็นสำหรับการขอในนามบริษัท/นิติบุคคล</small></div>'+\n      '<button class=\"btn\" id=\"submitPartnerApplication\">'+(updating?'ส่งข้อมูลเพิ่มเติม':'ยืนยันตัวตนและส่งคำขอ')+'</button></form>';\n    var socialPanel=document.getElementById(\"partnerSocialRows\");\n    function addSocialRow(item){\n      item=item||{};\n      var row=document.createElement(\"div\");row.className=\"row partner-social-row\";\n      row.innerHTML='<div class=\"field\"><label>ชื่อช่องทาง</label><input data-social-name maxlength=\"80\" value=\"'+esc(item.name||\"\")+'\" placeholder=\"เช่น Facebook\"></div><div class=\"field\"><label>ลิงก์ URL</label><input data-social-url type=\"url\" maxlength=\"500\" value=\"'+esc(item.url||\"\")+'\" placeholder=\"https://\"></div><div class=\"field\"><label>&nbsp;</label><button type=\"button\" class=\"btn secondary\" data-remove-social>ลบ</button></div>';\n      row.querySelector(\"[data-remove-social]\").onclick=function(){row.remove();};\n      socialPanel.appendChild(row);\n    }\n    if(social.length)social.forEach(addSocialRow);else addSocialRow({});\n    document.getElementById(\"addPartnerSocial\").onclick=function(){addSocialRow({});};\n    var typeSelect=document.getElementById(\"partnerApplicantType\");\n    function updateTypeFields(){\n      var company=typeSelect.value===\"company\";\n      document.getElementById(\"partnerLegalNameLabel\").textContent=company?\"ชื่อผู้มีอำนาจยื่นคำขอ\":\"ชื่อ-นามสกุลผู้ยื่น\";\n      document.getElementById(\"partnerBusinessLabel\").textContent=company?\"ชื่อบริษัท / นิติบุคคล\":\"ชื่อร้านค้า\";\n      [\"partnerCompanyNumberWrap\",\"partnerPositionWrap\",\"partnerAddressWrap\",\"partnerSigningWrap\",\"partnerCompanyDocWrap\"].forEach(function(id){document.getElementById(id).classList.toggle(\"hide\",!company);});\n    }\n    typeSelect.onchange=updateTypeFields;\n    updateTypeFields();\n    if(!existing||!existing.phone){\n      api(\"/api/user/fields\").then(function(d){var p=d.values&&d.values[\"contact.phone\"];if(p&&!document.getElementById(\"partnerPhone\").value)document.getElementById(\"partnerPhone\").value=String(p);}).catch(function(){});\n    }\n    var purposeSelect=document.getElementById(\"partnerPurpose\");\n    purposeSelect.onchange=function(){var on=purposeSelect.value===\"อื่น ๆ\";var wrap=document.getElementById(\"partnerPurposeOtherWrap\");wrap.classList.toggle(\"hide\",!on);document.getElementById(\"partnerPurposeOther\").required=on;};\n    purposeSelect.onchange();\n    function uploadPartnerFile(file,kind){\n      if(!file)return Promise.resolve(null);\n      var formData=new FormData();formData.append(\"file\",file);\n      return fetch(\"/api/user/documents\",{method:\"POST\",credentials:\"same-origin\",body:formData}).then(function(r){return r.json().then(function(x){if(!r.ok||x.ok===false)throw new Error(x.message||\"อัปโหลดเอกสารไม่สำเร็จ\");return {kind:kind,document_id:x.document.id,filename:x.document.filename};});});\n    }\n    document.getElementById(\"partnerForm\").onsubmit=function(e){\n      e.preventDefault();\n      var form=new FormData(e.target);\n      var purpose=String(form.get(\"purpose\")||\"\");\n      var purposeOther=String(form.get(\"purposeOther\")||\"\").trim();\n      if(purpose===\"อื่น ๆ\"&&!purposeOther){alert(\"กรุณากรอกวัตถุประสงค์อื่น ๆ\");return;}\n      var socialLinks=Array.from(socialPanel.querySelectorAll(\".partner-social-row\")).map(function(row){return {name:row.querySelector(\"[data-social-name]\").value.trim(),url:row.querySelector(\"[data-social-url]\").value.trim()};}).filter(function(x){return x.name||x.url;});\n      for(var i=0;i<socialLinks.length;i++){if(!socialLinks[i].name||!/^https?:\\/\\/\\S+$/i.test(socialLinks[i].url)){alert(\"กรุณากรอกชื่อช่องทางและ URL ให้ครบถ้วน\");return;}}\n      var company=typeSelect.value===\"company\";\n      var nationalInput=document.getElementById(\"partnerNationalIdFile\");\n      var companyInput=document.getElementById(\"partnerCompanyFile\");\n      var oldDocs=docs.slice();\n      var hasNational=oldDocs.some(function(x){return x.kind===\"national_id\";});\n      var hasCompany=oldDocs.some(function(x){return x.kind===\"company_certificate\";});\n      var tasks=[];\n      if(nationalInput.files&&nationalInput.files[0])tasks.push(uploadPartnerFile(nationalInput.files[0],\"national_id\"));\n      else if(!hasNational){alert(\"กรุณาแนบสำเนาบัตรประจำตัวประชาชน\");return;}\n      if(company){\n        if(companyInput.files&&companyInput.files[0])tasks.push(uploadPartnerFile(companyInput.files[0],\"company_certificate\"));\n        else if(!hasCompany){alert(\"กรุณาแนบหนังสือรับรองบริษัท\");return;}\n      }\n      var button=document.getElementById(\"submitPartnerApplication\");button.disabled=true;button.textContent=\"กำลังส่งข้อมูลและเอกสาร...\";\n      Promise.all(tasks).then(function(uploaded){\n        uploaded.forEach(function(x){if(x){oldDocs=oldDocs.filter(function(d){return d.kind!==x.kind;});oldDocs.push(x);}});\n        var payload={\n          applicantType:typeSelect.value,legalName:form.get(\"legalName\"),businessName:form.get(\"businessName\"),\n          purpose:purpose,purposeOther:purpose===\"อื่น ๆ\"?purposeOther:\"\",\n          registrationNumber:form.get(\"registrationNumber\"),position:form.get(\"position\"),contactName:form.get(\"contactName\"),\n          contactEmail:form.get(\"contactEmail\"),phone:form.get(\"phone\"),address:form.get(\"address\"),\n          signingType:form.get(\"signingType\"),authorizedSignatory:form.get(\"authorizedSignatory\"),\n          socialLinks:socialLinks,documents:oldDocs\n        };\n        var path=updating?\"/api/partners/applications/\"+encodeURIComponent(existing.id):\"/api/partners/applications\";\n        return api(path,updating?\"PATCH\":\"POST\",payload);\n      }).then(function(){userTab(\"partner\");}).catch(function(x){alert(x.message||\"ไม่สามารถส่งคำขอ Partner ได้\");button.disabled=false;button.textContent=updating?\"ส่งข้อมูลเพิ่มเติม\":\"ยืนยันตัวตนและส่งคำขอ\";});\n    };\n  }\n  function userTab(tab) {\n    var p=document.getElementById(\"userPanel\");\n    if(!p) return;\n    p.textContent=\"กำลังโหลดข้อมูล...\";\n    if(tab===\"home\") {\n      Promise.all([api(\"/api/user/fields\"),api(\"/api/user/notifications\")]).then(function(results){\n        var fields=results[0],notifications=(results[1].notifications||[]);\n        var recent=notifications.slice(0,8);\n        var unread=notifications.filter(function(n){return !n.read_at;}).length;\n        p.innerHTML='<h2>หน้าหลัก</h2><p class=\"muted\">ภาพรวมข้อมูลส่วนตัวและคำขอจากพาร์ทเนอร์</p><div class=\"notice\"><b>ข้อมูลที่กรอกแล้ว '+fields.progress.completed+'/'+fields.progress.total+'</b><div class=\"muted\">'+fields.progress.percent+'% ของข้อมูลทั้งหมด · ยังไม่จำเป็นต้องกรอกให้ครบทุกช่อง</div><div style=\"height:8px;background:#e8edf3;border-radius:9px;overflow:hidden;margin-top:8px\"><div style=\"height:8px;width:'+fields.progress.percent+'%;background:#2563eb\"></div></div><button class=\"btn secondary\" id=\"homeAddData\">เพิ่มหรือแก้ไขข้อมูล</button></div><div class=\"actions\"><h3>การแจ้งเตือนล่าสุด</h3><span class=\"muted\">'+unread+' รายการที่ยังไม่อ่าน</span></div>'+(recent.length?recent.map(function(n){\n          var body=esc(n.body||\"\").replace(/IDCHOICE/g,'<a href=\"/\">IDCHOICE</a>');\n          return '<div class=\"notice '+(n.read_at?'':'notice-unread')+'\"><b>'+esc(n.title)+'</b><p>'+body+'</p><small class=\"muted\">'+esc(n.created_at)+'</small>'+(n.payload&&n.payload.request_id?'<div class=\"actions\"><button class=\"btn secondary\" data-home-request=\"'+esc(n.payload.request_id)+'\">ดูคำขอ</button>'+(n.type===\"partner_missing_fields\"?'<button class=\"btn\" data-home-fill=\"'+esc(n.payload.request_id)+'\">กรอกข้อมูลที่ร้องขอ</button>':\"\")+'</div>':\"\")+'</div>';\n        }).join(\"\"):'<div class=\"notice\">ยังไม่มีการแจ้งเตือน</div>')+'<div id=\"requestDetail\"></div>';\n        document.getElementById(\"homeAddData\").onclick=function(){userTab(\"addData\");};\n        Array.from(p.querySelectorAll(\"[data-home-request]\")).forEach(function(button){button.onclick=function(){showRequest(button.dataset.homeRequest);};});\n        Array.from(p.querySelectorAll(\"[data-home-fill]\")).forEach(function(button){button.onclick=function(){api(\"/api/user/data-requests/\"+encodeURIComponent(button.dataset.homeFill)).then(function(x){openMissingFields(x.request.missing_fields||x.request.fields||[]);}).catch(function(){alert(\"ไม่สามารถทำรายการได้\");});};});\n      }).catch(function(){p.textContent=\"ไม่สามารถโหลดข้อมูลได้\";});\n    } else if(tab===\"addData\" || tab===\"profile\") {\n      api(\"/api/user/fields\").then(function(d){\n        var categories=d.categories||[];\n        var values=d.values||{};\n        var html='<h2>เพิ่มข้อมูลของฉัน</h2><p class=\"muted\">กรอกเฉพาะข้อมูลที่ต้องการได้ ไม่จำเป็นต้องกรอกให้ครบในครั้งเดียว</p><div class=\"notice\"><b>กรอกข้อมูลแล้ว '+d.progress.completed+'/'+d.progress.total+'</b><div class=\"muted\">ความคืบหน้า '+d.progress.percent+'%</div><div style=\"height:8px;background:#e8edf3;border-radius:9px;overflow:hidden;margin-top:8px\"><div style=\"height:8px;width:'+d.progress.percent+'%;background:#2563eb\"></div></div></div>';\n        html+=categories.map(function(category,index){\n          var done=0;\n          category.fields.forEach(function(field){if(valueIsFilledClient(values[category.key+\".\"+field.key]))done++;});\n          return '<details class=\"field-category\" data-category=\"'+category.key+'\"><summary><b>'+esc((index+1)+\". \"+category.title)+'</b><span class=\"muted\"> · '+done+'/'+category.fields.length+'</span></summary><div class=\"field-grid\">'+category.fields.map(function(field){\n            var value=values[category.key+\".\"+field.key];\n            return '<div class=\"field field-card\"><label for=\"field-'+category.key+'-'+field.key+'\">'+esc(field.label)+'</label>'+makeFieldControl(category.key,field,value)+( [\"auto\",\"readonly\",\"device\",\"auth\",\"password\",\"action\"].indexOf(field.type)>=0?\"\":'<button type=\"button\" class=\"btn secondary\" data-save-field=\"'+category.key+'.'+field.key+'\">บันทึก</button>')+'</div>';\n          }).join(\"\")+'</div></details>';\n        }).join(\"\");\n        html+='<h3>เอกสารที่อัปโหลด</h3><div id=\"docList\" class=\"muted small\">กำลังโหลดเอกสาร...</div>';\n        p.innerHTML=html;\n        Array.from(p.querySelectorAll(\"[data-tag-control]\")).forEach(function(root){\n          var id=root.dataset.tagControl;\n          var hidden=document.getElementById(id),entry=document.getElementById(id+\"-input\"),chips=document.getElementById(id+\"-chips\");\n          function values(){return String(hidden.value||\"\").split(/[\\\\n,]+/).map(function(x){return x.trim();}).filter(Boolean);}\n          function paint(){\n            chips.innerHTML=values().map(function(value,index){return '<span class=\"badge\">'+esc(value)+' <button type=\"button\" data-tag-remove=\"'+index+'\" aria-label=\"ลบรายการ\">×</button></span>';}).join(\"\");\n          }\n          function add(){\n            var value=String(entry.value||\"\").trim();\n            if(!value)return;\n            var list=values();if(list.indexOf(value)<0)list.push(value);\n            hidden.value=list.join(\"\\\\n\");entry.value=\"\";paint();\n          }\n          var addButton=root.querySelector(\"[data-tag-add]\");\n          if(addButton)addButton.onclick=add;\n          if(entry)entry.onkeydown=function(event){if(event.key===\"Enter\"){event.preventDefault();add();}};\n          chips.onclick=function(event){\n            var button=event.target.closest(\"[data-tag-remove]\");\n            if(!button)return;\n            var list=values();list.splice(Number(button.dataset.tagRemove),1);hidden.value=list.join(\"\\\\n\");paint();\n          };\n          paint();\n        });\n        Array.from(p.querySelectorAll(\"[data-repeater-control]\")).forEach(function(root){\n          var id=root.dataset.repeaterControl,hidden=document.getElementById(id),rows=document.getElementById(id+\"-rows\");\n          function sync(){hidden.value=Array.from(rows.querySelectorAll(\"input\")).map(function(input){return input.value.trim();}).filter(Boolean).join(\"\\\\n\");}\n          function bindRow(row){\n            var input=row.querySelector(\"input\"),remove=row.querySelector(\"[data-repeater-remove]\");\n            if(input)input.oninput=sync;\n            if(remove)remove.onclick=function(){row.remove();sync();};\n          }\n          function add(value){\n            var row=document.createElement(\"div\");row.className=\"actions\";row.setAttribute(\"data-repeater-row\",id);\n            var input=document.createElement(\"input\");input.className=\"input\";input.type=\"text\";input.value=value||\"\";\n            var remove=document.createElement(\"button\");remove.type=\"button\";remove.className=\"btn secondary\";remove.textContent=\"ลบ\";remove.setAttribute(\"data-repeater-remove\",\"1\");\n            row.appendChild(input);row.appendChild(remove);rows.appendChild(row);bindRow(row);sync();\n          }\n          Array.from(rows.querySelectorAll(\"[data-repeater-row]\")).forEach(bindRow);\n          var addButton=root.querySelector(\"[data-repeater-add]\");\n          if(addButton)addButton.onclick=function(){add(\"\");};\n          sync();\n        });\n        Array.from(p.querySelectorAll(\"[data-save-field]\")).forEach(function(button){\n          button.onclick=function(){\n            var parts=button.dataset.saveField.split(\".\");\n            var category=categories.find(function(c){return c.key===parts[0];});\n            var field=category && category.fields.find(function(x){return x.key===parts[1];});\n            if(field) saveField(category.key,field);\n          };\n        });\n        (function initThaiAddressSelectors(){\n          var province=document.getElementById(\"field-contact-province\");\n          var district=document.getElementById(\"field-contact-district\");\n          var subdistrict=document.getElementById(\"field-contact-subdistrict\");\n          if(!province || !district || !subdistrict) return;\n          var oldProvince=province.value,oldDistrict=district.value,oldSubdistrict=subdistrict.value;\n          var otherDistrict=document.getElementById(\"field-contact-district-other\");\n          var otherSubdistrict=document.getElementById(\"field-contact-subdistrict-other\");\n          var apiBase=\"https://geothai.fasu.dev/api/v1\";\n          function setOptions(select,items,selected,placeholder){\n            select.innerHTML='<option value=\"\">'+esc(placeholder)+'</option>'+items.map(function(item){return '<option value=\"'+esc(item.name_th)+'\" data-code=\"'+esc(item.code)+'\" '+(item.name_th===selected?'selected':'')+'>'+esc(item.name_th)+'</option>';}).join(\"\")+'<option value=\"อื่น ๆ\" '+(selected && !items.some(function(item){return item.name_th===selected;})?'selected':'')+'>อื่น ๆ</option>';\n          }\n          function loadSubdistricts(districtCode,selected){\n            if(!districtCode) return Promise.resolve();\n            subdistrict.disabled=true;\n            return fetch(apiBase+\"/districts/\"+encodeURIComponent(districtCode)+\"/subdistricts.json\").then(function(response){if(!response.ok)throw new Error(\"address\");return response.json();}).then(function(result){\n              setOptions(subdistrict,result.data||[],selected,\"เลือกตำบล\");\n              subdistrict.disabled=false;\n            }).catch(function(){subdistrict.disabled=false;});\n          }\n          function loadDistricts(provinceCode,selectedDistrict,selectedSubdistrict){\n            if(!provinceCode)return Promise.resolve();\n            district.disabled=true;subdistrict.disabled=true;\n            return fetch(apiBase+\"/provinces/\"+encodeURIComponent(provinceCode)+\"/districts.json\").then(function(response){if(!response.ok)throw new Error(\"address\");return response.json();}).then(function(result){\n              var items=result.data||[];\n              setOptions(district,items,selectedDistrict,\"เลือกอำเภอ\");\n              district.disabled=false;\n              var selectedOption=district.options[district.selectedIndex];\n              return loadSubdistricts(selectedOption && selectedOption.dataset.code,selectedSubdistrict);\n            }).catch(function(){district.disabled=false;subdistrict.disabled=false;});\n          }\n          province.onchange=function(){\n            if(otherDistrict)otherDistrict.value=\"\";\n            if(otherSubdistrict)otherSubdistrict.value=\"\";\n            var code=THAI_PROVINCE_CODES[province.value];\n            district.innerHTML='<option value=\"\">'+(code?\"กำลังโหลดอำเภอ...\":\"เลือกจังหวัดก่อน\")+'</option>';\n            subdistrict.innerHTML='<option value=\"\">เลือกอำเภอก่อน</option>';\n            if(code)loadDistricts(code,\"\",\"\");\n          };\n          district.onchange=function(){\n            if(otherSubdistrict)otherSubdistrict.value=\"\";\n            var option=district.options[district.selectedIndex];\n            subdistrict.innerHTML='<option value=\"\">กำลังโหลดตำบล...</option>';\n            if(option && option.dataset.code)loadSubdistricts(option.dataset.code,\"\");\n            else subdistrict.innerHTML='<option value=\"\">เลือกอำเภอก่อน</option>';\n          };\n          var provinceCode=THAI_PROVINCE_CODES[oldProvince];\n          if(provinceCode){\n            province.value=oldProvince;\n            loadDistricts(provinceCode,oldDistrict,oldSubdistrict);\n          }\n        })();\n        Array.from(p.querySelectorAll(\"[data-security-link],[data-password-link]\")).forEach(function(button){button.onclick=function(){userTab(\"security\");};});\n        var download=p.querySelector(\"[data-download-data]\");\n        if(download) download.onclick=function(){window.location.href=\"/api/user/export\";};\n        var deleteAccount=p.querySelector(\"[data-delete-account]\");\n        if(deleteAccount)deleteAccount.onclick=function(){\n          if(!confirm(\"การลบบัญชีจะลบข้อมูลส่วนตัว เอกสาร และสิทธิ์ที่เชื่อมต่ออย่างถาวร ต้องการดำเนินการต่อหรือไม่\"))return;\n          var password=prompt(\"กรอกรหัสผ่านปัจจุบันเพื่อยืนยันการลบบัญชี\");\n          if(!password)return;\n          api(\"/api/user/security\").then(function(security){\n            var code=security.mfaEnabled?prompt(\"กรอกรหัส 6 หลักจากแอป Authenticator\"):\"\";\n            if(security.mfaEnabled&&!code)throw new Error(\"ยกเลิกการยืนยัน\");\n            return api(\"/api/user/account/delete\",\"POST\",{confirmation:\"DELETE\",password:password,code:code||\"\"});\n          }).then(function(){alert(\"ลบบัญชีและข้อมูลส่วนตัวแล้ว\");location.href=\"/\";}).catch(function(){alert(\"ไม่สามารถลบบัญชีได้ กรุณาตรวจสอบข้อมูลและลองอีกครั้ง\");});\n        };\n        api(\"/api/user/documents\").then(function(docs){\n          var el=document.getElementById(\"docList\");\n          if(el) el.innerHTML=(docs.documents||[]).map(function(doc){return '<div class=\"notice\">'+esc(doc.filename)+' · '+Math.ceil(doc.size_bytes/1024)+' KB · <a href=\"/api/user/documents/'+encodeURIComponent(doc.id)+'\">ดาวน์โหลด</a></div>';}).join(\"\")||\"ยังไม่มีเอกสาร\";\n        }).catch(function(){var el=document.getElementById(\"docList\");if(el)el.textContent=\"ไม่สามารถโหลดข้อมูลได้\";});\n      }).catch(function(){p.textContent=\"ไม่สามารถโหลดข้อมูลได้\";});\n    } else if(tab===\"notifications\") {\n      api(\"/api/user/notifications\").then(function(d){\n        var rows=d.notifications||[];\n        p.innerHTML='<h2>การแจ้งเตือน</h2><p class=\"muted\">คำขอจากพาร์ทเนอร์และสถานะบัญชีของคุณจะแสดงที่นี่</p>'+(rows.length?rows.map(function(n){\n          var linkText=esc(n.body||\"\").replace(/IDCHOICE/g,'<a href=\"/\">IDCHOICE</a>');\n          return '<div class=\"notice '+(n.read_at?'':'notice-unread')+'\"><b>'+esc(n.title)+'</b><p>'+linkText+'</p><small class=\"muted\">'+esc(n.created_at)+'</small>'+(!n.read_at?'<button type=\"button\" class=\"link\" data-mark-read=\"'+esc(n.id)+'\">ทำเครื่องหมายว่าอ่านแล้ว</button>':\"\")+(n.payload&&n.payload.request_id?'<div class=\"actions\"><button type=\"button\" class=\"btn secondary\" data-open-request=\"'+esc(n.payload.request_id)+'\">ตรวจสอบคำขอ</button>'+(n.type===\"partner_missing_fields\"?'<button type=\"button\" class=\"btn\" data-fill-request=\"'+esc(n.payload.request_id)+'\">กรอกข้อมูลที่ร้องขอ</button>':\"\")+'</div>':\"\")+'</div>';\n        }).join(\"\"):'<div class=\"notice\">ยังไม่มีการแจ้งเตือน</div>')+'<div id=\"requestDetail\"></div>';\n        Array.from(p.querySelectorAll(\"[data-mark-read]\")).forEach(function(button){button.onclick=function(){api(\"/api/user/notifications/\"+encodeURIComponent(button.dataset.markRead)+\"/read\",\"POST\",{}).then(function(){userTab(\"notifications\");}).catch(function(){alert(\"ไม่สามารถทำรายการได้\");});};});\n        Array.from(p.querySelectorAll(\"[data-open-request]\")).forEach(function(button){button.onclick=function(){showRequest(button.dataset.openRequest);};});\n        Array.from(p.querySelectorAll(\"[data-fill-request]\")).forEach(function(button){button.onclick=function(){api(\"/api/user/data-requests/\"+encodeURIComponent(button.dataset.fillRequest)).then(function(x){openMissingFields(x.request.missing_fields||x.request.fields||[]);}).catch(function(){alert(\"ไม่สามารถทำรายการได้\");});};});\n      }).catch(function(){p.textContent=\"ไม่สามารถโหลดข้อมูลได้\";});\n    } else if(tab===\"connectedApps\") {\n      api(\"/api/user/oidc/consents\").then(function(d){\n        const rows=d.consents||[];\n        p.innerHTML='<h2>เว็บไซต์ที่เชื่อมต่อกับ IDCHOICE</h2><p class=\"muted\">ตรวจสอบและเพิกถอนสิทธิ์เข้าสู่ระบบของเว็บไซต์อื่นได้จากที่นี่</p>'+(rows.length?rows.map(function(item){\n          return '<div class=\"notice\"><b>'+esc(item.app_name)+'</b><br><small class=\"muted\">'+esc(item.client_id)+'</small><p>ข้อมูลที่อนุญาต: '+esc(item.scopes.join(\", \"))+'</p><small class=\"muted\">อนุญาตเมื่อ '+esc(item.granted_at)+' · ใช้ล่าสุด '+esc(item.last_used_at||\"ยังไม่มี\")+'</small><p><b>'+ (item.active?'เชื่อมต่ออยู่':'เพิกถอนแล้ว') +'</b></p>'+(item.active?'<button class=\"btn danger\" data-revoke-oidc=\"'+esc(item.id)+'\">เพิกถอนการเชื่อมต่อ</button>':\"\")+'</div>';\n        }).join(\"\"):'<div class=\"notice\">ยังไม่มีเว็บไซต์ที่เชื่อมต่อบัญชี IDCHOICE</div>');\n        Array.from(p.querySelectorAll(\"[data-revoke-oidc]\")).forEach(function(button){button.onclick=function(){if(!confirm(\"เพิกถอนการเข้าสู่ระบบและ Token ของเว็บไซต์นี้ทันทีหรือไม่\"))return;api(\"/api/user/oidc/consents/\"+encodeURIComponent(button.dataset.revokeOidc)+\"/revoke\",\"POST\",{}).then(function(){userTab(\"connectedApps\");}).catch(function(e){alert(e.message||\"ไม่สามารถเพิกถอนสิทธิ์ได้\");});};});\n      }).catch(function(){p.textContent=\"ไม่สามารถโหลดเว็บไซต์ที่เชื่อมต่อได้\";});\n    } else if(tab===\"security\") api(\"/api/user/security\").then(function(d){\n      p.innerHTML='<h2>การตั้งค่าความปลอดภัย</h2><p>สถานะการยืนยันตัวตนสองชั้น: <b>'+(d.mfaEnabled?\"เปิดใช้งาน\":\"ยังไม่เปิดใช้งาน\")+'</b></p><p class=\"muted\">TOTP ใช้ได้กับ Google Authenticator และ Duo Mobile ที่รองรับรหัสแบบ TOTP เมื่อเข้าสู่ระบบจากอุปกรณ์ใหม่</p><div id=\"setupArea\"></div>'+(d.mfaEnabled?'<button class=\"btn danger\" id=\"disableMfa\">ปิดการยืนยันตัวตนสองชั้น</button>':'<button class=\"btn\" id=\"setupMfa\">ตั้งค่า Authenticator</button>')+'<h3>อุปกรณ์ที่เชื่อถือ</h3><p class=\"muted\">อุปกรณ์ที่เลือกจดจำจะไม่ต้องกรอกรหัส MFA ซ้ำจนกว่าจะหมดอายุหรือถูกเพิกถอน</p>'+(d.devices||[]).map(function(x){return '<div class=\"notice\">'+esc(x.device_label)+' · หมดอายุ '+esc(x.expires_at)+' <button class=\"btn secondary\" data-revoke-device=\"'+esc(x.id)+'\">ยกเลิกอุปกรณ์นี้</button></div>';}).join(\"\")+(d.devices&&d.devices.length?'<button class=\"btn danger\" id=\"revokeAllDevices\">ยกเลิกอุปกรณ์ที่จดจำทั้งหมด</button>':'<div class=\"notice\">ยังไม่มีอุปกรณ์ที่จดจำ</div>')+'<h3>Passkeys</h3><p class=\"muted\">จัดการกุญแจเข้าสู่ระบบ</p><div id=\"passkeyList\"></div><button class=\"btn secondary\" id=\"addAnotherPasskey\">เพิ่ม Passkey</button><h3>เปลี่ยนรหัสผ่าน</h3><form id=\"changePasswordForm\"><div class=\"field\"><label>รหัสผ่านปัจจุบัน</label><input name=\"currentPassword\" type=\"password\" autocomplete=\"current-password\" required></div><div class=\"field\"><label>รหัสผ่านใหม่ (อย่างน้อย 12 ตัวอักษร มีตัวเล็ก ตัวใหญ่ ตัวเลข และอักขระพิเศษ)</label><input name=\"newPassword\" type=\"password\" minlength=\"12\" autocomplete=\"new-password\" required></div><div class=\"field\"><label>ยืนยันรหัสผ่านใหม่</label><input name=\"confirmPassword\" type=\"password\" minlength=\"12\" autocomplete=\"new-password\" required></div>'+(d.mfaEnabled?'<div class=\"field\"><label>รหัส MFA 6 หลัก</label><input name=\"code\" inputmode=\"numeric\" maxlength=\"6\" required></div>':'')+'<button class=\"btn\">บันทึกรหัสผ่านใหม่</button></form>';\n      var passkeyList=document.getElementById(\"passkeyList\");\n      function renderPasskeys(items){if(!passkeyList)return;passkeyList.innerHTML=(items||[]).length?items.map(function(x){return '<div class=\"notice\"><b>'+esc(x.device_name||\"Passkey\")+'</b><br><small class=\"muted\">'+esc(x.created_at||\"-\")+' · ใช้ล่าสุด '+esc(x.last_used_at||\"ยังไม่เคยใช้\")+'</small><br><button class=\"btn danger\" data-revoke-passkey=\"'+esc(x.id)+'\">เพิกถอน</button></div>';}).join(\"\"):'<div class=\"notice\">ยังไม่มี Passkey</div>';Array.from(passkeyList.querySelectorAll(\"[data-revoke-passkey]\")).forEach(function(b){b.onclick=function(){if(!confirm(\"ยืนยันเพิกถอน Passkey นี้หรือไม่\"))return;api(\"/api/user/passkeys/\"+encodeURIComponent(b.dataset.revokePasskey)+\"/revoke\",\"POST\",{}).then(function(){return api(\"/api/user/passkeys\");}).then(function(x){renderPasskeys(x.passkeys);}).catch(function(e){alert(e.message||\"ไม่สามารถเพิกถอนได้\");});};});}\n      renderPasskeys(d.passkeys||[]);\n      var addPasskeyButton=document.getElementById(\"addAnotherPasskey\");if(addPasskeyButton)addPasskeyButton.onclick=function(){addPasskeyButton.disabled=true;createPasskeyForCurrentUser().then(function(){return api(\"/api/user/passkeys\");}).then(function(x){renderPasskeys(x.passkeys);alert(\"เพิ่ม Passkey สำเร็จ\");}).catch(function(e){alert(e.message||\"ไม่สามารถเพิ่ม Passkey ได้\");}).finally(function(){addPasskeyButton.disabled=false;});};\n      var setup=document.getElementById(\"setupMfa\");\n      if(setup)setup.onclick=function(){api(\"/api/user/mfa/setup\",\"POST\",{}).then(function(x){\n        document.getElementById(\"setupArea\").innerHTML='<div class=\"notice\">เพิ่มบัญชี IDCHOICE ในแอป Authenticator ด้วยคีย์นี้ หรือใช้ URI ด้านล่าง</div><div class=\"mono\">'+esc(x.secret)+'</div><div class=\"mono small\">'+esc(x.otpauthUri)+'</div><div class=\"field\"><label>รหัส 6 หลักจากแอป</label><input id=\"enrollCode\" inputmode=\"numeric\" maxlength=\"6\"></div><button class=\"btn\" id=\"confirmMfa\">ยืนยันและเปิดใช้</button>';\n        document.getElementById(\"confirmMfa\").onclick=function(){api(\"/api/user/mfa/enable\",\"POST\",{code:document.getElementById(\"enrollCode\").value}).then(function(){userTab(\"security\");}).catch(function(){alert(\"ไม่สามารถทำรายการได้\");});};\n      }).catch(function(){alert(\"ไม่สามารถทำรายการได้\");});};\n      var disable=document.getElementById(\"disableMfa\");\n      if(disable)disable.onclick=function(){var code=prompt(\"กรอกรหัส 6 หลักจากแอปเพื่อปิด MFA\");if(code)api(\"/api/user/mfa/disable\",\"POST\",{code:code}).then(function(){userTab(\"security\");}).catch(function(){alert(\"ไม่สามารถทำรายการได้\");});};\n      Array.from(p.querySelectorAll(\"[data-revoke-device]\")).forEach(function(button){button.onclick=function(){api(\"/api/user/security/devices/\"+encodeURIComponent(button.dataset.revokeDevice)+\"/revoke\",\"POST\",{}).then(function(){userTab(\"security\");}).catch(function(){alert(\"ไม่สามารถทำรายการได้\");});};});\n      var revokeAll=document.getElementById(\"revokeAllDevices\");\n      if(revokeAll)revokeAll.onclick=function(){if(confirm(\"ยืนยันยกเลิกอุปกรณ์ที่จดจำทั้งหมดหรือไม่\"))api(\"/api/user/security/devices/revoke-all\",\"POST\",{}).then(function(){userTab(\"security\");}).catch(function(){alert(\"ไม่สามารถทำรายการได้\");});};\n      var changePassword=document.getElementById(\"changePasswordForm\");\n      if(changePassword)changePassword.onsubmit=function(e){e.preventDefault();var form=new FormData(changePassword);api(\"/api/user/password/change\",\"POST\",{currentPassword:form.get(\"currentPassword\"),newPassword:form.get(\"newPassword\"),confirmPassword:form.get(\"confirmPassword\"),code:form.get(\"code\")||\"\"}).then(function(){alert(\"เปลี่ยนรหัสผ่านแล้ว และออกจากระบบอุปกรณ์อื่นแล้ว\");userTab(\"security\");}).catch(function(){alert(\"ไม่สามารถเปลี่ยนรหัสผ่านได้ กรุณาตรวจสอบข้อมูล\");});};\n    }).catch(function(){p.textContent=\"ไม่สามารถโหลดข้อมูลได้\";});\n    else if(tab===\"partner\") {\n      api(\"/api/partner/apps\").then(function(d){\n        if((d.apps||[]).length){\n          var app=d.apps[0];\n          api(\"/api/partner/scopes\").then(function(scopeData){\n            var currentUris=[];try{currentUris=JSON.parse(app.redirect_uris_json||\"[]\");}catch(_){}\n            p.innerHTML='<h2>Partner Developer Portal</h2><p class=\"muted\">ตั้งค่าแอปพลิเคชัน ขออนุมัติ Scope และใช้ API เพื่อขอข้อมูลผู้ใช้ตามวัตถุประสงค์</p><div class=\"notice\">Client ID: <span class=\"mono\">'+esc(app.client_id)+'</span><br>สถานะ: '+esc(app.status)+'</div><p class=\"muted\">Sign in with IDCHOICE ต้องตั้ง Redirect URI และได้รับอนุมัติสถานะแอปก่อนใช้งาน</p><button class=\"btn secondary\" id=\"createPartnerSecret\">สร้าง Client Secret</button><div id=\"partnerSecret\" class=\"notice hide\"></div><p><a href=\"https://github.com/shph-watko/IDCHOICE/blob/main/API.md\" target=\"_blank\" rel=\"noopener\">คู่มือ API IDCHOICE ฉบับเต็ม</a></p><form id=\"appConfig\"><div class=\"field\"><label>ชื่อแอปพลิเคชัน</label><input name=\"name\" value=\"'+esc(app.name)+'\" required></div><div class=\"field\"><label>Redirect URI (หนึ่ง URL ต่อบรรทัด, ต้องเป็น HTTPS)</label><textarea name=\"uris\" rows=\"3\">'+esc(currentUris.join(\"\\\\n\"))+'</textarea></div><button class=\"btn\">บันทึกการตั้งค่าแอป</button></form><hr><h3>ขอสิทธิ์ข้อมูล (Scope)</h3><p class=\"muted\">เลือกเฉพาะข้อมูลที่จำเป็น ระดับ L4 ต้องผ่านการตรวจสอบอย่างเข้มงวด และทุกฟิลด์ต้องได้รับความยินยอมจากเจ้าของข้อมูลก่อนส่งมอบ</p><div class=\"field\"><label>วัตถุประสงค์การใช้งาน</label><textarea id=\"scopePurpose\" rows=\"2\"></textarea></div><div class=\"table-wrap\"><table><thead><tr><th>เลือก</th><th>Scope</th><th>ความเสี่ยง</th></tr></thead><tbody>'+(scopeData.scopes||[]).map(function(s){return '<tr><td><input type=\"checkbox\" data-scope=\"'+esc(s.scope)+'\"></td><td>'+esc(s.scope)+'<br><small>'+esc(s.title_th)+'</small></td><td>'+esc(s.risk_level)+'</td></tr>';}).join(\"\")+'</tbody></table></div><button class=\"btn secondary\" id=\"requestScopes\">ส่งคำขอ Scope</button>';\n            document.getElementById(\"createPartnerSecret\").onclick=function(){api(\"/api/partner/apps/\"+encodeURIComponent(app.id)+\"/credentials\",\"POST\",{}).then(function(x){var box=document.getElementById(\"partnerSecret\");box.className=\"notice\";box.innerHTML='<b>Client Secret (แสดงครั้งเดียว)</b><div class=\"mono\">'+esc(x.client_secret)+'</div><p class=\"muted\">คัดลอกและเก็บไว้ในระบบที่ปลอดภัย ห้ามส่งให้ผู้ใช้ปลายทาง</p>';}).catch(function(){alert(\"ไม่สามารถทำรายการได้\");});};\n            document.getElementById(\"appConfig\").onsubmit=function(e){e.preventDefault();var form=new FormData(e.target);api(\"/api/partner/apps/\"+encodeURIComponent(app.id),\"PATCH\",{name:form.get(\"name\"),redirectUris:String(form.get(\"uris\")||\"\").split(\"\\\\n\").map(function(x){return x.trim();}).filter(Boolean)}).then(function(){alert(\"บันทึกการตั้งค่าแล้ว\");userTab(\"partner\");}).catch(function(){alert(\"ไม่สามารถทำรายการได้\");});};\n            document.getElementById(\"requestScopes\").onclick=function(){var scopes=Array.from(p.querySelectorAll(\"[data-scope]:checked\")).map(function(x){return x.dataset.scope;});api(\"/api/partner/apps/\"+encodeURIComponent(app.id)+\"/scopes\",\"POST\",{scopes:scopes,purpose:document.getElementById(\"scopePurpose\").value}).then(function(){alert(\"ส่งคำขอ Scope แล้ว\");}).catch(function(){alert(\"ไม่สามารถทำรายการได้\");});};\n          }).catch(function(){p.innerHTML='<h2>Partner Portal</h2><div class=\"notice\">ไม่สามารถโหลดข้อมูลได้</div>';});\n        } else {\n          api(\"/api/partners/applications\").then(function(applicationData){\n            renderPartnerApplication(p,(applicationData.applications||[])[0]||null);\n          }).catch(function(){p.innerHTML='<h2>สมัครเป็น Partner</h2><div class=\"notice error\">ไม่สามารถโหลดสถานะคำขอได้ กรุณาลองใหม่</div>';});\n        }\n      }).catch(function(){p.innerHTML='<h2>สมัครเป็น Partner</h2><p class=\"muted\">ส่งคำขอเพื่อเข้าสู่ Partner Portal</p><div class=\"notice\">ไม่สามารถโหลดข้อมูลได้</div>';});\n    }\n  }\n  function showRequest(id) {\n    var detail=document.getElementById(\"requestDetail\");\n    if(!detail) return;\n    detail.textContent=\"กำลังโหลดคำขอ...\";\n    api(\"/api/user/data-requests/\"+encodeURIComponent(id)).then(function(d){\n      var request=d.request;\n      detail.innerHTML='<div class=\"notice\"><h3>คำขอจาก '+esc(request.partner_name)+'</h3><p>วัตถุประสงค์: '+esc(request.purpose)+'</p><p>สถานะ: '+esc(request.status)+'</p><ul>'+(request.fields||[]).map(function(field){return '<li>'+esc(field.label)+' · '+esc(field.category_key)+'.'+esc(field.field_key)+'</li>';}).join(\"\")+'</ul>'+(request.status===\"waiting_for_profile\"?'<p>กรุณากรอกข้อมูลที่ร้องขอ แล้วกลับมายืนยันอีกครั้ง</p><button class=\"btn\" id=\"fillFields\">กรอกข้อมูล</button>':request.status===\"awaiting_consent\"?'<p>ระบบจะแชร์เฉพาะข้อมูลที่แสดงในรายการนี้ เมื่อคุณกดยินยอมเท่านั้น</p><div class=\"actions\"><button class=\"btn\" id=\"approveRequest\">อนุญาตให้เข้าถึงข้อมูล</button><button class=\"btn danger\" id=\"rejectRequest\">ไม่อนุญาต</button></div>':request.status===\"granted\"?'<p>คุณอนุญาตให้เข้าถึงข้อมูลแล้ว คุณสามารถเพิกถอนสิทธิ์ได้</p><button class=\"btn danger\" id=\"revokeRequest\">เพิกถอนสิทธิ์</button>':'<p>คำขอนี้ดำเนินการแล้ว</p>')+'</div>';\n      var fill=document.getElementById(\"fillFields\");\n      if(fill)fill.onclick=function(){openMissingFields(request.missing_fields||[]);};\n      var approve=document.getElementById(\"approveRequest\");\n      if(approve)approve.onclick=function(){api(\"/api/user/data-requests/\"+encodeURIComponent(id)+\"/decision\",\"POST\",{action:\"approve\"}).then(function(){userTab(\"notifications\");}).catch(function(){alert(\"ไม่สามารถทำรายการได้\");});};\n      var reject=document.getElementById(\"rejectRequest\");\n      if(reject)reject.onclick=function(){if(confirm(\"ยืนยันไม่อนุญาตให้เข้าถึงข้อมูลที่ร้องขอหรือไม่\"))api(\"/api/user/data-requests/\"+encodeURIComponent(id)+\"/decision\",\"POST\",{action:\"reject\"}).then(function(){userTab(\"notifications\");}).catch(function(){alert(\"ไม่สามารถทำรายการได้\");});};\n      var revoke=document.getElementById(\"revokeRequest\");\n      if(revoke)revoke.onclick=function(){if(confirm(\"ยืนยันเพิกถอนสิทธิ์การเข้าถึงข้อมูลนี้หรือไม่\"))api(\"/api/user/data-requests/\"+encodeURIComponent(id)+\"/revoke\",\"POST\",{}).then(function(){userTab(\"notifications\");}).catch(function(){alert(\"ไม่สามารถทำรายการได้\");});};\n    }).catch(function(){detail.textContent=\"ไม่สามารถโหลดคำขอได้\";});\n  }\n  function adminSetupView(token) {\n    shell('<section class=\"card narrow\"><h1 class=\"title\">ตั้งค่าผู้ดูแลระบบ</h1><p class=\"muted\">ลิงก์นี้ใช้ได้ครั้งเดียว ตั้งรหัสยืนยันตัวตนและ PIN ใหม่ ระบบจะจัดเก็บเฉพาะค่าแฮช</p><div id=\"message\" class=\"notice hide\"></div><form id=\"adminSetupForm\"><div class=\"field\"><label>รหัสยืนยันตัวตนแอดมิน (12–128 ตัวอักษร)</label><input name=\"identityCode\" type=\"password\" minlength=\"12\" maxlength=\"128\" autocomplete=\"new-password\" required></div><div class=\"field\"><label>ยืนยันรหัสยืนยันตัวตน</label><input name=\"identityConfirm\" type=\"password\" minlength=\"12\" maxlength=\"128\" autocomplete=\"new-password\" required></div><div class=\"field\"><label>PIN แอดมิน (8 หลัก)</label><input name=\"pin\" type=\"password\" inputmode=\"numeric\" pattern=\"[0-9]{8}\" maxlength=\"8\" autocomplete=\"new-password\" required></div><div class=\"field\"><label>ยืนยัน PIN แอดมิน</label><input name=\"pinConfirm\" type=\"password\" inputmode=\"numeric\" pattern=\"[0-9]{8}\" maxlength=\"8\" autocomplete=\"new-password\" required></div><button class=\"btn full\">บันทึกข้อมูลผู้ดูแลระบบ</button></form></section>');\n    document.getElementById(\"adminSetupForm\").onsubmit = function(e) {\n      e.preventDefault();\n      var f = new FormData(e.target);\n      if (f.get(\"identityCode\") !== f.get(\"identityConfirm\")) return notice(\"รหัสยืนยันตัวตนไม่ตรงกัน\");\n      if (f.get(\"pin\") !== f.get(\"pinConfirm\")) return notice(\"PIN ไม่ตรงกัน\");\n      api(\"/api/admin/bootstrap-complete\", \"POST\", { token:token, identityCode:f.get(\"identityCode\"), pin:f.get(\"pin\") })\n        .then(function() { shell('<section class=\"card narrow\"><h1 class=\"title\">ตั้งค่าสำเร็จ</h1><div class=\"notice success\">บันทึกข้อมูลผู้ดูแลระบบแล้ว ลิงก์นี้ถูกใช้และไม่สามารถเปิดซ้ำได้</div><button class=\"btn full\" id=\"openAdmin\">เข้าสู่ระบบผู้ดูแล</button></section>'); document.getElementById(\"openAdmin\").onclick = function(){ location.href=\"/dashboard\"; }; })\n        .catch(function(x) { notice(x.message); });\n    };\n  }\n  function logout() { api(\"/api/auth/logout\", \"POST\", {}).finally(function () { location.href = adminMode ? \"/dashboard\" : \"/\"; }); }\n  if (resetToken) { resetPasswordView(resetToken); } else if (setupToken) { adminSetupView(setupToken); } else { api(\"/api/auth/me\").then(function (d) { if (adminMode) { if (d.accountType === \"admin\") adminHome(); else loginView(); } else if (d.accountType === \"user\") completeUserLogin(); else loginView(); }).catch(loginView); }\n})();";
+const FIELD_CATALOG = [{"key":"personal","title":"ข้อมูลส่วนบุคคล","title_en":"Personal Information","risk_level":"L2","fields":[{"key":"profile_image","label":"รูปโปรไฟล์","type":"image","risk_level":"L2"},{"key":"prefix","label":"คำนำหน้า","type":"text","risk_level":"L2"},{"key":"first_name","label":"ชื่อจริง","type":"text","risk_level":"L2"},{"key":"last_name","label":"นามสกุล","type":"text","risk_level":"L2"},{"key":"nickname","label":"ชื่อเล่น","type":"text","risk_level":"L2"},{"key":"preferred_name","label":"ชื่อที่ต้องการให้เรียก","type":"text","risk_level":"L2"},{"key":"birth_date","label":"วันเดือนปีเกิด","type":"date","risk_level":"L2"},{"key":"age","label":"อายุ","type":"auto","risk_level":"L2"},{"key":"gender","label":"เพศ","type":"dropdown","risk_level":"L2","options":["ชาย","หญิง","ไม่ระบุ","อื่น ๆ"]},{"key":"pronouns","label":"สรรพนาม","type":"select_text","risk_level":"L2","options":["เขา/เขา","เธอ/เธอ","พวกเขา/พวกเขา","ใช้ชื่อแทนสรรพนาม","อื่น ๆ"]},{"key":"nationality","label":"สัญชาติ","type":"dropdown","risk_level":"L2","options":["ไทย","อื่น ๆ"]},{"key":"ethnicity","label":"เชื้อชาติ","type":"select_text","risk_level":"L2","options":["ไทย","จีน","มลายู","อื่น ๆ","ไม่ประสงค์ระบุ"]},{"key":"religion","label":"ศาสนา","type":"dropdown","risk_level":"L2","options":["พุทธ","คริสต์","อิสลาม","ฮินดู","อื่น ๆ","ไม่ประสงค์ระบุ"]},{"key":"marital_status","label":"สถานภาพสมรส","type":"radio","risk_level":"L2","options":["โสด","สมรส","หย่าร้าง","หม้าย","แยกกันอยู่","ไม่ประสงค์ระบุ"]},{"key":"languages","label":"ภาษาที่ใช้","type":"checkbox","risk_level":"L2","options":["ไทย","อังกฤษ","จีน","ญี่ปุ่น","เกาหลี","อื่น ๆ"]},{"key":"introduction","label":"คำแนะนำตัว","type":"textarea","risk_level":"L2"},{"key":"personality_traits","label":"ลักษณะนิสัย","type":"checkbox","risk_level":"L2","options":["เป็นมิตร","รอบคอบ","ชอบเข้าสังคม","รักความสงบ","สร้างสรรค์","มีความเป็นผู้นำ","ปรับตัวเก่ง","อื่น ๆ"]},{"key":"likes","label":"สิ่งที่ชอบ","type":"tags","risk_level":"L2"},{"key":"dislikes","label":"สิ่งที่ไม่ชอบ","type":"tags","risk_level":"L2"}]},{"key":"contact","title":"ข้อมูลการติดต่อ","title_en":"Contact Information","risk_level":"L2","fields":[{"key":"email","label":"อีเมลสำหรับติดต่อ (แยกจากอีเมลเข้าสู่ระบบ)","type":"email","risk_level":"L2"},{"key":"phone","label":"เบอร์โทรศัพท์","type":"phone","risk_level":"L2"},{"key":"alternate_phone","label":"เบอร์โทรศัพท์สำรอง","type":"phone","risk_level":"L2"},{"key":"line_id","label":"LINE ID","type":"text","risk_level":"L2"},{"key":"facebook","label":"Facebook","type":"url","risk_level":"L2"},{"key":"instagram","label":"Instagram","type":"url","risk_level":"L2"},{"key":"tiktok","label":"TikTok","type":"url","risk_level":"L2"},{"key":"website","label":"เว็บไซต์ส่วนตัว","type":"url","risk_level":"L2"},{"key":"current_address","label":"ที่อยู่ปัจจุบัน","type":"textarea","risk_level":"L2"},{"key":"province","label":"จังหวัด","type":"dropdown","risk_level":"L2","options":["กรุงเทพมหานคร","กระบี่","กาญจนบุรี","กาฬสินธุ์","กำแพงเพชร","ขอนแก่น","จันทบุรี","ฉะเชิงเทรา","ชลบุรี","ชัยนาท","ชัยภูมิ","ชุมพร","เชียงราย","เชียงใหม่","ตรัง","ตราด","ตาก","นครนายก","นครปฐม","นครพนม","นครราชสีมา","นครศรีธรรมราช","นครสวรรค์","นนทบุรี","นราธิวาส","น่าน","บึงกาฬ","บุรีรัมย์","ปทุมธานี","ประจวบคีรีขันธ์","ปราจีนบุรี","ปัตตานี","พระนครศรีอยุธยา","พะเยา","พังงา","พัทลุง","พิจิตร","พิษณุโลก","เพชรบุรี","เพชรบูรณ์","แพร่","ภูเก็ต","มหาสารคาม","มุกดาหาร","แม่ฮ่องสอน","ยโสธร","ยะลา","ร้อยเอ็ด","ระนอง","ระยอง","ราชบุรี","ลพบุรี","ลำปาง","ลำพูน","เลย","ศรีสะเกษ","สกลนคร","สงขลา","สตูล","สมุทรปราการ","สมุทรสงคราม","สมุทรสาคร","สระแก้ว","สระบุรี","สิงห์บุรี","สุโขทัย","สุพรรณบุรี","สุราษฎร์ธานี","สุรินทร์","หนองคาย","หนองบัวลำภู","อ่างทอง","อำนาจเจริญ","อุดรธานี","อุตรดิตถ์","อุทัยธานี","อุบลราชธานี"]},{"key":"district","label":"อำเภอ","type":"dropdown","risk_level":"L2","options":["อื่น ๆ"]},{"key":"subdistrict","label":"ตำบล","type":"dropdown","risk_level":"L2","options":["อื่น ๆ"]},{"key":"postal_code","label":"รหัสไปรษณีย์","type":"number","risk_level":"L2"},{"key":"country","label":"ประเทศ","type":"dropdown","risk_level":"L2","options":["ประเทศไทย","มาเลเซีย","สิงคโปร์","อินโดนีเซีย","เวียดนาม","ฟิลิปปินส์","จีน","ญี่ปุ่น","เกาหลีใต้","อินเดีย","ออสเตรเลีย","นิวซีแลนด์","สหรัฐอเมริกา","แคนาดา","สหราชอาณาจักร","ฝรั่งเศส","เยอรมนี","สวิตเซอร์แลนด์","อื่น ๆ"]},{"key":"preferred_contact_channel","label":"ช่องทางติดต่อที่สะดวก","type":"radio","risk_level":"L2","options":["โทรศัพท์","อีเมล","LINE","SMS","อื่น ๆ"]}]},{"key":"family","title":"ข้อมูลครอบครัว","title_en":"Family Information","risk_level":"L3","fields":[{"key":"family_status","label":"สถานภาพครอบครัว","type":"dropdown","risk_level":"L3","options":["อยู่กับครอบครัว","อยู่คนเดียว","อยู่กับคู่สมรส","อยู่กับญาติ","อื่น ๆ"]},{"key":"family_member_count","label":"จำนวนสมาชิกในครอบครัว","type":"number","risk_level":"L3"},{"key":"father_name","label":"ชื่อบิดา","type":"text","risk_level":"L3"},{"key":"father_occupation","label":"อาชีพบิดา","type":"text","risk_level":"L3"},{"key":"mother_name","label":"ชื่อมารดา","type":"text","risk_level":"L3"},{"key":"mother_occupation","label":"อาชีพมารดา","type":"text","risk_level":"L3"},{"key":"siblings_count","label":"จำนวนพี่น้อง","type":"number","risk_level":"L3"},{"key":"birth_order","label":"ลำดับการเป็นบุตร","type":"number","risk_level":"L3"},{"key":"spouse_information","label":"ข้อมูลคู่สมรส","type":"text","risk_level":"L3"},{"key":"children_count","label":"จำนวนบุตร","type":"number","risk_level":"L3"},{"key":"living_with","label":"บุคคลที่อาศัยอยู่ด้วย","type":"text","risk_level":"L3"},{"key":"emergency_contact","label":"ผู้ติดต่อฉุกเฉิน","type":"text","risk_level":"L3"},{"key":"emergency_phone","label":"เบอร์โทรศัพท์ผู้ติดต่อฉุกเฉิน","type":"phone","risk_level":"L3"},{"key":"emergency_relationship","label":"ความสัมพันธ์กับผู้ติดต่อฉุกเฉิน","type":"dropdown","risk_level":"L3","options":["บิดา/มารดา","คู่สมรส","บุตร","พี่น้อง","ญาติ","เพื่อน","อื่น ๆ"]}]},{"key":"health","title":"ข้อมูลสุขภาพและการแพทย์","title_en":"Health & Medical Information","risk_level":"L4","fields":[{"key":"blood_type","label":"กรุ๊ปเลือด","type":"dropdown","risk_level":"L4","options":["A","B","AB","O","ไม่ทราบ","ไม่ประสงค์ระบุ"]},{"key":"height_cm","label":"ส่วนสูง (cm)","type":"number","risk_level":"L4"},{"key":"weight_kg","label":"น้ำหนัก (kg)","type":"number","risk_level":"L4"},{"key":"chronic_conditions","label":"โรคประจำตัว","type":"textarea","risk_level":"L4"},{"key":"illness_history","label":"ประวัติการเจ็บป่วย","type":"textarea","risk_level":"L4"},{"key":"surgery_history","label":"ประวัติการผ่าตัด","type":"textarea","risk_level":"L4"},{"key":"drug_allergies","label":"ประวัติการแพ้ยา","type":"textarea","risk_level":"L4"},{"key":"food_allergies","label":"ประวัติการแพ้อาหาร","type":"textarea","risk_level":"L4"},{"key":"current_medications","label":"ยาที่กำลังรับประทาน","type":"repeater","risk_level":"L4"},{"key":"vaccination_history","label":"ประวัติการฉีดวัคซีน","type":"repeater","risk_level":"L4"},{"key":"treatment_history","label":"ประวัติการรักษา","type":"textarea","risk_level":"L4"},{"key":"hospital","label":"โรงพยาบาลที่ใช้บริการ","type":"text","risk_level":"L4"},{"key":"personal_doctor","label":"แพทย์ประจำตัว","type":"text","risk_level":"L4"},{"key":"medical_entitlement","label":"สิทธิการรักษา","type":"dropdown","risk_level":"L4","options":["บัตรทอง","ประกันสังคม","สิทธิข้าราชการ","ประกันเอกชน","ชำระเอง","อื่น ๆ","ไม่ประสงค์ระบุ"]},{"key":"health_insurance","label":"ประกันสุขภาพ","type":"text","risk_level":"L4"},{"key":"exercise_type","label":"การออกกำลังกาย","type":"dropdown","risk_level":"L4","options":["ไม่ออกกำลังกาย","เดิน","วิ่ง","ฟิตเนส","ว่ายน้ำ","โยคะ","กีฬา","อื่น ๆ"]},{"key":"average_sleep_hours","label":"ชั่วโมงการนอนเฉลี่ย","type":"number","risk_level":"L4"},{"key":"eating_habits","label":"พฤติกรรมการรับประทานอาหาร","type":"checkbox","risk_level":"L4","options":["รับประทานอาหารครบมื้อ","รับประทานอาหารไม่เป็นเวลา","ควบคุมอาหาร","รับประทานอาหารเสริม","อื่น ๆ","ไม่ประสงค์ระบุ"]},{"key":"health_limitations","label":"ข้อจำกัดด้านสุขภาพ","type":"textarea","risk_level":"L4"},{"key":"mental_health_notes","label":"ข้อมูลสุขภาพจิตที่ต้องการบันทึก","type":"textarea","risk_level":"L4"}]},{"key":"education","title":"ข้อมูลการศึกษา","title_en":"Education Information","risk_level":"L2","fields":[{"key":"highest_education","label":"ระดับการศึกษาสูงสุด","type":"dropdown","risk_level":"L2","options":["ประถมศึกษา","มัธยมศึกษาตอนต้น","มัธยมศึกษาตอนปลาย","ปวช.","ปวส.","อนุปริญญา","ปริญญาตรี","ปริญญาโท","ปริญญาเอก","อื่น ๆ"]},{"key":"institution","label":"ชื่อสถานศึกษา","type":"text","risk_level":"L2"},{"key":"faculty","label":"คณะ","type":"text","risk_level":"L2"},{"key":"major","label":"สาขาวิชา","type":"text","risk_level":"L2"},{"key":"concentration","label":"วิชาเอก","type":"text","risk_level":"L2"},{"key":"minor","label":"วิชาโท","type":"text","risk_level":"L2"},{"key":"class_level","label":"ระดับชั้น","type":"dropdown","risk_level":"L2","options":["อนุบาล","ประถมศึกษา","มัธยมศึกษาตอนต้น","มัธยมศึกษาตอนปลาย","ปวช.","ปวส.","ปริญญาตรี","ปริญญาโท","ปริญญาเอก","อื่น ๆ"]},{"key":"year_of_study","label":"ชั้นปี","type":"dropdown","risk_level":"L2","options":["ปี 1","ปี 2","ปี 3","ปี 4","ปี 5","ปี 6","ปี 7","อื่น ๆ"]},{"key":"enrollment_year","label":"ปีที่เข้าศึกษา","type":"year","risk_level":"L2"},{"key":"graduation_year","label":"ปีที่สำเร็จการศึกษา","type":"year","risk_level":"L2"},{"key":"gpa","label":"เกรดเฉลี่ย (GPA)","type":"number","risk_level":"L2"},{"key":"previous_education","label":"ประวัติการศึกษาก่อนหน้า","type":"repeater","risk_level":"L2"},{"key":"training_courses","label":"หลักสูตรที่เคยอบรม","type":"repeater","risk_level":"L2"},{"key":"certificates","label":"ใบประกาศนียบัตร","type":"file","risk_level":"L2"},{"key":"language_proficiency","label":"ความสามารถทางภาษา","type":"dropdown","risk_level":"L2","options":["พื้นฐาน","ปานกลาง","ดี","ดีมาก","คล่องแคล่ว","เจ้าของภาษา"]},{"key":"language_test_score","label":"ผลสอบภาษา","type":"number_file","risk_level":"L2"},{"key":"academic_portfolio","label":"ผลงานทางการศึกษา","type":"url_file","risk_level":"L2"},{"key":"scholarships","label":"ทุนการศึกษา","type":"textarea","risk_level":"L2"}]},{"key":"employment","title":"ข้อมูลการทำงานและอาชีพ","title_en":"Career & Employment","risk_level":"L3","fields":[{"key":"employment_status","label":"สถานะการทำงาน","type":"radio","risk_level":"L3","options":["ทำงานประจำ","ทำงานอิสระ","เจ้าของกิจการ","ว่างงาน","นักเรียน/นักศึกษา","เกษียณ","อื่น ๆ"]},{"key":"current_occupation","label":"อาชีพปัจจุบัน","type":"text","risk_level":"L3"},{"key":"job_title","label":"ตำแหน่งงาน","type":"text","risk_level":"L3"},{"key":"company_name","label":"ชื่อบริษัท","type":"text","risk_level":"L3"},{"key":"business_type","label":"ประเภทธุรกิจ","type":"dropdown","risk_level":"L3","options":["เทคโนโลยี","การเงิน","การศึกษา","สุขภาพ","ค้าปลีก","บริการ","การผลิต","เกษตรกรรม","ขนส่งและโลจิสติกส์","ท่องเที่ยว","อสังหาริมทรัพย์","อื่น ๆ"]},{"key":"department","label":"แผนก","type":"text","risk_level":"L3"},{"key":"years_of_service","label":"อายุงาน","type":"number","risk_level":"L3"},{"key":"start_date","label":"วันที่เริ่มทำงาน","type":"date","risk_level":"L3"},{"key":"work_mode","label":"รูปแบบการทำงาน","type":"radio","risk_level":"L3","options":["ที่สำนักงาน","ทำงานระยะไกล","Hybrid","อิสระ","อื่น ๆ"]},{"key":"work_history","label":"ประวัติการทำงาน","type":"repeater","risk_level":"L3"},{"key":"salary","label":"เงินเดือน","type":"number","risk_level":"L3"},{"key":"work_skills","label":"ทักษะในการทำงาน","type":"tags","risk_level":"L3"},{"key":"career_goals","label":"เป้าหมายในอาชีพ","type":"textarea","risk_level":"L3"},{"key":"career_interests","label":"อาชีพที่สนใจ","type":"checkbox","risk_level":"L3","options":["พนักงานประจำ","ผู้ประกอบการ","Freelance","งานราชการ","นักวิจัย","งานด้านเทคโนโลยี","อื่น ๆ"]},{"key":"resume","label":"Resume","type":"file","risk_level":"L3"},{"key":"portfolio","label":"Portfolio","type":"url_file","risk_level":"L3"},{"key":"employment_certificate","label":"หนังสือรับรองการทำงาน","type":"file","risk_level":"L3"}]},{"key":"financial","title":"ข้อมูลทางการเงิน","title_en":"Financial Information","risk_level":"L4","fields":[{"key":"monthly_income","label":"รายได้ต่อเดือน","type":"number","risk_level":"L4"},{"key":"additional_income","label":"รายได้เสริม","type":"number","risk_level":"L4"},{"key":"monthly_expenses","label":"ค่าใช้จ่ายต่อเดือน","type":"number","risk_level":"L4"},{"key":"recurring_expenses","label":"ค่าใช้จ่ายประจำ","type":"repeater","risk_level":"L4"},{"key":"savings","label":"เงินออม","type":"number","risk_level":"L4"},{"key":"investments","label":"เงินลงทุน","type":"number","risk_level":"L4"},{"key":"investment_types","label":"ประเภทการลงทุน","type":"checkbox","risk_level":"L4","options":["หุ้น","กองทุนรวม","พันธบัตร","อสังหาริมทรัพย์","ทองคำ","สินทรัพย์ดิจิทัล","อื่น ๆ"]},{"key":"debts","label":"หนี้สิน","type":"number","risk_level":"L4"},{"key":"savings_goals","label":"เป้าหมายการออม","type":"textarea","risk_level":"L4"},{"key":"financial_goals","label":"เป้าหมายทางการเงิน","type":"textarea","risk_level":"L4"},{"key":"bank_account_types","label":"ประเภทบัญชีที่ใช้","type":"checkbox","risk_level":"L4","options":["ออมทรัพย์","กระแสรายวัน","ฝากประจำ","เงินฝากสกุลต่างประเทศ","อื่น ๆ"]},{"key":"currency","label":"สกุลเงินที่ใช้","type":"dropdown","risk_level":"L4","options":["THB - บาทไทย","USD - ดอลลาร์สหรัฐ","EUR - ยูโร","GBP - ปอนด์สเตอร์ลิง","JPY - เยนญี่ปุ่น","CNY - หยวนจีน","SGD - ดอลลาร์สิงคโปร์","MYR - ริงกิตมาเลเซีย","อื่น ๆ"]},{"key":"insurance_types","label":"ประเภทประกัน","type":"checkbox","risk_level":"L4","options":["ประกันชีวิต","ประกันสุขภาพ","ประกันอุบัติเหตุ","ประกันรถยนต์","ประกันทรัพย์สิน","อื่น ๆ"]},{"key":"installments","label":"ภาระผ่อนชำระ","type":"repeater","risk_level":"L4"}]},{"key":"skills","title":"ข้อมูลทักษะและความสามารถ","title_en":"Skills & Abilities","risk_level":"L1","fields":[{"key":"computer_skills","label":"ทักษะด้านคอมพิวเตอร์","type":"tags","risk_level":"L1"},{"key":"language_skills","label":"ทักษะด้านภาษา","type":"repeater","risk_level":"L1"},{"key":"communication_skill","label":"ทักษะการสื่อสาร","type":"rating","risk_level":"L1","options":["1","2","3","4","5"]},{"key":"teamwork_skill","label":"ทักษะการทำงานเป็นทีม","type":"rating","risk_level":"L1","options":["1","2","3","4","5"]},{"key":"problem_solving_skill","label":"ทักษะการแก้ปัญหา","type":"rating","risk_level":"L1","options":["1","2","3","4","5"]},{"key":"technical_skills","label":"ทักษะด้านเทคนิค","type":"tags","risk_level":"L1"},{"key":"art_skills","label":"ทักษะด้านศิลปะ","type":"tags","risk_level":"L1"},{"key":"sports_skills","label":"ทักษะด้านกีฬา","type":"tags","risk_level":"L1"},{"key":"software_skills","label":"โปรแกรมที่ใช้งานได้","type":"tags","risk_level":"L1"},{"key":"tools_skills","label":"เครื่องมือที่ใช้งานได้","type":"tags","risk_level":"L1"},{"key":"special_abilities","label":"ความสามารถพิเศษ","type":"textarea","risk_level":"L1"},{"key":"skill_certificates","label":"ใบรับรองทักษะ","type":"file","risk_level":"L1"},{"key":"expertise_level","label":"ระดับความเชี่ยวชาญ","type":"dropdown","risk_level":"L1","options":["เริ่มต้น","พื้นฐาน","ปานกลาง","เชี่ยวชาญ","ผู้เชี่ยวชาญ"]},{"key":"work_samples","label":"ตัวอย่างผลงาน","type":"url_file","risk_level":"L1"}]},{"key":"interests","title":"ข้อมูลความสนใจและงานอดิเรก","title_en":"Interests & Hobbies","risk_level":"L1","fields":[{"key":"hobbies","label":"งานอดิเรก","type":"checkbox","risk_level":"L1","options":["อ่านหนังสือ","ทำอาหาร","ถ่ายภาพ","ท่องเที่ยว","ปลูกต้นไม้","ฟังเพลง","เล่นเกม","ออกกำลังกาย","อื่น ๆ"]},{"key":"favorite_sports","label":"กีฬาที่ชอบ","type":"checkbox","risk_level":"L1","options":["ฟุตบอล","แบดมินตัน","ว่ายน้ำ","วิ่ง","บาสเกตบอล","วอลเลย์บอล","อื่น ๆ"]},{"key":"favorite_music","label":"เพลงที่ชอบ","type":"text","risk_level":"L1"},{"key":"music_genres","label":"แนวเพลงที่ชอบ","type":"checkbox","risk_level":"L1","options":["Pop","Rock","Jazz","Classical","Hip-hop","ลูกทุ่ง","ลูกกรุง","อื่น ๆ"]},{"key":"favorite_movies","label":"ภาพยนตร์ที่ชอบ","type":"text","risk_level":"L1"},{"key":"book_genres","label":"ประเภทหนังสือที่ชอบ","type":"checkbox","risk_level":"L1","options":["นิยาย","ธุรกิจ","วิทยาศาสตร์","ประวัติศาสตร์","พัฒนาตนเอง","การเงิน","อื่น ๆ"]},{"key":"games","label":"เกมที่เล่น","type":"tags","risk_level":"L1"},{"key":"favorite_foods","label":"อาหารที่ชอบ","type":"tags","risk_level":"L1"},{"key":"favorite_drinks","label":"เครื่องดื่มที่ชอบ","type":"tags","risk_level":"L1"},{"key":"favorite_animals","label":"สัตว์ที่ชอบ","type":"checkbox","risk_level":"L1","options":["สุนัข","แมว","นก","ปลา","กระต่าย","อื่น ๆ"]},{"key":"favorite_places","label":"สถานที่ที่ชอบ","type":"textarea","risk_level":"L1"},{"key":"free_time_activities","label":"กิจกรรมยามว่าง","type":"textarea","risk_level":"L1"},{"key":"favorite_people","label":"บุคคลที่ชื่นชอบ","type":"text","risk_level":"L1"},{"key":"special_interests","label":"สิ่งที่สนใจเป็นพิเศษ","type":"tags","risk_level":"L1"}]},{"key":"lifestyle","title":"ข้อมูลไลฟ์สไตล์และพฤติกรรม","title_en":"Lifestyle & Habits","risk_level":"L3","fields":[{"key":"wake_up_time","label":"เวลาตื่นนอน","type":"time","risk_level":"L3"},{"key":"sleep_time","label":"เวลานอน","type":"time","risk_level":"L3"},{"key":"work_study_time","label":"เวลาทำงานหรือเรียน","type":"time","risk_level":"L3"},{"key":"lifestyle_type","label":"รูปแบบการใช้ชีวิต","type":"dropdown","risk_level":"L3","options":["เรียบง่าย","เร่งรีบ","ยืดหยุ่น","ชอบเข้าสังคม","ชอบความสงบ","อื่น ๆ"]},{"key":"weekly_exercise","label":"การออกกำลังกายต่อสัปดาห์","type":"dropdown","risk_level":"L3","options":["ไม่ออกกำลังกาย","1–2 วัน/สัปดาห์","3–4 วัน/สัปดาห์","5 วันขึ้นไป/สัปดาห์"]},{"key":"diet_types","label":"รูปแบบอาหาร","type":"checkbox","risk_level":"L3","options":["อาหารทั่วไป","มังสวิรัติ","วีแกน","ฮาลาล","คีโต","เจ","อื่น ๆ"]},{"key":"eating_behavior","label":"พฤติกรรมการรับประทานอาหาร","type":"textarea","risk_level":"L3"},{"key":"daily_transport","label":"การเดินทางประจำวัน","type":"dropdown","risk_level":"L3","options":["รถยนต์","รถจักรยานยนต์","รถโดยสารสาธารณะ","รถไฟฟ้า/รถไฟ","เดิน","จักรยาน","อื่น ๆ"]},{"key":"free_time_use","label":"การใช้เวลาว่าง","type":"textarea","risk_level":"L3"},{"key":"technology_habits","label":"พฤติกรรมการใช้เทคโนโลยี","type":"dropdown","risk_level":"L3","options":["ใช้งานพื้นฐาน","ใช้งานเป็นประจำ","ใช้งานขั้นสูง","ใช้งานเพื่อการทำงาน","อื่น ๆ"]},{"key":"smoking","label":"การสูบบุหรี่","type":"radio_decline","risk_level":"L3","options":["สูบ","ไม่สูบ","เคยสูบ","ไม่ประสงค์ระบุ"]},{"key":"alcohol","label":"การดื่มเครื่องดื่มแอลกอฮอล์","type":"radio_decline","risk_level":"L3","options":["ดื่ม","ไม่ดื่ม","ดื่มเป็นบางครั้ง","ไม่ประสงค์ระบุ"]},{"key":"pets","label":"สัตว์เลี้ยง","type":"repeater","risk_level":"L3"},{"key":"life_improvements","label":"สิ่งที่ต้องการปรับปรุงในชีวิต","type":"textarea","risk_level":"L3"}]},{"key":"goals","title":"ข้อมูลเป้าหมายและแผนชีวิต","title_en":"Goals & Personal Development","risk_level":"L2","fields":[{"key":"short_term_goals","label":"เป้าหมายระยะสั้น","type":"textarea","risk_level":"L2"},{"key":"medium_term_goals","label":"เป้าหมายระยะกลาง","type":"textarea","risk_level":"L2"},{"key":"long_term_goals","label":"เป้าหมายระยะยาว","type":"textarea","risk_level":"L2"},{"key":"education_goals","label":"เป้าหมายด้านการศึกษา","type":"textarea","risk_level":"L2"},{"key":"career_goals_plan","label":"เป้าหมายด้านอาชีพ","type":"textarea","risk_level":"L2"},{"key":"health_goals","label":"เป้าหมายด้านสุขภาพ","type":"textarea","risk_level":"L2"},{"key":"financial_goals_plan","label":"เป้าหมายด้านการเงิน","type":"textarea","risk_level":"L2"},{"key":"learning_interests","label":"สิ่งที่ต้องการเรียนรู้","type":"tags","risk_level":"L2"},{"key":"skills_to_develop","label":"ทักษะที่ต้องการพัฒนา","type":"tags","risk_level":"L2"},{"key":"achievements_to_complete","label":"สิ่งที่อยากทำให้สำเร็จ","type":"textarea","risk_level":"L2"},{"key":"goal_deadline","label":"กำหนดเวลาของเป้าหมาย","type":"date","risk_level":"L2"},{"key":"goal_status","label":"สถานะของเป้าหมาย","type":"dropdown","risk_level":"L2","options":["ยังไม่เริ่ม","กำลังดำเนินการ","สำเร็จแล้ว","พักไว้","ยกเลิก"]}]},{"key":"residence","title":"ข้อมูลที่อยู่อาศัยและทรัพย์สิน","title_en":"Residence & Assets","risk_level":"L3","fields":[{"key":"residence_type","label":"ลักษณะที่อยู่อาศัย","type":"dropdown","risk_level":"L3","options":["บ้านเดี่ยว","ทาวน์เฮาส์","คอนโดมิเนียม","อพาร์ตเมนต์","หอพัก","บ้านแฝด","อื่น ๆ"]},{"key":"residence_status","label":"สถานะที่อยู่อาศัย","type":"radio","risk_level":"L3","options":["เป็นเจ้าของ","เช่า","อาศัยกับครอบครัว","อาศัยฟรี","อื่น ๆ"]},{"key":"residents_count","label":"จำนวนผู้อยู่อาศัย","type":"number","risk_level":"L3"},{"key":"residence_province","label":"จังหวัดที่พักอาศัย","type":"dropdown","risk_level":"L3","options":["กรุงเทพมหานคร","กระบี่","กาญจนบุรี","กาฬสินธุ์","กำแพงเพชร","ขอนแก่น","จันทบุรี","ฉะเชิงเทรา","ชลบุรี","ชัยนาท","ชัยภูมิ","ชุมพร","เชียงราย","เชียงใหม่","ตรัง","ตราด","ตาก","นครนายก","นครปฐม","นครพนม","นครราชสีมา","นครศรีธรรมราช","นครสวรรค์","นนทบุรี","นราธิวาส","น่าน","บึงกาฬ","บุรีรัมย์","ปทุมธานี","ประจวบคีรีขันธ์","ปราจีนบุรี","ปัตตานี","พระนครศรีอยุธยา","พะเยา","พังงา","พัทลุง","พิจิตร","พิษณุโลก","เพชรบุรี","เพชรบูรณ์","แพร่","ภูเก็ต","มหาสารคาม","มุกดาหาร","แม่ฮ่องสอน","ยโสธร","ยะลา","ร้อยเอ็ด","ระนอง","ระยอง","ราชบุรี","ลพบุรี","ลำปาง","ลำพูน","เลย","ศรีสะเกษ","สกลนคร","สงขลา","สตูล","สมุทรปราการ","สมุทรสงคราม","สมุทรสาคร","สระแก้ว","สระบุรี","สิงห์บุรี","สุโขทัย","สุพรรณบุรี","สุราษฎร์ธานี","สุรินทร์","หนองคาย","หนองบัวลำภู","อ่างทอง","อำนาจเจริญ","อุดรธานี","อุตรดิตถ์","อุทัยธานี","อุบลราชธานี"]},{"key":"house_type","label":"ประเภทบ้าน","type":"dropdown","risk_level":"L3","options":["บ้านเดี่ยว","บ้านแฝด","ทาวน์เฮาส์","คอนโดมิเนียม","อพาร์ตเมนต์","หอพัก","อื่น ๆ"]},{"key":"vehicles","label":"ยานพาหนะที่มี","type":"checkbox","risk_level":"L3","options":["รถยนต์","รถจักรยานยนต์","จักรยาน","รถยนต์ไฟฟ้า","อื่น ๆ"]},{"key":"vehicle_models","label":"รุ่นยานพาหนะ","type":"text","risk_level":"L3"},{"key":"pets_count","label":"จำนวนสัตว์เลี้ยง","type":"number","risk_level":"L3"},{"key":"assets","label":"ทรัพย์สินที่ต้องการบันทึก","type":"repeater","risk_level":"L3"},{"key":"insured_assets","label":"ทรัพย์สินที่ต้องการทำประกัน","type":"repeater","risk_level":"L3"}]},{"key":"travel","title":"ข้อมูลการเดินทาง","title_en":"Travel Information","risk_level":"L3","fields":[{"key":"visited_countries","label":"ประเทศที่เคยเดินทางไป","type":"multi","risk_level":"L3","options":["ไทย","มาเลเซีย","สิงคโปร์","อินโดนีเซีย","เวียดนาม","ฟิลิปปินส์","บรูไน","กัมพูชา","ลาว","เมียนมา","จีน","ญี่ปุ่น","เกาหลีใต้","อินเดีย","บังกลาเทศ","ศรีลังกา","เนปาล","ออสเตรเลีย","นิวซีแลนด์","สหรัฐอเมริกา","แคนาดา","เม็กซิโก","บราซิล","สหราชอาณาจักร","ไอร์แลนด์","ฝรั่งเศส","เยอรมนี","อิตาลี","สเปน","โปรตุเกส","เนเธอร์แลนด์","เบลเยียม","สวิตเซอร์แลนด์","ออสเตรีย","สวีเดน","นอร์เวย์","เดนมาร์ก","ฟินแลนด์","โปแลนด์","กรีซ","ตุรกี","สหรัฐอาหรับเอมิเรตส์","ซาอุดีอาระเบีย","แอฟริกาใต้","อียิปต์","อื่น ๆ"]},{"key":"visited_provinces","label":"จังหวัดที่เคยเดินทางไป","type":"multi","risk_level":"L3","options":["กรุงเทพมหานคร","กระบี่","กาญจนบุรี","กาฬสินธุ์","กำแพงเพชร","ขอนแก่น","จันทบุรี","ฉะเชิงเทรา","ชลบุรี","ชัยนาท","ชัยภูมิ","ชุมพร","เชียงราย","เชียงใหม่","ตรัง","ตราด","ตาก","นครนายก","นครปฐม","นครพนม","นครราชสีมา","นครศรีธรรมราช","นครสวรรค์","นนทบุรี","นราธิวาส","น่าน","บึงกาฬ","บุรีรัมย์","ปทุมธานี","ประจวบคีรีขันธ์","ปราจีนบุรี","ปัตตานี","พระนครศรีอยุธยา","พะเยา","พังงา","พัทลุง","พิจิตร","พิษณุโลก","เพชรบุรี","เพชรบูรณ์","แพร่","ภูเก็ต","มหาสารคาม","มุกดาหาร","แม่ฮ่องสอน","ยโสธร","ยะลา","ร้อยเอ็ด","ระนอง","ระยอง","ราชบุรี","ลพบุรี","ลำปาง","ลำพูน","เลย","ศรีสะเกษ","สกลนคร","สงขลา","สตูล","สมุทรปราการ","สมุทรสงคราม","สมุทรสาคร","สระแก้ว","สระบุรี","สิงห์บุรี","สุโขทัย","สุพรรณบุรี","สุราษฎร์ธานี","สุรินทร์","หนองคาย","หนองบัวลำภู","อ่างทอง","อำนาจเจริญ","อุดรธานี","อุตรดิตถ์","อุทัยธานี","อุบลราชธานี"]},{"key":"wish_countries","label":"ประเทศที่อยากไป","type":"multi","risk_level":"L3","options":["ไทย","มาเลเซีย","สิงคโปร์","อินโดนีเซีย","เวียดนาม","ฟิลิปปินส์","บรูไน","กัมพูชา","ลาว","เมียนมา","จีน","ญี่ปุ่น","เกาหลีใต้","อินเดีย","บังกลาเทศ","ศรีลังกา","เนปาล","ออสเตรเลีย","นิวซีแลนด์","สหรัฐอเมริกา","แคนาดา","เม็กซิโก","บราซิล","สหราชอาณาจักร","ไอร์แลนด์","ฝรั่งเศส","เยอรมนี","อิตาลี","สเปน","โปรตุเกส","เนเธอร์แลนด์","เบลเยียม","สวิตเซอร์แลนด์","ออสเตรีย","สวีเดน","นอร์เวย์","เดนมาร์ก","ฟินแลนด์","โปแลนด์","กรีซ","ตุรกี","สหรัฐอาหรับเอมิเรตส์","ซาอุดีอาระเบีย","แอฟริกาใต้","อียิปต์","อื่น ๆ"]},{"key":"favorite_destinations","label":"สถานที่ท่องเที่ยวที่ชอบ","type":"tags","risk_level":"L3"},{"key":"travel_styles","label":"รูปแบบการท่องเที่ยว","type":"checkbox","risk_level":"L3","options":["พักผ่อน","ผจญภัย","ธรรมชาติ","วัฒนธรรม","ธุรกิจ","ท่องเที่ยวเชิงอาหาร","อื่น ๆ"]},{"key":"travel_vehicles","label":"พาหนะที่ใช้เดินทาง","type":"checkbox","risk_level":"L3","options":["เครื่องบิน","รถยนต์","รถไฟ","รถโดยสาร","เรือ","รถจักรยานยนต์","อื่น ๆ"]},{"key":"passport_number","label":"หมายเลขหนังสือเดินทาง","type":"text","risk_level":"L3"},{"key":"passport_expiry","label":"วันหมดอายุหนังสือเดินทาง","type":"date","risk_level":"L3"},{"key":"travel_history","label":"ประวัติการเดินทาง","type":"repeater","risk_level":"L3"},{"key":"travel_companions","label":"ผู้ร่วมเดินทางประจำ","type":"text","risk_level":"L3"}]},{"key":"digital_profile","title":"ข้อมูลดิจิทัลและเทคโนโลยี","title_en":"Digital Profile","risk_level":"L3","fields":[{"key":"operating_systems","label":"ระบบปฏิบัติการที่ใช้","type":"checkbox","risk_level":"L3","options":["Windows","macOS","Linux","Android","iOS","อื่น ๆ"]},{"key":"devices","label":"อุปกรณ์ที่ใช้งาน","type":"checkbox","risk_level":"L3","options":["สมาร์ตโฟน","แท็บเล็ต","คอมพิวเตอร์","สมาร์ตวอทช์","อุปกรณ์ IoT","อื่น ๆ"]},{"key":"phone_model","label":"รุ่นโทรศัพท์","type":"text","risk_level":"L3"},{"key":"computer_brand","label":"แบรนด์คอมพิวเตอร์","type":"text","risk_level":"L3"},{"key":"platforms","label":"แพลตฟอร์มที่ใช้งาน","type":"checkbox","risk_level":"L3","options":["Facebook","Instagram","TikTok","LINE","YouTube","X","LinkedIn","อื่น ๆ"]},{"key":"technology_proficiency","label":"ความถนัดด้านเทคโนโลยี","type":"dropdown","risk_level":"L3","options":["พื้นฐาน","ปานกลาง","ดี","ดีมาก","ผู้เชี่ยวชาญ"]},{"key":"technology_interests","label":"ความสนใจด้านเทคโนโลยี","type":"tags","risk_level":"L3"},{"key":"frequently_used_websites","label":"เว็บไซต์ที่ใช้งานบ่อย","type":"repeater","risk_level":"L3"},{"key":"social_channels","label":"ช่องทางโซเชียลมีเดีย","type":"repeater","risk_level":"L3"},{"key":"internet_usage","label":"รูปแบบการใช้อินเทอร์เน็ต","type":"dropdown","risk_level":"L3","options":["ทั่วไป","ทำงาน","เรียน","ความบันเทิง","ซื้อขายออนไลน์","อื่น ๆ"]}]},{"key":"legal","title":"ข้อมูลกฎหมายและเอกสารส่วนตัว","title_en":"Legal & Documents","risk_level":"L4","fields":[{"key":"identity_document_types","label":"ประเภทเอกสารประจำตัว","type":"checkbox","risk_level":"L4","options":["บัตรประชาชน","หนังสือเดินทาง","ใบขับขี่","เอกสารอื่น ๆ"]},{"key":"national_id_document","label":"บัตรประชาชน","type":"file","risk_level":"L4"},{"key":"passport_document","label":"หนังสือเดินทาง","type":"file","risk_level":"L4"},{"key":"driving_license","label":"ใบขับขี่","type":"file","risk_level":"L4"},{"key":"house_registration","label":"เอกสารทะเบียนบ้าน","type":"file","risk_level":"L4"},{"key":"education_documents","label":"เอกสารรับรองการศึกษา","type":"file","risk_level":"L4"},{"key":"employment_documents","label":"เอกสารการทำงาน","type":"file","risk_level":"L4"},{"key":"insurance_documents","label":"เอกสารประกัน","type":"file","risk_level":"L4"},{"key":"document_expiry","label":"วันหมดอายุเอกสาร","type":"date","risk_level":"L4"},{"key":"document_notes","label":"หมายเหตุเกี่ยวกับเอกสาร","type":"textarea","risk_level":"L4"}]},{"key":"accessibility","title":"ข้อมูลความต้องการพิเศษและการเข้าถึง","title_en":"Accessibility & Special Needs","risk_level":"L4","fields":[{"key":"accessibility_needs","label":"ความต้องการด้านการเข้าถึง","type":"checkbox","risk_level":"L4","options":["การมองเห็น","การได้ยิน","การเคลื่อนไหว","การเรียนรู้","อื่น ๆ"]},{"key":"visual_impairment","label":"ความบกพร่องทางการมองเห็น","type":"textarea_decline","risk_level":"L4"},{"key":"hearing_impairment","label":"ความบกพร่องทางการได้ยิน","type":"textarea_decline","risk_level":"L4"},{"key":"mobility_limitations","label":"ข้อจำกัดในการเคลื่อนไหว","type":"textarea_decline","risk_level":"L4"},{"key":"assistive_devices","label":"อุปกรณ์ช่วยเหลือที่ใช้","type":"textarea","risk_level":"L4"},{"key":"preferred_font","label":"รูปแบบตัวอักษรที่ต้องการ","type":"dropdown","risk_level":"L4","options":["ขนาดปกติ","ขนาดใหญ่","ขนาดใหญ่มาก","ฟอนต์อ่านง่าย"]},{"key":"website_language","label":"ภาษาที่ต้องการใช้งานเว็บไซต์","type":"dropdown","risk_level":"L4","options":["ไทย","English"]},{"key":"display_preferences","label":"การตั้งค่าการแสดงผล","type":"checkbox","risk_level":"L4","options":["ตัวอักษรใหญ่","ความคมชัดสูง","ลดภาพเคลื่อนไหว","โหมดอ่านง่าย","อื่น ๆ"]}]},{"key":"personality","title":"ข้อมูลบุคลิกภาพและความชอบส่วนตัว","title_en":"Personality & Preferences","risk_level":"L2","fields":[{"key":"overall_personality","label":"ลักษณะนิสัยโดยรวม","type":"checkbox","risk_level":"L2","options":["เป็นมิตร","ชอบเข้าสังคม","รอบคอบ","สร้างสรรค์","เป็นผู้นำ","รักความสงบ","ชอบช่วยเหลือผู้อื่น","อื่น ๆ"]},{"key":"personal_strengths","label":"จุดแข็งของตัวเอง","type":"textarea","risk_level":"L2"},{"key":"development_areas","label":"จุดที่ต้องการพัฒนา","type":"textarea","risk_level":"L2"},{"key":"preferred_work_style","label":"รูปแบบการทำงานที่ชอบ","type":"radio","risk_level":"L2","options":["ทำงานเดี่ยว","ทำงานเป็นทีม","ทำงานแบบผสม","ยืดหยุ่น"]},{"key":"preferred_learning_style","label":"รูปแบบการเรียนรู้ที่ชอบ","type":"radio","risk_level":"L2","options":["อ่าน","ฟัง","ลงมือปฏิบัติ","ดูวิดีโอ","สังเกตตัวอย่าง","ผสมผสาน"]},{"key":"solo_or_team","label":"การทำงานคนเดียวหรือเป็นทีม","type":"radio","risk_level":"L2","options":["ทำงานคนเดียว","ทำงานเป็นทีม","ขึ้นอยู่กับลักษณะงาน"]},{"key":"preferred_environment","label":"สภาพแวดล้อมที่ชอบ","type":"checkbox","risk_level":"L2","options":["เงียบสงบ","เปิดโล่ง","ทำงานร่วมกัน","ทำงานที่บ้าน","พื้นที่ส่วนตัว","อื่น ๆ"]},{"key":"favorite_color","label":"สีที่ชอบ","type":"color","risk_level":"L2"},{"key":"clothing_style","label":"สไตล์การแต่งตัว","type":"checkbox","risk_level":"L2","options":["ลำลอง","ทางการ","สปอร์ต","มินิมอล","แฟชั่น","อื่น ๆ"]},{"key":"communication_preference","label":"รูปแบบการสื่อสารที่ชอบ","type":"dropdown","risk_level":"L2","options":["ข้อความ","โทรศัพท์","ประชุมออนไลน์","พบปะโดยตรง"]},{"key":"motto","label":"คติประจำใจ","type":"text","risk_level":"L2"},{"key":"personal_values","label":"ค่านิยมส่วนตัว","type":"textarea","risk_level":"L2"}]},{"key":"activities","title":"ข้อมูลกิจกรรมและประสบการณ์","title_en":"Activities & Experiences","risk_level":"L2","fields":[{"key":"participated_activities","label":"กิจกรรมที่เคยเข้าร่วม","type":"repeater","risk_level":"L2"},{"key":"volunteer_experience","label":"ประสบการณ์จิตอาสา","type":"textarea","risk_level":"L2"},{"key":"leadership_experience","label":"ประสบการณ์เป็นผู้นำ","type":"textarea","risk_level":"L2"},{"key":"team_experience","label":"ประสบการณ์ทำงานเป็นทีม","type":"textarea","risk_level":"L2"},{"key":"competitions","label":"การแข่งขันที่เคยเข้าร่วม","type":"repeater","risk_level":"L2"},{"key":"awards","label":"รางวัลที่เคยได้รับ","type":"repeater","risk_level":"L2"},{"key":"proud_works","label":"ผลงานที่ภาคภูมิใจ","type":"textarea","risk_level":"L2"},{"key":"social_activities","label":"กิจกรรมทางสังคม","type":"repeater","risk_level":"L2"},{"key":"life_experiences","label":"ประสบการณ์สำคัญในชีวิต","type":"textarea","risk_level":"L2"},{"key":"activity_photos","label":"ภาพกิจกรรม","type":"file","risk_level":"L2"}]},{"key":"relationships","title":"ข้อมูลความสัมพันธ์และเครือข่ายทางสังคม","title_en":"Social & Relationships","risk_level":"L3","fields":[{"key":"relationship_status","label":"สถานะความสัมพันธ์","type":"dropdown","risk_level":"L3","options":["โสด","กำลังคบหา","สมรส","แยกกันอยู่","หย่าร้าง","หม้าย","ไม่ประสงค์ระบุ"]},{"key":"important_people","label":"บุคคลสำคัญในชีวิต","type":"textarea","risk_level":"L3"},{"key":"communities","label":"กลุ่มหรือชุมชนที่เข้าร่วม","type":"repeater","risk_level":"L3"},{"key":"member_organizations","label":"องค์กรที่เป็นสมาชิก","type":"repeater","risk_level":"L3"},{"key":"professional_network","label":"เครือข่ายทางวิชาชีพ","type":"repeater","risk_level":"L3"},{"key":"social_activities_interests","label":"กิจกรรมทางสังคมที่สนใจ","type":"checkbox","risk_level":"L3","options":["จิตอาสา","กิจกรรมชุมชน","กิจกรรมวิชาชีพ","กิจกรรมสาธารณะ","กิจกรรมเพื่อสิ่งแวดล้อม","อื่น ๆ"]},{"key":"social_contact_channels","label":"ช่องทางการติดต่อทางสังคม","type":"url","risk_level":"L3"}]},{"key":"account","title":"ข้อมูลบัญชีและความเป็นส่วนตัว","title_en":"Account & Privacy","risk_level":"L2","fields":[{"key":"username","label":"ชื่อผู้ใช้งาน","type":"readonly","risk_level":"L2"},{"key":"login_email","label":"อีเมลสำหรับเข้าสู่ระบบ","type":"readonly","risk_level":"L2"},{"key":"password","label":"รหัสผ่าน","type":"password","risk_level":"L2"},{"key":"mfa_setting","label":"การยืนยันตัวตน","type":"auth","risk_level":"L2"},{"key":"notifications","label":"การแจ้งเตือน","type":"toggle","risk_level":"L2"},{"key":"site_language_setting","label":"ภาษาของเว็บไซต์","type":"dropdown","risk_level":"L2","options":["ไทย","English"]},{"key":"theme","label":"ธีมเว็บไซต์","type":"radio","risk_level":"L2","options":["สว่าง","มืด","ตามระบบ"]},{"key":"profile_visibility","label":"การแสดงโปรไฟล์","type":"radio","risk_level":"L2","options":["ส่วนตัว","แสดงเฉพาะที่อนุญาต","สาธารณะ"]},{"key":"data_usage_consent","label":"การอนุญาตให้ใช้ข้อมูล","type":"checkbox","risk_level":"L2","options":["อนุญาตให้ใช้ข้อมูลตามคำขอและวัตถุประสงค์ที่ยืนยันแล้ว"]},{"key":"news_consent","label":"การอนุญาตรับข่าวสาร","type":"checkbox","risk_level":"L2","options":["อนุญาตรับข่าวสารจาก IDCHOICE"]},{"key":"download_data","label":"การดาวน์โหลดข้อมูลส่วนตัว","type":"action","risk_level":"L2"},{"key":"delete_account","label":"การลบบัญชี","type":"action","risk_level":"L2"},{"key":"device_management","label":"การจัดการอุปกรณ์ที่เข้าสู่ระบบ","type":"device","risk_level":"L2"}]}];
+function getFieldDefinition(categoryKey, fieldKey) {
+  const category = FIELD_CATALOG.find(function (item) { return item.key === categoryKey; });
+  return category ? category.fields.find(function (field) { return field.key === fieldKey; }) || null : null;
 }
-
-export default {
-  async fetch(request, env) {
-    const requestId = crypto.randomUUID();
-    const url = new URL(request.url);
-    const headers = corsHeaders(request, env);
-
-    try {
-      if (url.pathname.startsWith("/api/")) {
-        if (request.method === "OPTIONS") {
-          return new Response(null, { status: 204, headers: { ...headers, "x-request-id": requestId } });
-        }
-
-        if (url.pathname === "/api/health" && request.method === "GET") {
-          return jsonResponse({ status: "ok", service: "IDCHOICE", requestId }, 200, requestId, headers);
-        }
-
-        if (url.pathname === "/api/ready" && request.method === "GET") {
-          const readiness = await getReadiness(env);
-          return jsonResponse(
-            readiness.ready
-              ? { status: "ready", requestId }
-              : { status: "unavailable", message: "ระบบยังไม่พร้อมให้บริการ", requestId },
-            readiness.ready ? 200 : 503,
-            requestId,
-            headers
-          );
-        }
-
-        if (url.pathname === "/api/v1/meta/profile-catalog" && request.method === "GET") {
-          const catalog = await getProfileCatalog(env);
-          return jsonResponse({ success: true, data: catalog, requestId }, 200, requestId, headers);
-        }
-
-        return jsonResponse(
-          { success: false, message: "ไม่สามารถทำรายการได้", requestId },
-          404,
-          requestId,
-          headers
-        );
-      }
-
-      if (env.ASSETS && typeof env.ASSETS.fetch === "function") {
-        return env.ASSETS.fetch(request);
-      }
-
-      return new Response(fallbackHtml(), {
-        status: 200,
-        headers: {
-          "content-type": "text/html; charset=utf-8",
-          "cache-control": "no-store",
-          "x-content-type-options": "nosniff",
-          "referrer-policy": "strict-origin-when-cross-origin",
-          "content-security-policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://i.ibb.co; base-uri 'none'; frame-ancestors 'none'",
-          "x-request-id": requestId
-        }
-      });
-    } catch (error) {
-      console.error(JSON.stringify({
-        event: "request_failed",
-        requestId,
-        path: url.pathname,
-        errorName: error instanceof Error ? error.name : "UnknownError"
-      }));
-
-      return jsonResponse(
-        { success: false, message: "ไม่สามารถทำรายการได้ กรุณาลองอีกครั้ง", requestId },
-        500,
-        requestId,
-        headers
-      );
+function parseStoredValue(value) {
+  if (value == null) return null;
+  try { return JSON.parse(value); } catch (_) { return value; }
+}
+function valueIsFilled(value) {
+  if (value == null) return false;
+  if (typeof value === "string") return value.trim().length > 0;
+  if (Array.isArray(value)) return value.length > 0;
+  if (typeof value === "object") {
+    if (value.document) return !!value.document.id;
+    if (Object.prototype.hasOwnProperty.call(value,"value")) return valueIsFilled(value.value);
+    return Object.keys(value).length > 0;
+  }
+  return true;
+}
+function getBearer(request) {
+  const header = request.headers.get("Authorization") || "";
+  const match = header.match(/^Bearer\\s+(.+)$/i);
+  return match ? match[1].trim() : "";
+}
+async function requirePartnerApi(request, env) {
+  const token = getBearer(request);
+  if (!token) return null;
+  return await first(env, "SELECT t.id AS token_id,t.partner_app_id,t.expires_at,COALESCE(NULLIF(a.business_name,''),a.legal_name,p.name) AS name,p.status AS app_status,a.status AS application_status FROM partner_access_tokens t JOIN partner_apps p ON p.id=t.partner_app_id JOIN partner_applications a ON a.id=p.application_id WHERE t.token_hash=? AND t.revoked_at IS NULL AND t.expires_at>? LIMIT 1", [await sha256(token), new Date().toISOString()]);
+}
+async function getUserFieldValue(env, userId, category, field) {
+  const row = await first(env, "SELECT value_json FROM user_data WHERE user_id=? AND category_key=? AND field_key=?", [userId,category,field]);
+  if (row) return parseStoredValue(row.value_json);
+  if (category === "personal" && ["prefix","first_name","last_name"].indexOf(field)>=0) {
+    const profile = await first(env,"SELECT prefix,first_name,last_name FROM user_profiles WHERE user_id=?",[userId]);
+    return profile ? profile[field] : null;
+  }
+  if (category === "contact" && field === "phone") {
+    const profile = await first(env,"SELECT phone_e164 FROM user_profiles WHERE user_id=?",[userId]);
+    return profile ? profile.phone_e164 : null;
+  }
+  if (category === "account" && field === "username") {
+    const user = await first(env,"SELECT username FROM users WHERE id=?",[userId]);
+    return user ? user.username : null;
+  }
+  if (category === "account" && field === "login_email") {
+    const user = await first(env,"SELECT email FROM users WHERE id=?",[userId]);
+    return user ? user.email : null;
+  }
+  if (category === "personal" && field === "age") {
+    const birth = await getUserFieldValue(env,userId,"personal","birth_date");
+    return ageFromBirthDate(birth);
+  }
+  return null;
+}
+async function refreshPendingDataRequests(env, userId) {
+  const requests = await all(env, "SELECT id,partner_app_id,purpose,requested_fields_json FROM partner_data_requests WHERE user_id=? AND status='waiting_for_profile' AND expires_at>?", [userId,new Date().toISOString()]);
+  for (const item of requests) {
+    let requested = [];
+    try { requested = JSON.parse(item.requested_fields_json || "[]"); } catch (_) {}
+    const missing = [];
+    for (const field of requested) {
+      const value = await getUserFieldValue(env,userId,field.category_key,field.field_key);
+      if (!valueIsFilled(value)) missing.push(Object.assign({},field,{label:getFieldLabel(field.category_key,field.field_key)}));
+    }
+    const now = new Date().toISOString();
+    const app = await first(env,"SELECT name FROM partner_apps WHERE id=?",[item.partner_app_id]);
+    if (missing.length === 0) {
+      await run(env,"UPDATE partner_data_requests SET status='awaiting_consent',missing_fields_json='[]',updated_at=? WHERE id=? AND status='waiting_for_profile'",[now,item.id]);
+      await run(env,"INSERT INTO notifications (id,user_id,type,title,body,payload_json,created_at) VALUES (?,?,?,?,?,?,?)",[uid(),userId,"partner_data_consent","มีคำขออนุญาตใช้ข้อมูล",String(app && app.name || "พาร์ทเนอร์")+" ต้องการเข้าถึงข้อมูลที่คุณกรอกไว้ กรุณาตรวจสอบและยืนยันก่อนดำเนินการ",JSON.stringify({request_id:item.id}),now]);
+    } else {
+      await run(env,"UPDATE partner_data_requests SET missing_fields_json=?,updated_at=? WHERE id=? AND status='waiting_for_profile'",[JSON.stringify(missing),now,item.id]);
     }
   }
+}
+
+const FIELD_SCOPE_GROUPS = {
+  personal:{profile:["profile_image","prefix","first_name","last_name","nickname","preferred_name","introduction"],demographics:["birth_date","age","gender","pronouns","nationality","ethnicity","religion","marital_status"],preferences:["languages","personality_traits","likes","dislikes"]},
+  contact:{address:["current_address","province","district","subdistrict","postal_code","country"],email:["email"],phone:["phone","alternate_phone"],preferred_channel:["preferred_contact_channel"],social:["line_id","facebook","instagram","tiktok","website"]},
+  family:{profile:["family_status","family_member_count","father_name","father_occupation","mother_name","mother_occupation","siblings_count","birth_order","spouse_information","children_count","living_with"],emergency_contact:["emergency_contact","emergency_phone","emergency_relationship"]},
+  health:{physical:["blood_type","height_cm","weight_kg","health_insurance","medical_entitlement"],medical_history:["chronic_conditions","illness_history","surgery_history","drug_allergies","food_allergies"],medications:["current_medications"],vaccinations:["vaccination_history"],treatment:["treatment_history","hospital","personal_doctor"],wellbeing:["exercise_type","average_sleep_hours","eating_habits","health_limitations"],mental_health:["mental_health_notes"]},
+  education:{profile:["highest_education","institution","faculty","major","concentration","minor","class_level","year_of_study","enrollment_year","graduation_year","gpa","academic_portfolio","scholarships"],history:["previous_education","training_courses"],certifications:["certificates"],language_proficiency:["language_proficiency","language_test_score"]},
+  employment:{current:["employment_status","current_occupation","job_title","company_name","business_type","department","years_of_service","start_date","work_mode"],history:["work_history"],compensation:["salary"],skills:["work_skills","career_goals","career_interests","resume","portfolio","employment_certificate"]},
+  financial:{income:["monthly_income","additional_income"],expenses:["monthly_expenses","recurring_expenses"],savings:["savings","savings_goals"],investments:["investments","investment_types"],liabilities:["debts"],accounts:["bank_account_types","currency"],insurance:["insurance_types"],installments:["installments","financial_goals"]},
+  skills:{profile:["computer_skills","technical_skills","art_skills","sports_skills","software_skills","tools_skills","special_abilities","expertise_level"],language:["language_skills"],ratings:["communication_skill","teamwork_skill","problem_solving_skill"],certifications:["skill_certificates"],portfolio:["work_samples"]},
+  interests:{profile:["favorite_music","favorite_movies","favorite_animals"],hobbies:["hobbies","favorite_sports"],preferences:["music_genres","book_genres","games","favorite_foods","favorite_drinks","favorite_places","free_time_activities","favorite_people","special_interests"]},
+  lifestyle:{routine:["wake_up_time","sleep_time","work_study_time"],preferences:["lifestyle_type","daily_transport","free_time_use","technology_habits","pets","life_improvements"],behaviors:["diet_types","eating_behavior","smoking","alcohol"],health_habits:["weekly_exercise"]},
+  goals:{personal:["short_term_goals","medium_term_goals","long_term_goals","achievements_to_complete","goal_deadline","goal_status","learning_interests","skills_to_develop"],education:["education_goals"],career:["career_goals_plan"],health:["health_goals"],financial:["financial_goals_plan"]},
+  residence:{profile:["residence_type","residence_status","residence_province","house_type"],household:["residents_count","pets_count"],vehicles:["vehicles","vehicle_models"],properties:["assets"],valuables:["insured_assets"]},
+  travel:{preferences:["visited_countries","visited_provinces","wish_countries","favorite_destinations","travel_styles","travel_vehicles","travel_companions"],passport:["passport_number","passport_expiry"],history:["travel_history"]},
+  digital_profile:{devices:["devices","phone_model","computer_brand"],platforms:["operating_systems","platforms"],usage:["technology_proficiency","internet_usage"],websites:["technology_interests","frequently_used_websites","social_channels"]},
+  legal:{documents_metadata:["identity_document_types","document_expiry","document_notes"],documents_files:["national_id_document","passport_document","driving_license","house_registration","education_documents","employment_documents","insurance_documents"],identity_numbers:[]},
+  accessibility:{needs:["accessibility_needs"],accommodations:["visual_impairment","hearing_impairment","mobility_limitations","assistive_devices","preferred_font","website_language","display_preferences"]},
+  personality:{traits:["overall_personality"],preferences:["preferred_work_style","preferred_learning_style","solo_or_team","preferred_environment","favorite_color","clothing_style","communication_preference","motto"],values:["personal_strengths","development_areas","personal_values"]},
+  activities:{participation:["participated_activities","competitions","activity_photos"],awards:["awards"],volunteering:["volunteer_experience"],experiences:["leadership_experience","team_experience","proud_works","social_activities","life_experiences"]},
+  relationships:{status:["relationship_status"],contacts:["important_people","social_contact_channels"],organizations:["member_organizations"],professional_network:["professional_network"],social_groups:["communities","social_activities_interests"]},
+  account:{profile:["username","login_email","password"],preferences:["notifications","theme","profile_visibility","site_language_setting","news_consent","data_usage_consent"],verification_status:["mfa_setting","device_management","download_data","delete_account"]}
 };
+function getScopeForField(category, fieldKey) {
+  const groups = FIELD_SCOPE_GROUPS[category] || {};
+  for (const group of Object.keys(groups)) if (groups[group].indexOf(fieldKey) >= 0) return "idc:" + category + "." + group + ".read";
+  return null;
+}
+function getFieldLabel(category, fieldKey) {
+  const field = getFieldDefinition(category, fieldKey);
+  const cat = FIELD_CATALOG.find(function (item) { return item.key === category; });
+  return field ? field.label : (cat ? cat.title : fieldKey);
+}
+function fieldIsShareable(category, fieldKey) {
+  const field = getFieldDefinition(category, fieldKey);
+  if (category === "account") return false;
+  return !!field && ["password","auth","device","action","readonly"].indexOf(field.type) < 0 && (field.type !== "auto" || (category === "personal" && fieldKey === "age")) && !!getScopeForField(category, fieldKey);
+}
+function ageFromBirthDate(value) {
+  if (!value || !/^\\d{4}-\\d{2}-\\d{2}$/.test(String(value))) return null;
+  const birth = new Date(String(value) + "T00:00:00Z");
+  if (Number.isNaN(birth.getTime())) return null;
+  const now = new Date();
+  let age = now.getUTCFullYear() - birth.getUTCFullYear();
+  if (now.getUTCMonth() < birth.getUTCMonth() || (now.getUTCMonth() === birth.getUTCMonth() && now.getUTCDate() < birth.getUTCDate())) age--;
+  return age >= 0 && age <= 130 ? age : null;
+}
+
+async function fetchHandler(request, env) {
+  const url = new URL(request.url);
+  const path = url.pathname;
+  const method = request.method.toUpperCase();
+  if (path === "/health") return json({ ok: true, service: "idchoice", database: !!env.DB, storage: !!env.FILES, email: !!env.EMAIL, gmailConfigured: !!(env.GMAIL_CLIENT_ID && env.GMAIL_CLIENT_SECRET && env.GMAIL_REFRESH_TOKEN && env.GMAIL_SENDER_EMAIL), time: new Date().toISOString() });
+  if (path === "/logo.webp" && method === "GET") {
+    const encoded=String(LOGO_DATA_URI).split(",")[1]||"";
+    const binary=atob(encoded);
+    const bytes=new Uint8Array(binary.length);
+    for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+    return new Response(bytes,{headers:{"Content-Type":"image/webp","Cache-Control":"public, max-age=86400","X-Content-Type-Options":"nosniff"}});
+  }
+  if (path === "/demo" && method === "GET") {
+    const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IDCHOICE Demo</title><style>
+      *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f3f6fc;font-family:Inter,Arial,sans-serif;color:#172033}.card{width:min(92vw,430px);padding:38px 28px;background:white;border:1px solid #e4e9f2;border-radius:22px;box-shadow:0 12px 36px #18284a12;text-align:center}.logo{font-weight:800;font-size:30px;letter-spacing:-1.5px;margin:0 0 8px;color:#172033}.sub{color:#758096;margin:0 0 28px}.btn{display:block;width:100%;padding:15px 18px;border:0;border-radius:12px;background:#244bd6;color:white;font-weight:700;font-size:16px;text-decoration:none;cursor:pointer}.foot{font-size:12px;color:#98a1b1;margin-top:22px}
+      </style></head><body><main class="card"><h1 class="logo">IDCHOICE</h1><p class="sub">ตัวอย่างเว็บไซต์สำหรับทดสอบการเชื่อมต่อ</p><a class="btn" href="/login?next=%2Fdemo%2Fdashboard">Continue with IDCHOICE</a><div class="foot">Demo application · Secure sign-in</div></main></body></html>`;
+    return new Response(html,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
+  }
+  if (path === "/demo/dashboard" && method === "GET") {
+    const html = `<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Demo Dashboard · IDCHOICE</title><style>
+      *{box-sizing:border-box}body{margin:0;background:#f3f6fc;font-family:Inter,Arial,sans-serif;color:#172033}.top{height:68px;background:white;border-bottom:1px solid #e5eaf2;display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100vw - 920px)/2))}.brand{font-size:22px;font-weight:800;letter-spacing:-1px}.tag{font-size:12px;color:#738098}.wrap{max-width:920px;margin:42px auto;padding:0 20px}.welcome{background:white;border:1px solid #e5eaf2;border-radius:18px;padding:28px;margin-bottom:18px}.muted{color:#7b879b}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}.tile{background:white;border:1px solid #e5eaf2;border-radius:16px;padding:20px}.tile b{display:block;margin-bottom:8px}.btn{border:0;background:#244bd6;color:white;border-radius:10px;padding:11px 16px;font-weight:600;cursor:pointer}.error{color:#b42318}.foot{margin-top:26px;color:#9aa4b4;font-size:12px;text-align:center}
+      </style></head><body><header class="top"><div class="brand">IDCHOICE</div><span class="tag">DEMO DASHBOARD</span></header><main class="wrap"><section class="welcome"><p class="muted">เข้าสู่ระบบสำเร็จ</p><h1 id="hello">กำลังโหลด...</h1><p class="muted">นี่คือแดชบอร์ดตัวอย่างสำหรับทดสอบการเชื่อมต่อด้วย IDCHOICE</p><button class="btn" id="logout">ออกจากระบบ</button></section><section class="grid"><article class="tile"><b>บัญชีของฉัน</b><span id="account">กำลังโหลดข้อมูล...</span></article><article class="tile"><b>สถานะการเชื่อมต่อ</b><span>เชื่อมต่อผ่าน IDCHOICE แล้ว</span></article></section><div class="foot">Demo only · ข้อมูลตัวอย่างสำหรับทดสอบ</div></main><script>
+      fetch("/api/auth/me",{credentials:"same-origin"}).then(function(r){if(!r.ok)throw new Error("unauthorized");return r.json();}).then(function(d){if(d.accountType!=="user")throw new Error("unauthorized");var u=d.user||{};document.getElementById("hello").textContent="สวัสดี "+(u.first_name||u.username||"ผู้ใช้งาน");document.getElementById("account").textContent=u.email||u.username||"บัญชี IDCHOICE";}).catch(function(){location.replace("/login?next=%2Fdemo%2Fdashboard");});
+      document.getElementById("logout").onclick=function(){fetch("/api/auth/logout",{method:"POST",credentials:"same-origin"}).finally(function(){location.href="/demo";});};
+      </script></body></html>`;
+    return new Response(html,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
+  }
+  if (path === "/.well-known/openid-configuration" && method === "GET") {
+    const issuer=oidcIssuer(env);
+    return json({issuer:issuer,authorization_endpoint:issuer+"/oauth/authorize",token_endpoint:issuer+"/oauth/token",userinfo_endpoint:issuer+"/oauth/userinfo",jwks_uri:issuer+"/oauth/jwks.json",revocation_endpoint:issuer+"/oauth/revoke",response_types_supported:["code"],response_modes_supported:["query"],grant_types_supported:["authorization_code"],subject_types_supported:["public"],id_token_signing_alg_values_supported:["RS256"],token_endpoint_auth_methods_supported:["client_secret_basic","client_secret_post"],scopes_supported:["openid","profile","email"],claims_supported:["iss","sub","aud","exp","iat","nonce","email","email_verified","name","given_name","family_name","preferred_username","locale"],authorization_response_iss_parameter_supported:true,code_challenge_methods_supported:["S256"],claims_parameter_supported:false,request_parameter_supported:false,request_uri_parameter_supported:false});
+  }
+  if (path === "/oauth/jwks.json" && method === "GET") {
+    try{return json({keys:[await oidcPublicJwk(env)]});}catch(_){return fail("ระบบลงนาม ID Token ยังตั้งค่าไม่ครบ",503);}
+  }
+  if (path === "/" || path === "/login" || path === "/dashboard" || path === "/portal" || path.startsWith("/admin/setup/")) {
+    return new Response("<!doctype html><html lang=\"th\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>IDCHOICE</title><link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"><link href=\"https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap\" rel=\"stylesheet\"><style>" + CSS + "</style></head><body><div id=\"app\"></div><script>" + CLIENT.replace("__IDCHOICE_LOGO__", LOGO_DATA_URI).replace("__PHONE_COUNTRIES_JSON__", JSON.stringify(PHONE_COUNTRIES)) + "</script></body></html>", { headers: headersForHtml() });
+  }
+  if (path.startsWith("/api/") && method !== "GET" && method !== "HEAD") {
+    const origin = request.headers.get("Origin");
+    if (origin && origin !== url.origin) return fail("ไม่สามารถทำรายการได้", 403);
+  }
+  try {
+    if (path === "/api/admin/bootstrap-complete" && method === "POST") {
+      const body = await bodyJson(request);
+      const attemptKey = "admin_bootstrap:" + await sha256(ipAddress(request));
+      if (await checkRate(env, attemptKey)) return fail("ไม่สามารถทำรายการได้", 429);
+      const token = String(body.token || "");
+      const identityCode = String(body.identityCode || "");
+      const pin = String(body.pin || "");
+      if (!env.MFA_ENCRYPTION_KEY) return fail("ระบบยังตั้งค่าความปลอดภัยไม่ครบ", 503);
+      if (identityCode.length < 12 || identityCode.length > 128) return fail("รหัสยืนยันตัวตนต้องมี 12–128 ตัวอักษร");
+      if (!/^\d{8}$/.test(pin)) return fail("PIN ต้องเป็นตัวเลข 8 หลัก");
+      const existing = await first(env, "SELECT id FROM admin_credentials WHERE id='primary'");
+      if (existing) return fail("ข้อมูลผู้ดูแลระบบถูกตั้งค่าแล้ว", 409);
+      const now = new Date().toISOString();
+      const tokenHash = await sha256(token);
+      const claim = await first(env, "UPDATE admin_bootstrap_tokens SET used_at=? WHERE token_hash=? AND used_at IS NULL AND expires_at>? RETURNING id", [now, tokenHash, now]);
+      if (!claim || !claim.id) {
+        await recordAttempt(env, attemptKey, false);
+        return fail("ลิงก์นี้หมดอายุหรือถูกใช้ไปแล้ว กรุณาขอลิงก์ใหม่", 410);
+      }
+      let credentialsSaved = false;
+      try {
+        const identityHash = await passwordHash(identityCode);
+        const pinHash = await passwordHash(pin);
+        await run(env, "INSERT INTO admin_credentials (id,identity_hash,pin_hash,created_at,updated_at) VALUES ('primary',?,?,?,?)", [identityHash, pinHash, now, now]);
+        credentialsSaved = true;
+      } catch (error) {
+        console.error("IDCHOICE_ADMIN_BOOTSTRAP_SAVE_ERROR", error && error.message ? error.message : "unknown");
+        try { await run(env, "UPDATE admin_bootstrap_tokens SET used_at=NULL WHERE id=? AND used_at=?", [claim.id, now]); }
+        catch (rollbackError) { console.error("IDCHOICE_ADMIN_BOOTSTRAP_RELEASE_ERROR", rollbackError && rollbackError.message ? rollbackError.message : "unknown"); }
+        const detail = String(error && error.message || "").toLowerCase();
+        if (detail.includes("unique") || detail.includes("constraint")) return fail("ข้อมูลผู้ดูแลระบบถูกตั้งค่าแล้ว กรุณาเข้าสู่ระบบ", 409);
+        return fail("ไม่สามารถบันทึกข้อมูลผู้ดูแลระบบได้ กรุณาลองใหม่อีกครั้ง", 503);
+      }
+      if (!credentialsSaved) return fail("ไม่สามารถบันทึกข้อมูลผู้ดูแลระบบได้ กรุณาลองใหม่อีกครั้ง", 503);
+      try { await recordAttempt(env, attemptKey, true); }
+      catch (error) { console.error("IDCHOICE_ADMIN_BOOTSTRAP_RATELOG_ERROR", error && error.message ? error.message : "unknown"); }
+      try { await audit(env, "system", null, "admin.credentials.initialized", "admin", "primary", {}, request); }
+      catch (error) { console.error("IDCHOICE_ADMIN_BOOTSTRAP_AUDIT_ERROR", error && error.message ? error.message : "unknown"); }
+      let session = null;
+      try { session = await makeSession(env, "admin", null, "active", false, request); }
+      catch (error) { console.error("IDCHOICE_ADMIN_BOOTSTRAP_SESSION_ERROR", error && error.message ? error.message : "unknown"); }
+      const headers = session ? { "Set-Cookie":cookie(SESSION_COOKIE, session.token, session.age) } : {};
+      return json({ ok:true, accountType:"admin", sessionEstablished:!!session }, 201, headers);
+    }
+    if (path === "/api/auth/admin/login" && method === "POST") {
+      const body = await bodyJson(request);
+      const key = "admin:" + await sha256(ipAddress(request));
+      if (await checkRate(env, key)) return fail("ไม่สามารถทำรายการได้", 429);
+      const storedAdmin = await first(env, "SELECT identity_hash,pin_hash FROM admin_credentials WHERE id='primary'");
+      const identityVerifier = storedAdmin ? storedAdmin.identity_hash : env.ADMIN_IDENTITY_HASH;
+      const pinVerifier = storedAdmin ? storedAdmin.pin_hash : env.ADMIN_PIN_HASH;
+      const valid = await verifyAdminCredential(body.identityCode, identityVerifier, storedAdmin ? null : env.ADMIN_IDENTITY_CODE) &&
+        await verifyAdminCredential(body.pin, pinVerifier, storedAdmin ? null : env.ADMIN_PIN);
+      await recordAttempt(env, key, valid);
+      if (!valid) {
+        await audit(env, "system", null, "admin.login.failed", "admin", null, {}, request);
+        return fail("ไม่สามารถเข้าสู่ระบบได้ กรุณาตรวจสอบข้อมูลและลองอีกครั้ง", 401);
+      }
+      const session = await makeSession(env, "admin", null, "active", !!body.remember, request);
+      await audit(env, "admin", "primary", "admin.login.success", "admin", "primary", {}, request);
+      return json({ ok: true, accountType: "admin" }, 200, { "Set-Cookie": cookie(SESSION_COOKIE, session.token, session.age) });
+    }
+    if (path === "/api/auth/email-verification/send" && method === "POST") {
+      const body=await bodyJson(request);
+      const email=String(body.email||"").trim().toLowerCase();
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)return fail("กรุณาตรวจสอบรูปแบบอีเมล");
+      const existing=await first(env,"SELECT id FROM users WHERE email=? COLLATE NOCASE",[email]);
+      if(existing)return fail("อีเมลนี้ถูกใช้แล้ว กรุณาเข้าสู่ระบบหรือใช้เมลอื่น",409);
+      const rateKey="email_otp:"+await sha256(ipAddress(request)+":"+email);
+      if(await checkRate(env,rateKey))return fail("ส่งรหัสถี่เกินไป กรุณารอสักครู่",429);
+      const recent=await first(env,"SELECT created_at FROM email_verification_codes WHERE email=? ORDER BY created_at DESC LIMIT 1",[email]);
+      if(recent && Date.now()-Date.parse(recent.created_at)<60000)return fail("กรุณารอสักครู่ก่อนขอรหัสใหม่",429);
+      const code=String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,"0");
+      const id=uid();
+      const now=new Date().toISOString();
+      const expires=new Date(Date.now()+5*60*1000).toISOString();
+      const codeHash=await sha256(email+":"+code);
+      await run(env,"DELETE FROM email_verification_codes WHERE email=? AND consumed_at IS NULL",[email]);
+      await run(env,"INSERT INTO email_verification_codes (id,email,code_hash,expires_at,consumed_at,created_at) VALUES (?,?,?,?,NULL,?)",[id,email,codeHash,expires,now]);
+      await recordAttempt(env,rateKey,false);
+      try {
+        const origin=new URL(request.url).origin;
+        const html=emailShell(origin,"รหัสยืนยันอีเมล IDCHOICE",
+          '<p style="font-size:15px;line-height:1.7">ใช้รหัส 6 หลักด้านล่างเพื่อยืนยันอีเมลของคุณ รหัสนี้มีอายุ <b>5 นาที</b></p><div style="background:#f0f4ff;border:1px solid #dbe5fb;border-radius:12px;text-align:center;padding:18px;margin:22px 0"><span style="font-size:32px;letter-spacing:9px;font-weight:700;color:#1d4ed8">'+code+'</span></div><p style="font-size:13px;color:#667085">หากคุณไม่ได้เป็นผู้ร้องขอ สามารถละเว้นอีเมลฉบับนี้ได้</p>');
+        await sendTransactionalEmail(env,email,"รหัสยืนยันอีเมล IDCHOICE",html,"รหัสยืนยัน IDCHOICE: "+code+" (หมดอายุใน 5 นาที)");
+      } catch(error) {
+        console.error("IDCHOICE_EMAIL_OTP_SEND_ERROR",String(error&&error.code||error&&error.message||"unknown"));
+        await run(env,"DELETE FROM email_verification_codes WHERE id=?",[id]);
+        return fail(emailSendFailureMessage(error),503);
+      }
+      return json({ok:true,verification_id:id,expires_in:300});
+    }
+    if (path === "/api/auth/email-verification/verify" && method === "POST") {
+      const body=await bodyJson(request);
+      const email=String(body.email||"").trim().toLowerCase();
+      const code=String(body.code||"").trim();
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return fail("กรุณาตรวจสอบอีเมล");
+      if(!/^\d{6}$/.test(code))return fail("กรุณากรอกรหัสยืนยัน 6 หลัก");
+      const now=new Date().toISOString();
+      const row=await first(env,"SELECT id FROM email_verification_codes WHERE email=? AND code_hash=? AND consumed_at IS NULL AND expires_at>? ORDER BY created_at DESC LIMIT 1",[email,await sha256(email+":"+code),now]);
+      if(!row){
+        const latest=await first(env,"SELECT expires_at FROM email_verification_codes WHERE email=? ORDER BY created_at DESC LIMIT 1",[email]);
+        if(!latest||latest.expires_at<=now)return fail("รหัสยืนยันตัวตนหมดอายุ กรุณาขอรหัสใหม่",410);
+        return fail("รหัสยืนยันไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง",400);
+      }
+      const consumed=await first(env,"UPDATE email_verification_codes SET consumed_at=? WHERE id=? AND consumed_at IS NULL AND expires_at>? RETURNING id",[now,row.id,now]);
+      if(!consumed)return fail("รหัสยืนยันตัวตนหมดอายุ กรุณาขอรหัสใหม่",410);
+      return json({ok:true,message:"ยืนยันตัวตนสำเร็จ"});
+    }
+    if (path === "/api/auth/password-reset/request" && method === "POST") {
+      const body=await bodyJson(request);
+      const email=String(body.email||"").trim().toLowerCase();
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)return fail("กรุณาตรวจสอบรูปแบบอีเมล");
+      const user=await first(env,"SELECT id,email FROM users WHERE email=? COLLATE NOCASE",[email]);
+      if(!user)return fail("ไม่พบอีเมลนี้ในระบบ",404);
+      const rateKey="password_reset:"+await sha256(ipAddress(request)+":"+email);
+      if(await checkRate(env,rateKey))return fail("ส่งคำขอถี่เกินไป กรุณารอสักครู่",429);
+      const recent=await first(env,"SELECT created_at FROM password_reset_tokens WHERE user_id=? ORDER BY created_at DESC LIMIT 1",[user.id]);
+      if(recent&&Date.now()-Date.parse(recent.created_at)<60000)return fail("กรุณารอสักครู่ก่อนขอลิงก์ใหม่",429);
+      const token=bytesToB64(crypto.getRandomValues(new Uint8Array(32)));
+      const id=uid();
+      const now=new Date().toISOString();
+      const expires=new Date(Date.now()+15*60*1000).toISOString();
+      await run(env,"INSERT INTO password_reset_tokens (id,user_id,token_hash,expires_at,used_at,created_at,opened_at) VALUES (?,?,?,?,NULL,?,NULL)",[id,user.id,await sha256(token),expires,now]);
+      await recordAttempt(env,rateKey,false);
+      try{
+        const origin=new URL(request.url).origin;
+        const link=origin+"/reset-password/"+encodeURIComponent(token);
+        const html=emailShell(origin,"ยืนยันการรีเซ็ตรหัสผ่าน IDCHOICE",
+          '<p style="font-size:15px;line-height:1.7">เราได้รับคำขอให้ตั้งรหัสผ่านใหม่สำหรับบัญชี IDCHOICE ของคุณ กดปุ่มด้านล่างเพื่อยืนยันตัวตนและดำเนินการ</p><p style="text-align:center;margin:28px 0"><a href="'+safeHtml(link)+'" style="display:inline-block;background:#2458d6;color:#fff;text-decoration:none;padding:14px 24px;border-radius:9px;font-weight:700">ยืนยันตัวตนและตั้งรหัสผ่านใหม่</a></p><p style="font-size:13px;color:#667085">ลิงก์นี้มีอายุ 15 นาทีและใช้ได้ครั้งเดียว หากคุณไม่ได้ร้องขอ สามารถละเว้นอีเมลนี้ได้</p>');
+        await sendTransactionalEmail(env,email,"ยืนยันการรีเซ็ตรหัสผ่าน IDCHOICE",html,"เปิดลิงก์นี้เพื่อรีเซ็ตรหัสผ่าน: "+link+" (หมดอายุใน 15 นาที)");
+      }catch(error){
+        console.error("IDCHOICE_PASSWORD_RESET_SEND_ERROR",String(error&&error.code||error&&error.message||"unknown"));
+        await run(env,"DELETE FROM password_reset_tokens WHERE id=?",[id]);
+        return fail(emailSendFailureMessage(error),503);
+      }
+      return json({ok:true,request_id:id,expires_in:900,message:"ส่งลิงก์ยืนยันตัวตนแล้ว กรุณาตรวจสอบอีเมล"});
+    }
+    if (path.startsWith("/api/auth/password-reset/status/") && method === "GET") {
+      const id=path.split("/").pop();
+      const row=await first(env,"SELECT expires_at,opened_at,used_at FROM password_reset_tokens WHERE id=?",[id]);
+      if(!row)return fail("ไม่พบคำขอรีเซ็ตรหัสผ่าน",404);
+      const now=new Date().toISOString();
+      return json({ok:true,opened:!!row.opened_at,completed:!!row.used_at,expired:row.expires_at<=now});
+    }
+    if (path === "/api/auth/password-reset/open" && method === "POST") {
+      const body=await bodyJson(request);
+      const token=String(body.token||"");
+      if(!token)return fail("ลิงก์ยืนยันไม่ถูกต้อง");
+      const now=new Date().toISOString();
+      const row=await first(env,"SELECT id FROM password_reset_tokens WHERE token_hash=? AND used_at IS NULL AND expires_at>?",[await sha256(token),now]);
+      if(!row)return fail("ลิงก์ยืนยันหมดอายุหรือถูกใช้ไปแล้ว",410);
+      await run(env,"UPDATE password_reset_tokens SET opened_at=COALESCE(opened_at,?) WHERE id=? AND used_at IS NULL",[now,row.id]);
+      return json({ok:true});
+    }
+    if (path === "/api/auth/password-reset/complete" && method === "POST") {
+      const body=await bodyJson(request);
+      const token=String(body.token||"");
+      const password=String(body.password||"");
+      const confirm=String(body.confirmPassword||"");
+      if(password.length<12||password.length>128||!/[a-z]/.test(password)||!/[A-Z]/.test(password)||!/\d/.test(password)||!/[^A-Za-z0-9]/.test(password))return fail("รหัสผ่านต้องมีอย่างน้อย 12 ตัวอักษร และประกอบด้วยตัวพิมพ์เล็ก ตัวพิมพ์ใหญ่ ตัวเลข และอักขระพิเศษ");
+      if(password!==confirm)return fail("รหัสผ่านไม่ตรงกัน");
+      const now=new Date().toISOString();
+      const tokenHash=await sha256(token);
+      const preview=await first(env,"SELECT id,user_id FROM password_reset_tokens WHERE token_hash=? AND used_at IS NULL AND expires_at>?",[tokenHash,now]);
+      if(!preview)return fail("ลิงก์ยืนยันหมดอายุหรือถูกใช้ไปแล้ว",410);
+      const hashed=await passwordHash(password);
+      const claimed=await first(env,"UPDATE password_reset_tokens SET used_at=?,opened_at=COALESCE(opened_at,?) WHERE id=? AND used_at IS NULL AND expires_at>? RETURNING user_id",[now,now,preview.id,now]);
+      if(!claimed)return fail("ลิงก์ยืนยันหมดอายุหรือถูกใช้ไปแล้ว",410);
+      try{
+        await run(env,"UPDATE users SET password_hash=?,updated_at=? WHERE id=?",[hashed,now,claimed.user_id]);
+        await run(env,"UPDATE sessions SET state='revoked' WHERE user_id=? AND account_type='user'",[claimed.user_id]);
+        await run(env,"DELETE FROM trusted_devices WHERE user_id=?",[claimed.user_id]);
+        await audit(env,"user",claimed.user_id,"user.password.reset","user",claimed.user_id,{},request);
+      }catch(error){
+        console.error("IDCHOICE_PASSWORD_RESET_SAVE_ERROR",String(error&&error.message||"unknown"));
+        try{await run(env,"UPDATE password_reset_tokens SET used_at=NULL WHERE id=? AND used_at=?",[preview.id,now]);}catch(_){}
+        return fail("ไม่สามารถบันทึกรหัสผ่านใหม่ได้ กรุณาลองอีกครั้ง",503);
+      }
+      return json({ok:true,message:"ตั้งรหัสผ่านใหม่สำเร็จ กรุณาเข้าสู่ระบบ"});
+    }
+    if (path === "/api/public/legal" && method === "GET") {
+      const [privacyRow,termsRow]=await Promise.all([
+        first(env,"SELECT value_json FROM system_settings WHERE key='legal_privacy_html'"),
+        first(env,"SELECT value_json FROM system_settings WHERE key='legal_terms_html'")
+      ]);
+      const readSetting=function(row,fallback){if(!row)return fallback;try{return String(JSON.parse(row.value_json)||"");}catch(_){return fallback;}};
+      return json({ok:true,privacy_html:readSetting(privacyRow,"<h2>นโยบายความเป็นส่วนตัว</h2><p>เนื้อหานโยบายความเป็นส่วนตัวจะแสดงที่นี่</p>"),terms_html:readSetting(termsRow,"<h2>เงื่อนไขการให้บริการ</h2><p>เนื้อหาเงื่อนไขการให้บริการจะแสดงที่นี่</p>")});
+    }
+    if (path === "/api/auth/register" && method === "POST") {
+      const b = await bodyJson(request);
+      const email = String(b.email || "").trim().toLowerCase();
+      const username = String(b.username || "").trim().toLowerCase();
+      const password = String(b.password || "");
+      const firstName = String(b.firstName || "").trim();
+      const lastName = String(b.lastName || "").trim();
+      const prefix = String(b.prefix || "").trim();
+      const customPrefix = String(b.customPrefix || "").trim();
+      const phone = String(b.phone || "").trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail("กรุณาตรวจสอบรูปแบบอีเมล");
+      if (!/^[a-z0-9._]{5,20}$/.test(username)) return fail("ชื่อผู้ใช้ต้องมี 5–20 ตัวอักษร และใช้ได้เฉพาะ a-z, 0-9, จุด และขีดล่าง");
+      if (!firstName || !lastName) return fail("กรุณากรอกชื่อและนามสกุล");
+      if (["เด็กหญิง","เด็กชาย","นาย","นาง","นางสาว","อื่น ๆ"].indexOf(prefix)<0) return fail("กรุณาเลือกคำนำหน้า");
+      if (prefix==="อื่น ๆ" && !customPrefix) return fail("กรุณากรอกคำนำหน้าพิเศษ");
+      if (email.length > 254 || firstName.length > 100 || lastName.length > 100 || customPrefix.length > 40 || phone.length > 30) return fail("กรุณาตรวจสอบความยาวของข้อมูล");
+      if (phone && !/^\+[1-9]\d{6,14}$/.test(phone)) return fail("กรุณาตรวจสอบเบอร์โทรศัพท์และรหัสประเทศ");
+      if (password.length < 12 || !/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/\d/.test(password) || !/[^A-Za-z0-9]/.test(password)) return fail("รหัสผ่านต้องมีอย่างน้อย 12 ตัวอักษร และประกอบด้วยตัวพิมพ์เล็ก ตัวพิมพ์ใหญ่ ตัวเลข และอักขระพิเศษ");
+      if (password !== String(b.confirmPassword || "")) return fail("รหัสผ่านไม่ตรงกัน");
+      if (b.acceptedTerms !== true) return fail("กรุณายอมรับข้อกำหนดการใช้งานและนโยบายความเป็นส่วนตัว");
+      const verifiedEmail=await first(env,"SELECT id FROM email_verification_codes WHERE email=? AND consumed_at IS NOT NULL AND expires_at>? ORDER BY created_at DESC LIMIT 1",[email,new Date().toISOString()]);
+      if(!verifiedEmail)return fail("กรุณายืนยันอีเมลก่อนสร้างบัญชี",403);
+      const id = uid();
+      const now = new Date().toISOString();
+      try {
+        const hashed = await passwordHash(password);
+        await env.DB.batch([
+          env.DB.prepare("INSERT INTO users (id,email,username,password_hash,status,email_verified,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)").bind(id,email,username,hashed,"active",1,now,now),
+          env.DB.prepare("INSERT INTO user_profiles (user_id,prefix,custom_prefix,first_name,last_name,phone_e164,locale,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?)").bind(id,prefix,prefix==="อื่น ๆ"?customPrefix:null,firstName,lastName,phone||null,"th",now,now),
+          env.DB.prepare("DELETE FROM email_verification_codes WHERE email=?").bind(email)
+        ]);
+      } catch (error) {
+        console.error("IDCHOICE_REGISTER_DB_ERROR", error && error.message ? error.message : "unknown");
+        const detail = String(error && error.message || "").toLowerCase();
+        if (detail.includes("unique") || detail.includes("constraint")) return fail("อีเมลหรือชื่อผู้ใช้นี้ถูกใช้แล้ว กรุณาตรวจสอบอีกครั้ง", 409);
+        return fail("ไม่สามารถสร้างบัญชีได้ในขณะนี้ กรุณาลองใหม่อีกครั้ง", 503);
+      }
+      try { await audit(env, "user", id, "user.register", "user", id, {}, request); }
+      catch (error) { console.error("IDCHOICE_REGISTER_AUDIT_ERROR", error && error.message ? error.message : "unknown"); }
+      return json({ ok: true, message: "สร้างบัญชีแล้ว กรุณาเข้าสู่ระบบ" }, 201);
+    }    if (path === "/api/auth/login" && method === "POST") {
+      const b = await bodyJson(request);
+      const key = "user:" + await sha256(ipAddress(request));
+      if (await checkRate(env, key)) return fail("ไม่สามารถทำรายการได้", 429);
+      const identifier = String(b.identifier || "").trim();
+      const user = await first(env, "SELECT * FROM users WHERE email=? COLLATE NOCASE OR username=? COLLATE NOCASE", [identifier, identifier]);
+      const valid = !!user && user.status === "active" && await verifyPassword(String(b.password || ""), user.password_hash);
+      await recordAttempt(env, key, valid);
+      if (!valid) return fail("ไม่สามารถเข้าสู่ระบบได้ กรุณาตรวจสอบข้อมูลและลองอีกครั้ง", 401);
+      const remember = !!b.remember;
+      const mfa = await first(env, "SELECT enabled FROM mfa_credentials WHERE user_id=?", [user.id]);
+      const trusted = mfa && mfa.enabled ? await getTrusted(request, env, user.id) : false;
+      const pending = !!(mfa && mfa.enabled && !trusted);
+      const session = await makeSession(env, "user", user.id, pending ? "mfa_pending" : "active", remember, request);
+      await run(env, "UPDATE users SET last_login_at=?,updated_at=? WHERE id=?", [new Date().toISOString(), new Date().toISOString(), user.id]);
+      await audit(env, "user", user.id, pending ? "user.login.password_ok.mfa_pending" : "user.login.success", "user", user.id, {}, request);
+      return json({ ok: true, mfaRequired: pending }, 200, { "Set-Cookie": cookie(SESSION_COOKIE, session.token, session.age) });
+    }
+    if (path === "/api/auth/mfa/challenge" && method === "POST") {
+      const session = await loadSession(request, env);
+      if (!session || session.account_type !== "user" || session.state !== "mfa_pending") return fail("ไม่สามารถทำรายการได้", 401);
+      const b = await bodyJson(request);
+      const cred = await first(env, "SELECT * FROM mfa_credentials WHERE user_id=? AND enabled=1", [session.user_id]);
+      if (!cred) return fail("ไม่สามารถทำรายการได้", 401);
+      const secret = await decryptSecret(env, cred.encrypted_secret);
+      if (!await verifyTotp(secret, b.code)) return fail("รหัสยืนยันไม่ถูกต้อง", 401);
+      await run(env, "UPDATE sessions SET state='active',expires_at=? WHERE id=?", [
+        new Date(Date.now() + (session.remember_me ? 30 * 86400 : 12 * 3600) * 1000).toISOString(), session.id]);
+      const headers = {};
+      if (session.remember_me) {
+        const token = bytesToB64(crypto.getRandomValues(new Uint8Array(32)));
+        const expires = new Date(Date.now() + 30 * 86400 * 1000).toISOString();
+        await run(env, "INSERT INTO trusted_devices (id,user_id,token_hash,device_label,expires_at,created_at,last_used_at) VALUES (?,?,?,?,?,?,?)",
+          [uid(), session.user_id, await sha256(token), "อุปกรณ์ที่จดจำ", expires, new Date().toISOString(), new Date().toISOString()]);
+        headers["Set-Cookie"] = cookie(TRUST_COOKIE, token, 30 * 86400);
+      }
+      await audit(env, "user", session.user_id, "user.mfa.challenge.success", "user", session.user_id, {}, request);
+      return json({ ok: true }, 200, headers);
+    }
+    if (path === "/api/auth/me" && method === "GET") {
+      const session = await loadSession(request, env);
+      if (!session || session.state !== "active") return fail("ยังไม่ได้เข้าสู่ระบบ", 401);
+      if (session.account_type === "admin") return json({ ok: true, accountType: "admin" });
+      const user = await first(env, "SELECT id,email,username,status,email_verified,created_at,last_login_at FROM users WHERE id=?", [session.user_id]);
+      const profile = await first(env, "SELECT prefix,first_name,last_name,phone_e164,locale FROM user_profiles WHERE user_id=?", [session.user_id]);
+      return json({ ok: true, accountType: "user", user: Object.assign({}, user || {}, profile || {}) });
+    }
+    if (path === "/api/auth/logout" && method === "POST") {
+      const session = await loadSession(request, env);
+      if (session) await run(env, "UPDATE sessions SET state='revoked' WHERE id=?", [session.id]);
+      return json({ ok: true }, 200, { "Set-Cookie": clearCookie(SESSION_COOKIE) });
+    }
+    if (path === "/api/auth/forgot-password" && method === "POST") {
+      const b = await bodyJson(request);
+      const email = String(b.email || "").trim().toLowerCase();
+      if (email) {
+        const user = await first(env, "SELECT id FROM users WHERE email=? COLLATE NOCASE", [email]);
+        if (user) {
+          const token = bytesToB64(crypto.getRandomValues(new Uint8Array(32)));
+          await run(env, "INSERT INTO password_reset_tokens (id,user_id,token_hash,expires_at,created_at) VALUES (?,?,?,?,?)",
+            [uid(), user.id, await sha256(token), new Date(Date.now() + 15 * 60 * 1000).toISOString(), new Date().toISOString()]);
+          await audit(env, "user", user.id, "password.reset.requested", "user", user.id, {}, request);
+        }
+      }
+      return json({ ok: true, message: "หากอีเมลนี้ลงทะเบียนไว้ ระบบจะส่งลิงก์สำหรับตั้งรหัสผ่านใหม่ให้" });
+    }
+    if (path === "/api/user/passkeys/register/options" && method === "POST") {
+      const session=await requireUser(request,env);
+      if(!session) return fail("กรุณาเข้าสู่ระบบก่อนเพิ่มพาสคีย์",401);
+      const user=await first(env,"SELECT id,username,email FROM users WHERE id=?",[session.user_id]);
+      if(!user) return fail("ไม่พบบัญชีผู้ใช้",404);
+      const challenge=await createWebauthnChallenge(env,session.user_id,"registration");
+      const existing=await all(env,"SELECT credential_id FROM webauthn_credentials WHERE user_id=?",[session.user_id]);
+      return json({ok:true,publicKey:{
+        challenge,rp:{id:webauthnRpId(request,env),name:"IDCHOICE"},
+        user:{id:bytesToB64(encoder.encode(user.id)),name:user.username,displayName:user.username},
+        pubKeyCredParams:[{type:"public-key",alg:-7}],
+        timeout:300000,attestation:"none",
+        authenticatorSelection:{residentKey:"required",requireResidentKey:true,userVerification:"required"},
+        excludeCredentials:existing.map(x=>({type:"public-key",id:x.credential_id}))
+      }});
+    }
+    if (path === "/api/user/passkeys/register/verify" && method === "POST") {
+      const session=await requireUser(request,env);
+      if(!session) return fail("กรุณาเข้าสู่ระบบก่อนเพิ่มพาสคีย์",401);
+      try {
+        const b=await bodyJson(request), response=b.response||{};
+        const challenge=String(b.challenge||"");
+        const pending=await consumeWebauthnChallenge(env,challenge,"registration");
+        if(!pending||pending.user_id!==session.user_id) return fail("คำขอเพิ่มพาสคีย์หมดอายุ กรุณาลองใหม่",400);
+        const clientHash=await validateWebauthnClient(request,response.clientDataJSON,"webauthn.create",challenge);
+        const attestation=cborDecode(b64ToBytes(response.attestationObject));
+        if(!(attestation instanceof Map) || attestation.get("fmt")!=="none" || !(attestation.get("authData") instanceof Uint8Array)) return fail("รูปแบบ Passkey ไม่รองรับ กรุณาลองอุปกรณ์หรือเบราว์เซอร์อื่น",400);
+        const authData=attestation.get("authData");
+        const rpHash=new Uint8Array(await crypto.subtle.digest("SHA-256",encoder.encode(webauthnRpId(request,env))));
+        if(authData.length<55 || !constantTimeEqual(bytesToB64(authData.slice(0,32)),bytesToB64(rpHash))) return fail("ไม่สามารถยืนยันเว็บไซต์ของ Passkey ได้",400);
+        const flags=authData[32];
+        if(!(flags&0x01) || !(flags&0x40) || !(flags&0x04)) return fail("อุปกรณ์ต้องยืนยันตัวตนผู้ใช้และรองรับ Passkey",400);
+        const idLength=(authData[53]<<8)|authData[54];
+        if(!idLength || 55+idLength>=authData.length) return fail("ข้อมูล Passkey ไม่ถูกต้อง",400);
+        const credentialId=bytesToB64(authData.slice(55,55+idLength));
+        if(credentialId!==String(b.rawId||b.id||"")) return fail("Credential ID ไม่ตรงกัน",400);
+        const cose=cborDecode(authData.slice(55+idLength));
+        if(!(cose instanceof Map) || cose.get(1)!==2 || cose.get(3)!==-7 || cose.get(-1)!==1 || !(cose.get(-2) instanceof Uint8Array) || !(cose.get(-3) instanceof Uint8Array)) return fail("อุปกรณ์ต้องรองรับกุญแจ ES256 (P-256)",400);
+        const jwk={kty:"EC",crv:"P-256",x:bytesToB64(cose.get(-2)),y:bytesToB64(cose.get(-3)),ext:true};
+        await crypto.subtle.importKey("jwk",jwk,{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
+        const signCount=((authData[33]*0x1000000)+(authData[34]<<16)+(authData[35]<<8)+authData[36])>>>0;
+        const transports=Array.isArray(response.transports)?response.transports.filter(x=>["usb","nfc","ble","internal","hybrid"].includes(x)):[];
+        const deviceName=String(b.deviceName||"Passkey").trim().slice(0,80)||"Passkey";
+        await run(env,"INSERT INTO webauthn_credentials (credential_id,user_id,public_key_jwk,sign_count,transports_json,device_name,created_at) VALUES (?,?,?,?,?,?,?)",
+          [credentialId,session.user_id,JSON.stringify(jwk),signCount,JSON.stringify(transports),deviceName,new Date().toISOString()]);
+        await audit(env,"user",session.user_id,"user.passkey.created","webauthn_credential",credentialId,{device_name:deviceName},request);
+        return json({ok:true,message:"เพิ่มพาสคีย์สำเร็จ"});
+      } catch(error) {
+        console.error("IDCHOICE_PASSKEY_REGISTER_ERROR",String(error&&error.message||"unknown"));
+        return fail("ไม่สามารถเพิ่มพาสคีย์ได้ กรุณาลองใหม่หรือใช้อุปกรณ์ที่รองรับ",400);
+      }
+    }
+    if (path === "/api/auth/passkey/options" && method === "POST") {
+      try {
+        const challenge=await createWebauthnChallenge(env,null,"authentication");
+        return json({ok:true,publicKey:{
+          challenge,rpId:webauthnRpId(request,env),timeout:300000,
+          userVerification:"required",allowCredentials:[]
+        }});
+      } catch(error) { return fail("ไม่สามารถเริ่มการเข้าสู่ระบบด้วย Passkey ได้",400); }
+    }
+    if (path === "/api/auth/passkey/verify" && method === "POST") {
+      try {
+        const b=await bodyJson(request), response=b.response||{};
+        const challenge=String(b.challenge||"");
+        const pending=await consumeWebauthnChallenge(env,challenge,"authentication");
+        if(!pending) return fail("คำขอเข้าสู่ระบบหมดอายุ กรุณาลองใหม่",400);
+        const credentialId=String(b.rawId||b.id||"");
+        const credential=await first(env,"SELECT * FROM webauthn_credentials WHERE credential_id=?",[credentialId]);
+        if(!credential) return fail("ไม่พบ Passkey นี้ใน IDCHOICE",401);
+        const clientHash=await validateWebauthnClient(request,response.clientDataJSON,"webauthn.get",challenge);
+        const authData=b64ToBytes(response.authenticatorData||"");
+        const rpHash=new Uint8Array(await crypto.subtle.digest("SHA-256",encoder.encode(webauthnRpId(request,env))));
+        if(authData.length<37 || !constantTimeEqual(bytesToB64(authData.slice(0,32)),bytesToB64(rpHash))) return fail("ไม่สามารถยืนยันเว็บไซต์ของ Passkey ได้",401);
+        const flags=authData[32];
+        if(!(flags&0x01) || !(flags&0x04)) return fail("อุปกรณ์ไม่ได้ยืนยันตัวตนผู้ใช้",401);
+        if(response.userHandle) {
+          const handle=new TextDecoder().decode(b64ToBytes(response.userHandle));
+          if(handle!==credential.user_id) return fail("ข้อมูลบัญชี Passkey ไม่ตรงกัน",401);
+        }
+        const signature=b64ToBytes(response.signature||"");
+        const signedData=concatBytes(authData,clientHash);
+        const jwk=JSON.parse(credential.public_key_jwk);
+        const key=await crypto.subtle.importKey("jwk",jwk,{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
+        const valid=await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},key,derEcdsaToRaw(signature),signedData);
+        if(!valid) return fail("การยืนยัน Passkey ไม่สำเร็จ",401);
+        const count=((authData[33]*0x1000000)+(authData[34]<<16)+(authData[35]<<8)+authData[36])>>>0;
+        if(count!==0 && credential.sign_count!==0 && count<=credential.sign_count) return fail("ตรวจพบ Passkey ที่อาจถูกคัดลอก กรุณาติดต่อฝ่ายสนับสนุน",401);
+        await run(env,"UPDATE webauthn_credentials SET sign_count=?,last_used_at=? WHERE credential_id=?",[Math.max(count,credential.sign_count||0),new Date().toISOString(),credentialId]);
+        const user=await first(env,"SELECT id,status FROM users WHERE id=?",[credential.user_id]);
+        if(!user||user.status!=="active") return fail("บัญชีนี้ไม่สามารถเข้าสู่ระบบได้",403);
+        const mfa=await first(env,"SELECT enabled FROM mfa_credentials WHERE user_id=?",[user.id]);
+        const remember=!!b.remember;
+        const session=await makeSession(env,"user",user.id,mfa&&mfa.enabled?"mfa_pending":"active",remember,request);
+        await audit(env,"user",user.id,mfa&&mfa.enabled?"user.passkey.login.mfa_pending":"user.passkey.login.success","user",user.id,{},request);
+        return json({ok:true,mfaRequired:!!(mfa&&mfa.enabled)},200,{"Set-Cookie":cookie(SESSION_COOKIE,session.token,session.age)});
+      } catch(error) {
+        console.error("IDCHOICE_PASSKEY_LOGIN_ERROR",String(error&&error.message||"unknown"));
+        return fail("ไม่สามารถเข้าสู่ระบบด้วย Passkey ได้ กรุณาลองอีกครั้ง",401);
+      }
+    }
+    if (path === "/api/user/passkeys" && method === "GET") {
+      const session=await requireUser(request,env);
+      if(!session) return fail("กรุณาเข้าสู่ระบบ",401);
+      const items=await all(env,"SELECT credential_id,device_name,transports_json,created_at,last_used_at FROM webauthn_credentials WHERE user_id=? ORDER BY created_at DESC",[session.user_id]);
+      return json({ok:true,passkeys:items.map(x=>({id:x.credential_id,device_name:x.device_name,transports:(()=>{try{return JSON.parse(x.transports_json||"[]");}catch(_){return [];}})(),created_at:x.created_at,last_used_at:x.last_used_at}))});
+    }
+    if (path.startsWith("/api/user/passkeys/") && path.endsWith("/revoke") && method === "POST") {
+      const session=await requireUser(request,env);
+      if(!session) return fail("กรุณาเข้าสู่ระบบ",401);
+      const id=decodeURIComponent(path.slice("/api/user/passkeys/".length,-"/revoke".length));
+      const row=await first(env,"SELECT credential_id FROM webauthn_credentials WHERE credential_id=? AND user_id=?",[id,session.user_id]);
+      if(!row) return fail("ไม่พบ Passkey",404);
+      await run(env,"DELETE FROM webauthn_credentials WHERE credential_id=? AND user_id=?",[id,session.user_id]);
+      await audit(env,"user",session.user_id,"user.passkey.revoked","webauthn_credential",id,{},request);
+      return json({ok:true});
+    }
+    if (path === "/api/user/oidc/consents" && method === "GET") {
+      const session=await requireUser(request,env);
+      if(!session)return fail("กรุณาเข้าสู่ระบบ",401);
+      const grants=await all(env,"SELECT c.id,c.scope_json,c.granted_at,c.last_used_at,c.revoked_at,p.name AS app_name,p.client_id FROM oidc_user_consents c JOIN partner_apps p ON p.id=c.client_app_id WHERE c.user_id=? ORDER BY c.granted_at DESC",[session.user_id]);
+      return json({ok:true,consents:grants.map(function(x){let scopes=[];try{scopes=JSON.parse(x.scope_json||"[]");}catch(_){}return {id:x.id,app_name:x.app_name,client_id:x.client_id,scopes:scopes,granted_at:x.granted_at,last_used_at:x.last_used_at,revoked_at:x.revoked_at,active:!x.revoked_at};})});
+    }
+    if (path.startsWith("/api/user/oidc/consents/") && path.endsWith("/revoke") && method === "POST") {
+      const session=await requireUser(request,env);
+      if(!session)return fail("กรุณาเข้าสู่ระบบ",401);
+      const id=decodeURIComponent(path.slice("/api/user/oidc/consents/".length,-"/revoke".length));
+      const consent=await first(env,"SELECT id,client_app_id FROM oidc_user_consents WHERE id=? AND user_id=? AND revoked_at IS NULL",[id,session.user_id]);
+      if(!consent)return fail("ไม่พบสิทธิ์การเชื่อมต่อที่ยังใช้งานอยู่",404);
+      const now=new Date().toISOString();
+      await run(env,"UPDATE oidc_user_consents SET revoked_at=? WHERE id=? AND user_id=?",[now,id,session.user_id]);
+      await run(env,"UPDATE oidc_access_tokens SET revoked_at=? WHERE user_id=? AND client_app_id=? AND revoked_at IS NULL",[now,session.user_id,consent.client_app_id]);
+      await audit(env,"user",session.user_id,"oidc.consent.revoked","partner_app",consent.client_app_id,{},request);
+      return json({ok:true});
+    }
+    if (path === "/api/user/security" && method === "GET") {
+      const session = await requireUser(request, env);
+      if (!session) return fail("กรุณาเข้าสู่ระบบ", 401);
+      const mfa = await first(env, "SELECT enabled,label,created_at,enabled_at FROM mfa_credentials WHERE user_id=?", [session.user_id]);
+      const devices = await all(env, "SELECT id,device_label,created_at,last_used_at,expires_at FROM trusted_devices WHERE user_id=? AND expires_at>? ORDER BY created_at DESC", [session.user_id, new Date().toISOString()]);
+      const passkeys=await all(env,"SELECT credential_id,device_name,created_at,last_used_at FROM webauthn_credentials WHERE user_id=? ORDER BY created_at DESC",[session.user_id]);
+      return json({ ok: true, mfaEnabled: !!(mfa && mfa.enabled), mfa: mfa || null, devices: devices, passkeys:passkeys.map(x=>({id:x.credential_id,device_name:x.device_name,created_at:x.created_at,last_used_at:x.last_used_at})) });
+    }
+
+    if (path === "/api/user/security/devices/revoke-all" && method === "POST") {
+      const session=await requireUser(request,env);
+      if(!session) return fail("กรุณาเข้าสู่ระบบ",401);
+      await run(env,"DELETE FROM trusted_devices WHERE user_id=?",[session.user_id]);
+      await audit(env,"user",session.user_id,"user.trusted_devices.revoked_all","user",session.user_id,{},request);
+      return json({ok:true},200,{ "Set-Cookie":clearCookie(TRUST_COOKIE) });
+    }
+    if (path.startsWith("/api/user/security/devices/") && path.endsWith("/revoke") && method === "POST") {
+      const session=await requireUser(request,env);
+      if(!session) return fail("กรุณาเข้าสู่ระบบ",401);
+      const id=path.split("/")[5];
+      const device=await first(env,"SELECT id FROM trusted_devices WHERE id=? AND user_id=?",[id,session.user_id]);
+      if(!device) return fail("ไม่พบอุปกรณ์",404);
+      await run(env,"DELETE FROM trusted_devices WHERE id=? AND user_id=?",[id,session.user_id]);
+      await audit(env,"user",session.user_id,"user.trusted_device.revoked","trusted_device",id,{},request);
+      return json({ok:true});
+    }
+    if (path === "/api/user/password/change" && method === "POST") {
+      const session=await requireUser(request,env);
+      if(!session) return fail("กรุณาเข้าสู่ระบบ",401);
+      const body=await bodyJson(request);
+      const user=await first(env,"SELECT password_hash FROM users WHERE id=?",[session.user_id]);
+      const current=String(body.currentPassword||"");
+      const next=String(body.newPassword||"");
+      if(!user || !await verifyPassword(current,user.password_hash)) return fail("ไม่สามารถเปลี่ยนรหัสผ่านได้ กรุณาตรวจสอบข้อมูล");
+      if(next.length<12 || !/[a-z]/.test(next) || !/[A-Z]/.test(next) || !/\d/.test(next) || !/[^A-Za-z0-9]/.test(next)) return fail("รหัสผ่านใหม่ต้องมีอย่างน้อย 12 ตัวอักษร และประกอบด้วยตัวพิมพ์เล็ก ตัวพิมพ์ใหญ่ ตัวเลข และอักขระพิเศษ");
+      if(next!==String(body.confirmPassword||"")) return fail("รหัสผ่านใหม่ไม่ตรงกัน");
+      const mfa=await first(env,"SELECT enabled,encrypted_secret FROM mfa_credentials WHERE user_id=?",[session.user_id]);
+      if(mfa && mfa.enabled && !await verifyTotp(await decryptSecret(env,mfa.encrypted_secret),body.code)) return fail("กรุณายืนยันรหัสจากแอป Authenticator");
+      const now=new Date().toISOString();
+      await run(env,"UPDATE users SET password_hash=?,updated_at=? WHERE id=?",[await passwordHash(next),now,session.user_id]);
+      await run(env,"UPDATE sessions SET state='revoked' WHERE user_id=? AND account_type='user' AND state='active' AND id<>?",[session.user_id,session.id]);
+      await run(env,"DELETE FROM trusted_devices WHERE user_id=?",[session.user_id]);
+      await audit(env,"user",session.user_id,"user.password.changed","user",session.user_id,{},request);
+      return json({ok:true},200,{ "Set-Cookie":clearCookie(TRUST_COOKIE) });
+    }
+    if (path === "/api/user/account/delete" && method === "POST") {
+      const session=await requireUser(request,env);
+      if(!session) return fail("กรุณาเข้าสู่ระบบ",401);
+      const body=await bodyJson(request);
+      if(String(body.confirmation||"")!=="DELETE") return fail("กรุณายืนยันการลบบัญชี");
+      const user=await first(env,"SELECT id,password_hash FROM users WHERE id=?",[session.user_id]);
+      if(!user || !await verifyPassword(String(body.password||""),user.password_hash)) return fail("ไม่สามารถลบบัญชีได้ กรุณาตรวจสอบรหัสผ่าน");
+      const mfa=await first(env,"SELECT enabled,encrypted_secret FROM mfa_credentials WHERE user_id=?",[session.user_id]);
+      if(mfa && mfa.enabled && !await verifyTotp(await decryptSecret(env,mfa.encrypted_secret),body.code)) return fail("กรุณายืนยันรหัสจากแอป Authenticator");
+      const profile=await first(env,"SELECT avatar_key FROM user_profiles WHERE user_id=?",[session.user_id]);
+      const docRows=await all(env,"SELECT object_key FROM documents WHERE user_id=?",[session.user_id]);
+      await audit(env,"user",session.user_id,"user.account.deletion.requested","user",session.user_id,{document_count:docRows.length},request);
+      if(env.FILES){
+        const keys=docRows.map(function(row){return row.object_key;}).filter(Boolean);
+        if(profile && profile.avatar_key) keys.push(profile.avatar_key);
+        let cursor;
+        let truncated=true;
+        while(truncated){
+          const page=await env.FILES.list({prefix:"private/users/"+session.user_id+"/",cursor:cursor,limit:1000});
+          for(const object of (page.objects||[])) keys.push(object.key);
+          truncated=!!page.truncated;
+          cursor=page.cursor;
+        }
+        const unique=Array.from(new Set(keys));
+        for(let i=0;i<unique.length;i+=1000) await env.FILES.delete(unique.slice(i,i+1000));
+      }
+      await run(env,"DELETE FROM sessions WHERE user_id=? AND account_type='user'",[session.user_id]);
+      await run(env,"DELETE FROM users WHERE id=?",[session.user_id]);
+      const clearHeaders=new Headers();
+      clearHeaders.append("Set-Cookie",clearCookie(SESSION_COOKIE));
+      clearHeaders.append("Set-Cookie",clearCookie(TRUST_COOKIE));
+      return json({ok:true,message:"ลบบัญชีและข้อมูลส่วนตัวแล้ว"},200,clearHeaders);
+    }
+    if (path === "/api/user/mfa/setup" && method === "POST") {
+      const session = await requireUser(request, env);
+      if (!session) return fail("กรุณาเข้าสู่ระบบ", 401);
+      const user = await first(env, "SELECT email FROM users WHERE id=?", [session.user_id]);
+      const secretBytes = crypto.getRandomValues(new Uint8Array(20));
+      const secret = base32Encode(secretBytes);
+      const encrypted = await encryptSecret(env, secret);
+      const now = new Date().toISOString();
+      await run(env, "INSERT INTO mfa_credentials (user_id,encrypted_secret,label,enabled,created_at,enabled_at) VALUES (?,?,?,?,?,NULL) ON CONFLICT(user_id) DO UPDATE SET encrypted_secret=excluded.encrypted_secret,label=excluded.label,enabled=0,created_at=excluded.created_at,enabled_at=NULL",
+        [session.user_id, encrypted, "Authenticator", 0, now]);
+      const issuer = encodeURIComponent(APP_NAME);
+      const account = encodeURIComponent((user && user.email) || "user");
+      const uri = "otpauth://totp/" + issuer + ":" + account + "?secret=" + secret + "&issuer=" + issuer + "&algorithm=SHA1&digits=6&period=30";
+      return json({ ok: true, secret: secret, otpauthUri: uri });
+    }
+    if (path === "/api/user/mfa/enable" && method === "POST") {
+      const session = await requireUser(request, env);
+      if (!session) return fail("กรุณาเข้าสู่ระบบ", 401);
+      const b = await bodyJson(request);
+      const cred = await first(env, "SELECT * FROM mfa_credentials WHERE user_id=?", [session.user_id]);
+      if (!cred) return fail("ไม่สามารถทำรายการได้", 400);
+      const secret = await decryptSecret(env, cred.encrypted_secret);
+      if (!await verifyTotp(secret, b.code)) return fail("รหัสยืนยันไม่ถูกต้อง", 400);
+      await run(env, "UPDATE mfa_credentials SET enabled=1,enabled_at=? WHERE user_id=?", [new Date().toISOString(), session.user_id]);
+      await audit(env, "user", session.user_id, "user.mfa.enabled", "user", session.user_id, { method: "totp" }, request);
+      return json({ ok: true });
+    }
+    if (path === "/api/user/mfa/disable" && method === "POST") {
+      const session = await requireUser(request, env);
+      if (!session) return fail("กรุณาเข้าสู่ระบบ", 401);
+      const b = await bodyJson(request);
+      const cred = await first(env, "SELECT * FROM mfa_credentials WHERE user_id=? AND enabled=1", [session.user_id]);
+      if (!cred) return fail("ไม่สามารถทำรายการได้", 400);
+      if (!await verifyTotp(await decryptSecret(env, cred.encrypted_secret), b.code)) return fail("รหัสยืนยันไม่ถูกต้อง", 400);
+      await run(env, "DELETE FROM mfa_credentials WHERE user_id=?", [session.user_id]);
+      await run(env, "DELETE FROM trusted_devices WHERE user_id=?", [session.user_id]);
+      await audit(env, "user", session.user_id, "user.mfa.disabled", "user", session.user_id, {}, request);
+      return json({ ok: true }, 200, { "Set-Cookie": clearCookie(TRUST_COOKIE) });
+    }
+    if (path === "/api/user/documents" && method === "GET") {
+      const session = await requireUser(request, env);
+      if (!session) return fail("กรุณาเข้าสู่ระบบ", 401);
+      const documents = await all(env, "SELECT id,filename,content_type,size_bytes,created_at FROM documents WHERE user_id=? ORDER BY created_at DESC", [session.user_id]);
+      return json({ ok: true, documents: documents });
+    }
+    if (path === "/api/user/documents" && method === "POST") {
+      const session = await requireUser(request,env);
+      if (!session) return fail("กรุณาเข้าสู่ระบบ",401);
+      if (!env.FILES) return fail("ไม่สามารถทำรายการได้",503);
+      const form=await request.formData();
+      const file=form.get("file");
+      const category=String(form.get("category_key")||"");
+      const field=String(form.get("field_key")||"");
+      const definition=category && field ? getFieldDefinition(category,field) : null;
+      if(category && (!definition || ["image","file","number_file","url_file"].indexOf(definition.type)<0)) return fail("ไม่สามารถทำรายการได้",400);
+      if(!file || typeof file.arrayBuffer!=="function" || file.size<1 || file.size>10*1024*1024) return fail("กรุณาเลือกไฟล์ที่มีขนาดไม่เกิน 10 MB");
+      const allowed={"application/pdf":"pdf","image/jpeg":"jpg","image/png":"png"};
+      if(!allowed[file.type] || (definition && definition.type==="image" && file.type==="application/pdf")) return fail("รองรับเฉพาะไฟล์ที่ระบบกำหนด");
+      const bytes=new Uint8Array(await file.slice(0,8).arrayBuffer());
+      const pdf=file.type==="application/pdf" && bytes[0]===37 && bytes[1]===80 && bytes[2]===68 && bytes[3]===70 && bytes[4]===45;
+      const jpg=file.type==="image/jpeg" && bytes[0]===255 && bytes[1]===216 && bytes[2]===255;
+      const png=file.type==="image/png" && bytes[0]===137 && bytes[1]===80 && bytes[2]===78 && bytes[3]===71 && bytes[4]===13 && bytes[5]===10 && bytes[6]===26 && bytes[7]===10;
+      if(!pdf && !jpg && !png) return fail("ไฟล์ไม่ถูกต้อง");
+      const id=uid();
+      const filename=String(file.name||"document").replace(/[^A-Za-z0-9._-]/g,"_").slice(0,120)||"document";
+      const key="private/users/"+session.user_id+"/documents/"+id+"."+allowed[file.type];
+      await env.FILES.put(key,file.stream(),{httpMetadata:{contentType:file.type},customMetadata:{owner_id:session.user_id,document_id:id}});
+      const now=new Date().toISOString();
+      await run(env,"INSERT INTO documents (id,user_id,object_key,filename,content_type,size_bytes,created_at) VALUES (?,?,?,?,?,?,?)",[id,session.user_id,key,filename,file.type,file.size,now]);
+      if(definition){
+        const existing=await getUserFieldValue(env,session.user_id,category,field);
+        const value=(existing && typeof existing==="object" && !Array.isArray(existing))?Object.assign({},existing):{value:existing};
+        value.document={id:id,filename:filename,content_type:file.type,size_bytes:file.size};
+        await run(env,"INSERT INTO user_data (id,user_id,category_key,field_key,value_json,risk_level,updated_at) VALUES (?,?,?,?,?,?,?) ON CONFLICT(user_id,category_key,field_key) DO UPDATE SET value_json=excluded.value_json,updated_at=excluded.updated_at",[uid(),session.user_id,category,field,JSON.stringify(value),definition.risk_level||"L2",now]);
+        await refreshPendingDataRequests(env,session.user_id);
+      }
+      await audit(env,"user",session.user_id,"user.document.uploaded","document",id,{content_type:file.type,size_bytes:file.size,category_key:category||null,field_key:field||null},request);
+      return json({ok:true,document:{id:id,filename:filename,content_type:file.type,size_bytes:file.size,created_at:now}},201);
+    }
+    if (path.startsWith("/api/user/documents/") && method === "GET") {
+      const session = await requireUser(request, env);
+      if (!session) return fail("กรุณาเข้าสู่ระบบ", 401);
+      const id = path.split("/").pop();
+      const doc = await first(env, "SELECT * FROM documents WHERE id=? AND user_id=?", [id, session.user_id]);
+      if (!doc || !env.FILES) return fail("ไม่พบเอกสาร", 404);
+      const object = await env.FILES.get(doc.object_key);
+      if (!object) return fail("ไม่พบเอกสาร", 404);
+      await audit(env, "user", session.user_id, "user.document.downloaded", "document", id, {}, request);
+      return new Response(object.body, { headers: { "Content-Type":doc.content_type, "Content-Disposition":'attachment; filename="' + doc.filename.replace(/["\\\\]/g, "_") + '"', "Cache-Control":"private, no-store", "X-Content-Type-Options":"nosniff" } });
+    }
+    if (path.startsWith("/api/admin/documents/") && method === "GET") {
+      const adminSession = await requireAdmin(request, env);
+      if (!adminSession) return fail("กรุณาเข้าสู่ระบบผู้ดูแล", 401);
+      const id = path.split("/").pop();
+      const doc = await first(env, "SELECT * FROM documents WHERE id=?", [id]);
+      if (!doc || !env.FILES) return fail("ไม่พบเอกสาร", 404);
+      const object = await env.FILES.get(doc.object_key);
+      if (!object) return fail("ไม่พบเอกสาร", 404);
+      await audit(env, "admin", "primary", "admin.document.downloaded", "document", id, { owner_id:doc.user_id }, request);
+      return new Response(object.body, { headers: { "Content-Type":doc.content_type, "Content-Disposition":'attachment; filename="' + doc.filename.replace(/["\\\\]/g, "_") + '"', "Cache-Control":"private, no-store", "X-Content-Type-Options":"nosniff" } });
+    }
+
+
+    if (path === "/api/user/export" && method === "GET") {
+      const session=await requireUser(request,env);
+      if(!session) return fail("กรุณาเข้าสู่ระบบ",401);
+      const user=await first(env,"SELECT id,email,username,status,email_verified,created_at,last_login_at FROM users WHERE id=?",[session.user_id]);
+      const profile=await first(env,"SELECT prefix,first_name,last_name,phone_e164,avatar_key,created_at,updated_at FROM user_profiles WHERE user_id=?",[session.user_id]);
+      const data=await all(env,"SELECT category_key,field_key,value_json,risk_level,updated_at FROM user_data WHERE user_id=? ORDER BY category_key,field_key",[session.user_id]);
+      const documents=await all(env,"SELECT id,filename,content_type,size_bytes,created_at FROM documents WHERE user_id=? ORDER BY created_at DESC",[session.user_id]);
+      const consents=await all(env,"SELECT id,partner_app_id,purpose,status,granted_at,expires_at FROM user_consents WHERE user_id=? ORDER BY granted_at DESC",[session.user_id]);
+      await audit(env,"user",session.user_id,"user.data.exported","user",session.user_id,{field_count:data.length,document_count:documents.length},request);
+      return json({ok:true,exported_at:new Date().toISOString(),user:user,profile:profile,data:data.map(function(row){return Object.assign({},row,{value:parseStoredValue(row.value_json)});}),documents:documents,consents:consents},200,{"Content-Disposition":"attachment; filename=\"idchoice-personal-data.json\""});
+    }
+    if (path === "/api/user/fields" && method === "GET") {
+      const session = await requireUser(request, env);
+      if (!session) return fail("กรุณาเข้าสู่ระบบ", 401);
+      const rows = await all(env, "SELECT category_key,field_key,value_json,updated_at FROM user_data WHERE user_id=?", [session.user_id]);
+      const profile = await first(env, "SELECT prefix,first_name,last_name,phone_e164 FROM user_profiles WHERE user_id=?", [session.user_id]);
+      const user = await first(env, "SELECT username,email,password_hash FROM users WHERE id=?", [session.user_id]);
+      const mfa = await first(env, "SELECT enabled FROM mfa_credentials WHERE user_id=?", [session.user_id]);
+      const devices = await all(env, "SELECT id FROM trusted_devices WHERE user_id=? AND expires_at>?", [session.user_id,new Date().toISOString()]);
+      const values = {};
+      for (const row of rows) values[row.category_key + "." + row.field_key] = parseStoredValue(row.value_json);
+      function prefill(key, value) { if (value != null && value !== "" && values[key] == null) values[key] = value; }
+      prefill("personal.prefix", profile && profile.prefix);
+      prefill("personal.first_name", profile && profile.first_name);
+      prefill("personal.last_name", profile && profile.last_name);
+      prefill("contact.phone", profile && profile.phone_e164);
+      prefill("account.username", user && user.username);
+      prefill("account.login_email", user && user.email);
+      prefill("account.password", user && user.password_hash ? "ตั้งค่าแล้ว" : null);
+      prefill("account.mfa_setting", mfa && mfa.enabled ? "เปิดใช้งาน" : "ยังไม่เปิดใช้งาน");
+      prefill("account.device_management", devices.length ? devices.length + " อุปกรณ์" : "ยังไม่มีอุปกรณ์ที่จดจำ");
+      prefill("account.download_data", "พร้อมใช้งาน");
+      prefill("account.delete_account", "จัดการได้จากการตั้งค่าบัญชี");
+      const age = ageFromBirthDate(values["personal.birth_date"]);
+      if (age != null) values["personal.age"] = age;
+      let complete = 0, total = 0;
+      for (const category of FIELD_CATALOG) {
+        for (const field of category.fields) {
+          total++;
+          if (valueIsFilled(values[category.key + "." + field.key])) complete++;
+        }
+      }
+      const notifications = await first(env, "SELECT COUNT(*) AS n FROM notifications WHERE user_id=? AND read_at IS NULL", [session.user_id]);
+      return json({ok:true,categories:FIELD_CATALOG,values:values,progress:{completed:complete,total:total,percent:Math.round(complete/total*100)},unread_notifications:Number(notifications && notifications.n || 0)});
+    }
+    if (path === "/api/user/notifications" && method === "GET") {
+      const session = await requireUser(request, env);
+      if (!session) return fail("กรุณาเข้าสู่ระบบ", 401);
+      const rows = await all(env, "SELECT id,type,title,body,payload_json,read_at,created_at FROM notifications WHERE user_id=? ORDER BY created_at DESC LIMIT 100", [session.user_id]);
+      return json({ok:true,notifications:rows.map(function(row){let payload={};try{payload=JSON.parse(row.payload_json||"{}");}catch(_){}return Object.assign({},row,{payload:payload});})});
+    }
+    if (path.startsWith("/api/user/notifications/") && path.endsWith("/read") && method === "POST") {
+      const session = await requireUser(request, env);
+      if (!session) return fail("กรุณาเข้าสู่ระบบ", 401);
+      const id = path.split("/")[4];
+      await run(env, "UPDATE notifications SET read_at=? WHERE id=? AND user_id=?", [new Date().toISOString(),id,session.user_id]);
+      return json({ok:true});
+    }
+    if (path === "/api/user/data" && method === "GET") {
+      const session = await requireUser(request, env);
+      if (!session) return fail("กรุณาเข้าสู่ระบบ", 401);
+      const rows = await all(env, "SELECT category_key,field_key,value_json,risk_level,updated_at FROM user_data WHERE user_id=? ORDER BY category_key,field_key", [session.user_id]);
+      return json({ ok: true, items: rows.map(function (r) { let value = r.value_json; try { value = JSON.parse(value); } catch (_) {} return { category_key:r.category_key,field_key:r.field_key,value:value,risk_level:r.risk_level,updated_at:r.updated_at }; }) });
+    }
+    if (path === "/api/user/data" && method === "PUT") {
+      const session = await requireUser(request, env);
+      if (!session) return fail("กรุณาเข้าสู่ระบบ", 401);
+      const b = await bodyJson(request);
+      const category = String(b.category_key || "");
+      const field = String(b.field_key || "").trim().toLowerCase();
+      const definition = getFieldDefinition(category, field);
+      if (!definition || ["auto","readonly","password","auth","device","action","image","file"].indexOf(definition.type) >= 0) return fail("ไม่สามารถทำรายการได้", 400);
+      const value = b.value == null ? "" : b.value;
+      const encoded = JSON.stringify(value);
+      if (encoded.length > 20000) return fail("ไม่สามารถทำรายการได้", 413);
+      if (definition.type === "email" && value && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(String(value))) return fail("กรุณาตรวจสอบข้อมูลที่กรอก");
+      if ((definition.type === "url" || definition.type === "url_file") && value) {
+        try { const link = new URL(String(value)); if (link.protocol !== "https:" && link.protocol !== "http:") return fail("กรุณาตรวจสอบข้อมูลที่กรอก"); }
+        catch (_) { return fail("กรุณาตรวจสอบข้อมูลที่กรอก"); }
+      }
+      if (["number","year","rating"].indexOf(definition.type) >= 0 && value !== "" && (!Number.isFinite(Number(value)) || Number(value) < 0)) return fail("กรุณาตรวจสอบข้อมูลที่กรอก");
+      const now = new Date().toISOString();
+      const risk = definition.risk_level || "L2";
+      await run(env, "INSERT INTO user_data (id,user_id,category_key,field_key,value_json,risk_level,updated_at) VALUES (?,?,?,?,?,?,?) ON CONFLICT(user_id,category_key,field_key) DO UPDATE SET value_json=excluded.value_json,risk_level=excluded.risk_level,updated_at=excluded.updated_at",
+        [uid(),session.user_id,category,field,encoded,risk,now]);
+      if (category === "personal" && ["prefix","first_name","last_name"].indexOf(field)>=0) {
+        const existing = await first(env,"SELECT user_id FROM user_profiles WHERE user_id=?",[session.user_id]);
+        const col = field;
+        if (existing) await run(env,"UPDATE user_profiles SET " + col + "=?,updated_at=? WHERE user_id=?",[String(value || ""),now,session.user_id]);
+        else await run(env,"INSERT INTO user_profiles (user_id,"+col+",created_at,updated_at) VALUES (?,?,?,?)",[session.user_id,String(value || ""),now,now]);
+      }
+      if (category === "contact" && field === "phone") {
+        const existing = await first(env,"SELECT user_id FROM user_profiles WHERE user_id=?",[session.user_id]);
+        if (existing) await run(env,"UPDATE user_profiles SET phone_e164=?,updated_at=? WHERE user_id=?",[String(value || ""),now,session.user_id]);
+        else await run(env,"INSERT INTO user_profiles (user_id,phone_e164,created_at,updated_at) VALUES (?,?,?,?)",[session.user_id,String(value || ""),now,now]);
+      }
+      await audit(env,"user",session.user_id,"user.data.updated","user_data",category+"."+field,{risk_level:risk},request);
+      await refreshPendingDataRequests(env,session.user_id);
+      return json({ok:true});
+    }
+
+    if (path.startsWith("/api/user/data-requests/") && method === "GET") {
+      const session = await requireUser(request,env);
+      if (!session) return fail("กรุณาเข้าสู่ระบบ",401);
+      const id = path.split("/").pop();
+      const item = await first(env,"SELECT r.id,r.partner_app_id,r.purpose,r.requested_fields_json,r.missing_fields_json,r.status,r.created_at,r.expires_at,p.name AS partner_name,a.applicant_type,a.legal_name,a.business_name FROM partner_data_requests r JOIN partner_apps p ON p.id=r.partner_app_id JOIN partner_applications a ON a.id=p.application_id WHERE r.id=? AND r.user_id=?",[id,session.user_id]);
+      if (!item) return fail("ไม่พบคำขอ",404);
+      let requested=[],missing=[];
+      try{requested=JSON.parse(item.requested_fields_json||"[]");}catch(_){}
+      try{missing=JSON.parse(item.missing_fields_json||"[]");}catch(_){}
+      const fields=requested.map(function(field){return Object.assign({},field,{label:getFieldLabel(field.category_key,field.field_key)});});
+      const partnerName=item.business_name||item.partner_name||item.legal_name||"พาร์ทเนอร์";
+      return json({ok:true,request:{id:item.id,purpose:item.purpose,status:item.status,created_at:item.created_at,expires_at:item.expires_at,partner_name:partnerName,fields:fields,missing_fields:missing}});
+    }
+    if (path.startsWith("/api/user/data-requests/") && path.endsWith("/decision") && method === "POST") {
+      const session = await requireUser(request,env);
+      if (!session) return fail("กรุณาเข้าสู่ระบบ",401);
+      const id=path.split("/")[4];
+      const body=await bodyJson(request);
+      if (body.action!=="approve" && body.action!=="reject") return fail("ไม่สามารถทำรายการได้",400);
+      const item=await first(env,"SELECT * FROM partner_data_requests WHERE id=? AND user_id=? AND expires_at>?",[id,session.user_id,new Date().toISOString()]);
+      if(!item || item.status!=="awaiting_consent") return fail("คำขอนี้ไม่พร้อมให้ยืนยัน",409);
+      let requested=[];
+      try{requested=JSON.parse(item.requested_fields_json||"[]");}catch(_){}
+      if(body.action==="reject"){
+        await run(env,"UPDATE partner_data_requests SET status='rejected',updated_at=? WHERE id=?",[new Date().toISOString(),id]);
+        const app=await first(env,"SELECT owner_user_id,name FROM partner_apps WHERE id=?",[item.partner_app_id]);
+        if(app) await run(env,"INSERT INTO notifications (id,user_id,type,title,body,payload_json,created_at) VALUES (?,?,?,?,?,?,?)",[uid(),app.owner_user_id,"partner_data_rejected","ผู้ใช้ไม่อนุญาตให้เข้าถึงข้อมูล","ผู้ใช้ปฏิเสธคำขอเข้าถึงข้อมูล",JSON.stringify({request_id:id}),new Date().toISOString()]);
+        await audit(env,"user",session.user_id,"user.partner_data_request.rejected","partner_data_request",id,{},request);
+        return json({ok:true,status:"rejected"});
+      }
+      const missing=[];
+      for(const field of requested){
+        const value=await getUserFieldValue(env,session.user_id,field.category_key,field.field_key);
+        if(!valueIsFilled(value)) missing.push(Object.assign({},field,{label:getFieldLabel(field.category_key,field.field_key)}));
+      }
+      if(missing.length){
+        const now=new Date().toISOString();
+        await run(env,"UPDATE partner_data_requests SET status='waiting_for_profile',missing_fields_json=?,updated_at=? WHERE id=?",[JSON.stringify(missing),now,id]);
+        await run(env,"INSERT INTO notifications (id,user_id,type,title,body,payload_json,created_at) VALUES (?,?,?,?,?,?,?)",[uid(),session.user_id,"partner_missing_fields","ยังมีข้อมูลที่ต้องกรอก","กรุณากรอกข้อมูลที่ยังขาดใน IDCHOICE แล้วกลับมายืนยันอีกครั้ง",JSON.stringify({request_id:id,missing_fields:missing}),now]);
+        return json({ok:true,status:"waiting_for_profile"});
+      }
+      const groups={};
+      for(const field of requested){
+        const scopeName=getScopeForField(field.category_key,field.field_key);
+        if(!scopeName) return fail("ไม่สามารถดำเนินการขอข้อมูลได้",403);
+        const approved=await first(env,"SELECT s.id,s.scope FROM scope_catalog s JOIN partner_scope_requests r ON r.scope_id=s.id WHERE r.partner_app_id=? AND s.scope=? AND s.active=1 AND r.status='approved'",[item.partner_app_id,scopeName]);
+        if(!approved) return fail("ไม่สามารถดำเนินการขอข้อมูลได้",403);
+        if(!groups[approved.id]) groups[approved.id]={scope_id:approved.id,scope:approved.scope,field_keys:[]};
+        groups[approved.id].field_keys.push(field.field_key);
+      }
+      const now=new Date().toISOString();
+      const consentId=uid();
+      await run(env,"INSERT INTO user_consents (id,user_id,partner_app_id,purpose,status,granted_at,expires_at) VALUES (?,?,?,?,?,?,?)",[consentId,session.user_id,item.partner_app_id,item.purpose,"active",now,item.expires_at]);
+      for(const group of Object.keys(groups)){
+        await run(env,"INSERT INTO user_consent_items (consent_id,scope_id,field_keys_json) VALUES (?,?,?)",[consentId,group,JSON.stringify(Array.from(new Set(groups[group].field_keys)))]);
+      }
+      await run(env,"UPDATE partner_data_requests SET status='granted',consent_id=?,updated_at=? WHERE id=?",[consentId,now,id]);
+      const app=await first(env,"SELECT owner_user_id,name FROM partner_apps WHERE id=?",[item.partner_app_id]);
+      if(app) await run(env,"INSERT INTO notifications (id,user_id,type,title,body,payload_json,created_at) VALUES (?,?,?,?,?,?,?)",[uid(),app.owner_user_id,"partner_data_granted","ผู้ใช้อนุญาตให้เข้าถึงข้อมูลแล้ว","ผู้ใช้ยืนยันการอนุญาตเข้าถึงข้อมูลตามรายการที่ร้องขอแล้ว",JSON.stringify({request_id:id}),now]);
+      await audit(env,"user",session.user_id,"user.partner_data_request.approved","partner_data_request",id,{field_count:requested.length,consent_id:consentId},request);
+      return json({ok:true,status:"granted"});
+    }
+
+    if (path.startsWith("/api/user/data-requests/") && path.endsWith("/revoke") && method === "POST") {
+      const session=await requireUser(request,env);
+      if(!session) return fail("กรุณาเข้าสู่ระบบ",401);
+      const id=path.split("/")[4];
+      const item=await first(env,"SELECT id,consent_id,partner_app_id FROM partner_data_requests WHERE id=? AND user_id=? AND status='granted'",[id,session.user_id]);
+      if(!item || !item.consent_id) return fail("ไม่พบสิทธิ์ที่ยังใช้งานได้",404);
+      const now=new Date().toISOString();
+      await run(env,"UPDATE user_consents SET status='revoked',revoked_at=? WHERE id=? AND user_id=?",[now,item.consent_id,session.user_id]);
+      await run(env,"UPDATE partner_data_requests SET status='revoked',updated_at=? WHERE id=?",[now,id]);
+      const app=await first(env,"SELECT owner_user_id FROM partner_apps WHERE id=?",[item.partner_app_id]);
+      if(app) await run(env,"INSERT INTO notifications (id,user_id,type,title,body,payload_json,created_at) VALUES (?,?,?,?,?,?,?)",[uid(),app.owner_user_id,"partner_data_revoked","ผู้ใช้เพิกถอนสิทธิ์การเข้าถึงข้อมูล","ผู้ใช้เพิกถอนสิทธิ์การเข้าถึงข้อมูลแล้ว",JSON.stringify({request_id:id}),now]);
+      await audit(env,"user",session.user_id,"user.partner_data_consent.revoked","partner_data_request",id,{consent_id:item.consent_id},request);
+      return json({ok:true,status:"revoked"});
+    }
+    if (path === "/oauth/authorize" && method === "GET") {
+      const params=url.searchParams,clientId=String(params.get("client_id")||""),redirectUri=String(params.get("redirect_uri")||"");
+      const state=String(params.get("state")||""),nonce=String(params.get("nonce")||""),challenge=String(params.get("code_challenge")||"");
+      const challengeMethod=String(params.get("code_challenge_method")||""),responseType=String(params.get("response_type")||"");
+      const scopes=String(params.get("scope")||"").split(/\s+/).filter(Boolean);
+      if(responseType!=="code"||!clientId||!state||!nonce||challengeMethod!=="S256"||!/^[A-Za-z0-9_-]{43,128}$/.test(challenge)||!/^[A-Za-z0-9._~-]{16,512}$/.test(state)||nonce.length<16||nonce.length>512||!scopes.includes("openid")||scopes.some(x=>!["openid","profile","email"].includes(x))) return fail("คำขอเข้าสู่ระบบไม่ถูกต้อง ต้องใช้ Authorization Code + PKCE (S256)",400);
+      const app=await oidcClientById(env,clientId);
+      if(!oidcClientActive(app))return fail("แอปพลิเคชันยังไม่ได้รับอนุมัติหรือถูกระงับ",403);
+      let registeredUris=[];try{registeredUris=JSON.parse(app.redirect_uris_json||"[]");}catch(_){}
+      if(!registeredUris.includes(redirectUri)||!oidcNormalizeRedirect(redirectUri))return fail("Redirect URI ไม่ตรงกับที่ลงทะเบียนไว้",400);
+      const session=await requireUser(request,env);
+      if(!session){const next=path+url.search;return Response.redirect(new URL("/login?next="+encodeURIComponent(next),url.origin).toString(),302);}
+      const csrf=bytesToB64(crypto.getRandomValues(new Uint8Array(32))),id=uid(),now=new Date().toISOString(),expires=new Date(Date.now()+600000).toISOString();
+      await run(env,"DELETE FROM oidc_auth_requests WHERE expires_at<=?",[now]);
+      await run(env,"INSERT INTO oidc_auth_requests (id,client_app_id,user_id,redirect_uri,scope_json,state_value,nonce_value,code_challenge,csrf_hash,expires_at,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+        [id,app.id,session.user_id,redirectUri,JSON.stringify(Array.from(new Set(scopes))),state,nonce,challenge,await sha256(csrf),expires,now]);
+      const labels={openid:"ยืนยันตัวตนด้วย IDCHOICE",profile:"ชื่อและข้อมูลโปรไฟล์พื้นฐาน",email:"อีเมลและสถานะการยืนยันอีเมล"};
+      const nonceValue=bytesToB64(crypto.getRandomValues(new Uint8Array(18)));
+      const html='<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>อนุญาตการเข้าสู่ระบบ · IDCHOICE</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f3f6fc;color:#172033;font-family:Arial,sans-serif}.card{width:min(92vw,480px);background:#fff;border:1px solid #e4eaf2;border-radius:20px;padding:30px;box-shadow:0 14px 38px #17203312}.brand{font-size:25px;font-weight:800;letter-spacing:-1px}.muted{color:#758096;line-height:1.6}.scope{padding:12px 14px;border:1px solid #e5eaf2;border-radius:10px;margin:8px 0}.btn{border:0;border-radius:10px;padding:13px 18px;font-weight:700;cursor:pointer}.allow{background:#244bd6;color:white;flex:1}.deny{background:#eef1f6;color:#344258}.actions{display:flex;gap:10px;margin-top:22px}.error{color:#a52828;margin-top:12px;font-size:14px}</style></head><body><main class="card"><div class="brand">IDCHOICE</div><p class="muted">เว็บไซต์นี้ต้องการใช้ IDCHOICE เพื่อเข้าสู่ระบบ</p><h2>'+oidcHtml(app.name)+'</h2><p class="muted">หลังอนุญาต ระบบจะส่งข้อมูลต่อไปนี้ให้เว็บไซต์นี้:</p>'+scopes.map(x=>'<div class="scope">✓ '+oidcHtml(labels[x]||x)+'</div>').join("")+'<p class="muted">IDCHOICE จะไม่ส่งข้อมูลอื่นนอกเหนือจากที่ระบุ และคุณสามารถจัดการสิทธิ์ได้ภายหลัง</p><div class="actions"><button class="btn deny" id="deny">ไม่อนุญาต</button><button class="btn allow" id="allow">อนุญาตและดำเนินการต่อ</button></div><div class="error" id="error" role="alert"></div></main><script nonce="'+nonceValue+'">const requestId='+JSON.stringify(id)+',csrf='+JSON.stringify(csrf)+';async function decide(approved){const b=document.getElementById(approved?"allow":"deny");b.disabled=true;try{const r=await fetch("/oauth/authorize/decision",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({request_id:requestId,csrf:csrf,approved:approved})});const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.message||"ไม่สามารถทำรายการได้");location.href=d.redirect_to;}catch(e){document.getElementById("error").textContent=e.message;b.disabled=false;}}document.getElementById("allow").onclick=()=>decide(true);document.getElementById("deny").onclick=()=>decide(false);</script></body></html>';
+      return new Response(html,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","Content-Security-Policy":"default-src 'none'; script-src 'nonce-"+nonceValue+"'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer"}});
+    }
+    if (path === "/oauth/authorize/decision" && method === "POST") {
+      const origin=request.headers.get("Origin");if(origin&&origin!==url.origin)return fail("ไม่สามารถทำรายการได้",403);
+      const session=await requireUser(request,env);if(!session)return fail("กรุณาเข้าสู่ระบบใหม่",401);
+      const body=await bodyJson(request);
+      const req=await first(env,"SELECT * FROM oidc_auth_requests WHERE id=? AND user_id=? AND used_at IS NULL AND expires_at>?",[String(body.request_id||""),session.user_id,new Date().toISOString()]);
+      if(!req||!body.csrf||!constantTimeEqual(await sha256(String(body.csrf)),req.csrf_hash))return fail("คำขออนุญาตหมดอายุหรือไม่ถูกต้อง",400);
+      const app=await first(env,"SELECT p.id,p.client_id,p.status,a.status AS application_status,p.client_secret_hash FROM partner_apps p JOIN partner_applications a ON a.id=p.application_id WHERE p.id=?",[req.client_app_id]);
+      if(!oidcClientActive(app))return fail("แอปพลิเคชันถูกระงับหรือไม่ได้รับอนุมัติแล้ว",403);
+      const now=new Date().toISOString();
+      const claimed=await first(env,"UPDATE oidc_auth_requests SET used_at=? WHERE id=? AND used_at IS NULL AND expires_at>? RETURNING id",[now,req.id,now]);
+      if(!claimed)return fail("คำขอนี้ถูกใช้ไปแล้ว",409);
+      const destination=new URL(req.redirect_uri);destination.searchParams.set("state",req.state_value);destination.searchParams.set("iss",oidcIssuer(env));
+      if(body.approved!==true){
+        destination.searchParams.set("error","access_denied");
+        await audit(env,"user",session.user_id,"oidc.authorization.denied","partner_app",req.client_app_id,{},request);
+        return json({ok:true,redirect_to:destination.toString()});
+      }
+      const scopes=JSON.parse(req.scope_json);
+      await run(env,"INSERT INTO oidc_user_consents (id,user_id,client_app_id,scope_json,granted_at,last_used_at,revoked_at) VALUES (?,?,?,?,?,NULL,NULL) ON CONFLICT(user_id,client_app_id) DO UPDATE SET scope_json=excluded.scope_json,granted_at=excluded.granted_at,last_used_at=NULL,revoked_at=NULL",
+        [uid(),session.user_id,req.client_app_id,JSON.stringify(scopes),now]);
+      const code=await oidcIssueCode(env,req);destination.searchParams.set("code",code);
+      await audit(env,"user",session.user_id,"oidc.authorization.granted","partner_app",req.client_app_id,{scopes:scopes},request);
+      return json({ok:true,redirect_to:destination.toString()});
+    }
+    if (path === "/oauth/token" && method === "POST") {
+      const body=await oidcReadRequestBody(request);
+      if(String(body.grant_type||"")!=="authorization_code")return json({error:"unsupported_grant_type"},400);
+      const app=await oidcAuthenticateClient(request,body,env);
+      if(!app)return json({error:"invalid_client",error_description:"Client authentication failed"},401,{"WWW-Authenticate":'Basic realm="IDCHOICE OAuth"'});
+      const code=String(body.code||""),redirectUri=String(body.redirect_uri||""),verifier=String(body.code_verifier||"");
+      if(!code||!redirectUri||!/^[-._~A-Za-z0-9]{43,128}$/.test(verifier))return json({error:"invalid_grant",error_description:"Authorization code or PKCE verifier is invalid"},400);
+      const authCode=await first(env,"SELECT * FROM oidc_authorization_codes WHERE code_hash=? AND client_app_id=? AND redirect_uri=? AND used_at IS NULL AND expires_at>?",[await sha256(code),app.id,redirectUri,new Date().toISOString()]);
+      if(!authCode)return json({error:"invalid_grant",error_description:"Authorization code is invalid, expired, or already used"},400);
+      const digest=await crypto.subtle.digest("SHA-256",encoder.encode(verifier)),calculated=bytesToB64(new Uint8Array(digest));
+      if(!constantTimeEqual(calculated,authCode.code_challenge))return json({error:"invalid_grant",error_description:"PKCE verification failed"},400);
+      const activeConsent=await first(env,"SELECT id FROM oidc_user_consents WHERE user_id=? AND client_app_id=? AND revoked_at IS NULL",[authCode.user_id,app.id]);
+      if(!activeConsent)return json({error:"invalid_grant",error_description:"User grant was revoked"},400);
+      const now=new Date(),nowIso=now.toISOString();
+      const consumed=await first(env,"UPDATE oidc_authorization_codes SET used_at=? WHERE id=? AND used_at IS NULL AND expires_at>? RETURNING id,user_id",[nowIso,authCode.id,nowIso]);
+      if(!consumed)return json({error:"invalid_grant",error_description:"Authorization code has already been used"},400);
+      const scopes=JSON.parse(authCode.scope_json),user=await first(env,"SELECT id,email,username,email_verified,status FROM users WHERE id=?",[authCode.user_id]);
+      if(!user||user.status!=="active")return json({error:"invalid_grant",error_description:"User is unavailable"},400);
+      const profile=await first(env,"SELECT first_name,last_name,locale FROM user_profiles WHERE user_id=?",[user.id]);
+      const nowSeconds=Math.floor(now.getTime()/1000),accessToken=bytesToB64(crypto.getRandomValues(new Uint8Array(32))),accessExpires=new Date(now.getTime()+3600000).toISOString();
+      await run(env,"INSERT INTO oidc_access_tokens (id,token_hash,client_app_id,user_id,scope_json,expires_at,created_at) VALUES (?,?,?,?,?,?,?)",[uid(),await sha256(accessToken),app.id,user.id,JSON.stringify(scopes),accessExpires,nowIso]);
+      const claims={iss:oidcIssuer(env),sub:user.id,aud:app.client_id,iat:nowSeconds,exp:nowSeconds+3600,nonce:authCode.nonce_value};
+      if(scopes.includes("email")){claims.email=user.email;claims.email_verified=Number(user.email_verified)===1;}
+      if(scopes.includes("profile")){
+        const given=profile&&profile.first_name||"",family=profile&&profile.last_name||"";
+        claims.preferred_username=user.username;if(given||family)claims.name=[given,family].filter(Boolean).join(" ");
+        if(given)claims.given_name=given;if(family)claims.family_name=family;if(profile&&profile.locale)claims.locale=profile.locale;
+      }
+      let idToken;
+      try{idToken=await oidcSignJwt(env,claims);}catch(error){
+        console.error("IDCHOICE_OIDC_SIGNING_ERROR",String(error&&error.message||"unknown"));
+        await run(env,"DELETE FROM oidc_access_tokens WHERE token_hash=?",[await sha256(accessToken)]);
+        return json({error:"server_error",error_description:"ID Token signing is not configured"},503);
+      }
+      await run(env,"UPDATE oidc_user_consents SET last_used_at=? WHERE user_id=? AND client_app_id=? AND revoked_at IS NULL",[nowIso,user.id,app.id]);
+      await audit(env,"partner",app.id,"oidc.token.issued","user",user.id,{scope:scopes},request);
+      return json({access_token:accessToken,token_type:"Bearer",expires_in:3600,scope:scopes.join(" "),id_token:idToken},200,{"Pragma":"no-cache"});
+    }
+    if (path === "/oauth/userinfo" && method === "GET") {
+      const header=request.headers.get("Authorization")||"";
+      if(!header.startsWith("Bearer "))return json({error:"invalid_token"},401,{"WWW-Authenticate":'Bearer error="invalid_token"'});
+      const token=header.slice(7).trim(),record=await first(env,"SELECT * FROM oidc_access_tokens WHERE token_hash=? AND revoked_at IS NULL AND expires_at>?",[await sha256(token),new Date().toISOString()]);
+      if(!record)return json({error:"invalid_token"},401,{"WWW-Authenticate":'Bearer error="invalid_token"'});
+      const app=await first(env,"SELECT p.status,a.status AS application_status FROM partner_apps p JOIN partner_applications a ON a.id=p.application_id WHERE p.id=?",[record.client_app_id]);
+      if(!app||app.status!=="approved"||!["approved","api_enabled"].includes(app.application_status))return json({error:"invalid_token"},401);
+      const grant=await first(env,"SELECT id FROM oidc_user_consents WHERE user_id=? AND client_app_id=? AND revoked_at IS NULL",[record.user_id,record.client_app_id]);
+      if(!grant)return json({error:"invalid_token"},401);
+      const claims=await oidcGetUserClaims(env,record.user_id,JSON.parse(record.scope_json));
+      if(!claims)return json({error:"invalid_token"},401);
+      return json(claims);
+    }
+    if (path === "/oauth/revoke" && method === "POST") {
+      const body=await oidcReadRequestBody(request),app=await oidcAuthenticateClient(request,body,env);
+      if(!app)return json({error:"invalid_client"},401);
+      const token=String(body.token||"");
+      if(token)await run(env,"UPDATE oidc_access_tokens SET revoked_at=? WHERE token_hash=? AND client_app_id=? AND revoked_at IS NULL",[new Date().toISOString(),await sha256(token),app.id]);
+      return new Response(null,{status:200,headers:{"Cache-Control":"no-store","Pragma":"no-cache"}});
+    }
+    if (path === "/api/oauth/token" && method === "POST") {
+      const body=await bodyJson(request);
+      if(body.grant_type!=="client_credentials") return fail("ไม่สามารถเข้าสู่ระบบได้",400);
+      const clientId=String(body.client_id||"");
+      const clientSecret=String(body.client_secret||"");
+      if(!clientId || !clientSecret) return fail("ไม่สามารถเข้าสู่ระบบได้",401);
+      const app=await first(env,"SELECT p.id,p.client_secret_hash,p.status,a.status AS application_status FROM partner_apps p JOIN partner_applications a ON a.id=p.application_id WHERE p.client_id=?",[clientId]);
+      if(!app || app.status==="suspended" || !["approved","api_enabled"].includes(app.application_status) || !app.client_secret_hash || !await verifyPassword(clientSecret,app.client_secret_hash)) return fail("ไม่สามารถเข้าสู่ระบบได้",401);
+      const accessToken=bytesToB64(crypto.getRandomValues(new Uint8Array(32)));
+      const now=new Date();
+      const expires=new Date(now.getTime()+60*60*1000).toISOString();
+      await run(env,"INSERT INTO partner_access_tokens (id,partner_app_id,token_hash,expires_at,created_at) VALUES (?,?,?,?,?)",[uid(),app.id,await sha256(accessToken),expires,now.toISOString()]);
+      await audit(env,"partner",app.id,"partner.access_token.created","partner_app",app.id,{},request);
+      return json({ok:true,access_token:accessToken,token_type:"Bearer",expires_in:3600});
+    }
+    if (path === "/api/v1/data-requests" && method === "POST") {
+      const partner=await requirePartnerApi(request,env);
+      if(!partner || partner.app_status==="suspended" || !["approved","api_enabled"].includes(partner.application_status)) return fail("ไม่สามารถทำรายการได้",401);
+      const body=await bodyJson(request);
+      const userEmail=String(body.user_email||"").trim().toLowerCase();
+      const purpose=String(body.purpose||"").trim().slice(0,500);
+      const input=Array.isArray(body.fields)?body.fields:[];
+      if(!userEmail || !purpose || input.length<1 || input.length>60) return fail("กรุณาตรวจสอบข้อมูลที่ส่ง");
+      const user=await first(env,"SELECT id FROM users WHERE lower(email)=?",[userEmail]);
+      if(!user) return fail("ไม่พบผู้ใช้ IDCHOICE",404);
+      const fields=[],seen={};
+      for(const candidate of input){
+        const category=String(candidate.category_key||"");
+        const field=String(candidate.field_key||"");
+        const def=getFieldDefinition(category,field);
+        if(!def || !fieldIsShareable(category,field)) return fail("ไม่สามารถดำเนินการขอข้อมูลได้",403);
+        const unique=category+"."+field;
+        if(seen[unique]) continue;
+        seen[unique]=true;
+        const scopeName=getScopeForField(category,field);
+        const approved=await first(env,"SELECT s.id FROM scope_catalog s JOIN partner_scope_requests r ON r.scope_id=s.id WHERE r.partner_app_id=? AND s.scope=? AND s.active=1 AND r.status='approved'",[partner.partner_app_id,scopeName]);
+        if(!approved) return fail("ไม่สามารถดำเนินการขอข้อมูลได้",403);
+        fields.push({category_key:category,field_key:field,scope:scopeName,label:def.label});
+      }
+      if(!fields.length) return fail("กรุณาเลือกข้อมูลที่ต้องการ");
+      const missing=[];
+      for(const field of fields){
+        const value=await getUserFieldValue(env,user.id,field.category_key,field.field_key);
+        if(!valueIsFilled(value)) missing.push(field);
+      }
+      const now=new Date();
+      const expires=new Date(now.getTime()+24*60*60*1000).toISOString();
+      const id=uid();
+      const status=missing.length?"waiting_for_profile":"awaiting_consent";
+      await run(env,"INSERT INTO partner_data_requests (id,partner_app_id,user_id,purpose,requested_fields_json,missing_fields_json,status,created_at,updated_at,expires_at) VALUES (?,?,?,?,?,?,?,?,?,?)",[id,partner.partner_app_id,user.id,purpose,JSON.stringify(fields.map(function(x){return {category_key:x.category_key,field_key:x.field_key,scope:x.scope};})),JSON.stringify(missing),status,now.toISOString(),now.toISOString(),expires]);
+      const labels=fields.map(function(x){return x.label;});
+      const bodyText=missing.length
+        ? String(partner.name||"พาร์ทเนอร์")+" ต้องการข้อมูล "+missing.map(function(x){return x.label;}).join("、")+" ของคุณ กรุณากรอกข้อมูลที่ IDCHOICE และกลับมายืนยันตัวตนอีกครั้ง"
+        : String(partner.name||"พาร์ทเนอร์")+" ต้องการเข้าถึงข้อมูล "+labels.join("、")+" ของคุณ กรุณาตรวจสอบและยืนยันก่อนดำเนินการ";
+      await run(env,"INSERT INTO notifications (id,user_id,type,title,body,payload_json,created_at) VALUES (?,?,?,?,?,?,?)",[uid(),user.id,missing.length?"partner_missing_fields":"partner_data_consent",missing.length?"กรุณากรอกข้อมูลที่พาร์ทเนอร์ร้องขอ":"มีคำขออนุญาตใช้ข้อมูล",bodyText,JSON.stringify({request_id:id,requested_fields:fields,missing_fields:missing}),now.toISOString()]);
+      await audit(env,"partner",partner.partner_app_id,"partner.data_request.created","user",user.id,{field_count:fields.length,purpose:purpose},request);
+      return json({ok:true,request_id:id,status:status,missing_fields_count:missing.length,message:missing.length?"ผู้ใช้ยังไม่ได้กรอกข้อมูลที่ทางคุณร้องขอ กรุณาให้ผู้ใช้กรอกข้อมูลที่ IDCHOICE และกลับมายืนยันตัวตนอีกครั้ง":"ส่งคำขอแล้ว ระบบกำลังแจ้งให้ผู้ใช้ตรวจสอบและยืนยันการอนุญาต",missing_fields:missing.map(function(field){return {category_key:field.category_key,field_key:field.field_key,label:field.label};})},201);
+    }
+    if (/^\/api\/v1\/data-requests\/[^/]+$/.test(path) && method === "GET") {
+      const partner=await requirePartnerApi(request,env);
+      if(!partner || partner.app_status==="suspended") return fail("ไม่สามารถทำรายการได้",401);
+      const id=path.split("/").pop();
+      const item=await first(env,"SELECT id,status,purpose,requested_fields_json,missing_fields_json,created_at,expires_at FROM partner_data_requests WHERE id=? AND partner_app_id=?",[id,partner.partner_app_id]);
+      if(!item) return fail("ไม่พบคำขอ",404);
+      let requested=[],missing=[];
+      try{requested=JSON.parse(item.requested_fields_json||"[]");}catch(_){}
+      try{missing=JSON.parse(item.missing_fields_json||"[]");}catch(_){}
+      const missingFields=missing.map(function(field){return Object.assign({},field,{label:getFieldLabel(field.category_key,field.field_key)});});
+      const message=item.status==="waiting_for_profile"?"ผู้ใช้ยังไม่ได้กรอกข้อมูลที่คุณร้องขอ กรุณาให้ผู้ใช้กรอกข้อมูลใน IDCHOICE และกลับมายืนยันตัวตนอีกครั้ง":item.status==="awaiting_consent"?"ข้อมูลครบแล้ว กำลังรอผู้ใช้ยืนยันการอนุญาต":item.status==="granted"?"ผู้ใช้อนุญาตให้เข้าถึงข้อมูลแล้ว":item.status==="rejected"?"ผู้ใช้ไม่อนุญาตให้เข้าถึงข้อมูล":"คำขอนี้ไม่สามารถดำเนินการต่อได้";
+      return json({ok:true,request:{id:item.id,status:item.status,purpose:item.purpose,created_at:item.created_at,expires_at:item.expires_at,requested_fields:requested.map(function(field){return Object.assign({},field,{label:getFieldLabel(field.category_key,field.field_key)});}),missing_fields:missingFields},message:message});
+    }
+    if (path.startsWith("/api/v1/data-requests/") && path.endsWith("/data") && method === "GET") {
+      const partner=await requirePartnerApi(request,env);
+      if(!partner || partner.app_status==="suspended" || !["approved","api_enabled"].includes(partner.application_status)) return fail("ไม่สามารถทำรายการได้",401);
+      const id=path.split("/")[4];
+      const item=await first(env,"SELECT * FROM partner_data_requests WHERE id=? AND partner_app_id=?",[id,partner.partner_app_id]);
+      if(!item || item.status!=="granted" || !item.consent_id) return fail("ไม่สามารถเข้าถึงข้อมูลได้",403);
+      const consent=await first(env,"SELECT id FROM user_consents WHERE id=? AND user_id=? AND partner_app_id=? AND status='active' AND (expires_at IS NULL OR expires_at>?)",[item.consent_id,item.user_id,partner.partner_app_id,new Date().toISOString()]);
+      if(!consent) return fail("ไม่สามารถเข้าถึงข้อมูลได้",403);
+      let requested=[];
+      try{requested=JSON.parse(item.requested_fields_json||"[]");}catch(_){}
+      const fields=[];
+      for(const field of requested){
+        const scopeName=getScopeForField(field.category_key,field.field_key);
+        const itemConsent=await first(env,"SELECT uci.field_keys_json FROM user_consent_items uci JOIN scope_catalog s ON s.id=uci.scope_id WHERE uci.consent_id=? AND s.scope=?",[consent.id,scopeName]);
+        if(!itemConsent) return fail("ไม่สามารถเข้าถึงข้อมูลได้",403);
+        let permitted=[];
+        try{permitted=JSON.parse(itemConsent.field_keys_json||"[]");}catch(_){}
+        if(permitted.indexOf(field.field_key)<0) return fail("ไม่สามารถเข้าถึงข้อมูลได้",403);
+        const value=await getUserFieldValue(env,item.user_id,field.category_key,field.field_key);
+        if(!valueIsFilled(value)) return fail("ข้อมูลที่อนุญาตไม่พร้อมใช้งาน",409);
+        fields.push({category_key:field.category_key,field_key:field.field_key,label:getFieldLabel(field.category_key,field.field_key),value:value});
+      }
+      await audit(env,"partner",partner.partner_app_id,"partner.user_data.read","user",item.user_id,{request_id:id,consent_id:consent.id,field_count:fields.length},request);
+      return json({ok:true,request_id:id,consent_id:consent.id,fields:fields});
+    }
+
+    if (path.startsWith("/api/v1/data-requests/") && path.includes("/files/") && method === "GET") {
+      const partner=await requirePartnerApi(request,env);
+      if(!partner || partner.app_status==="suspended" || !["approved","api_enabled"].includes(partner.application_status)) return fail("ไม่สามารถทำรายการได้",401);
+      const parts=path.split("/");
+      const requestId=parts[4];
+      const documentId=parts[6];
+      const item=await first(env,"SELECT * FROM partner_data_requests WHERE id=? AND partner_app_id=? AND status='granted'",[requestId,partner.partner_app_id]);
+      if(!item || !item.consent_id) return fail("ไม่สามารถเข้าถึงไฟล์ได้",403);
+      const consent=await first(env,"SELECT id FROM user_consents WHERE id=? AND user_id=? AND partner_app_id=? AND status='active' AND (expires_at IS NULL OR expires_at>?)",[item.consent_id,item.user_id,partner.partner_app_id,new Date().toISOString()]);
+      if(!consent) return fail("ไม่สามารถเข้าถึงไฟล์ได้",403);
+      let requested=[];
+      try{requested=JSON.parse(item.requested_fields_json||"[]");}catch(_){}
+      let permittedDocument=false;
+      for(const field of requested){
+        const def=getFieldDefinition(field.category_key,field.field_key);
+        if(!def || ["file","image","number_file","url_file"].indexOf(def.type)<0) continue;
+        const value=await getUserFieldValue(env,item.user_id,field.category_key,field.field_key);
+        if(!value || !value.document || value.document.id!==documentId) continue;
+        const scopeName=getScopeForField(field.category_key,field.field_key);
+        const itemConsent=await first(env,"SELECT uci.field_keys_json FROM user_consent_items uci JOIN scope_catalog s ON s.id=uci.scope_id WHERE uci.consent_id=? AND s.scope=?",[consent.id,scopeName]);
+        if(!itemConsent) continue;
+        let keys=[];try{keys=JSON.parse(itemConsent.field_keys_json||"[]");}catch(_){}
+        if(keys.indexOf(field.field_key)>=0){permittedDocument=true;break;}
+      }
+      if(!permittedDocument) return fail("ไม่สามารถเข้าถึงไฟล์ได้",403);
+      const doc=await first(env,"SELECT object_key,filename,content_type,size_bytes FROM documents WHERE id=? AND user_id=?",[documentId,item.user_id]);
+      if(!doc) return fail("ไม่พบไฟล์",404);
+      const object=await env.FILES.get(doc.object_key);
+      if(!object) return fail("ไม่พบไฟล์",404);
+      await audit(env,"partner",partner.partner_app_id,"partner.user_document.downloaded","document",documentId,{request_id:requestId},request);
+      return new Response(object.body,{status:200,headers:{"Content-Type":doc.content_type,"Content-Length":String(doc.size_bytes),"Content-Disposition":"attachment; filename*=UTF-8''"+encodeURIComponent(doc.filename),"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
+    }
+    if (path.startsWith("/api/partner/apps/") && path.endsWith("/credentials") && method === "POST") {
+      const session=await requireUser(request,env);
+      if(!session) return fail("กรุณาเข้าสู่ระบบ",401);
+      const id=path.split("/")[4];
+      const app=await first(env,"SELECT p.id,p.name,p.status,p.client_id,a.status AS application_status FROM partner_apps p JOIN partner_applications a ON a.id=p.application_id WHERE p.id=? AND p.owner_user_id=?",[id,session.user_id]);
+      if(!app || app.status!=="approved" || !["approved","api_enabled"].includes(app.application_status)) return fail("แอปต้องได้รับอนุมัติก่อนจึงจะสร้าง Client Secret ได้",403);
+      const secret=bytesToB64(crypto.getRandomValues(new Uint8Array(32)));
+      const secretHash=await passwordHash(secret);
+      await run(env,"UPDATE partner_apps SET client_secret_hash=? WHERE id=?",[secretHash,id]);
+      await run(env,"UPDATE partner_access_tokens SET revoked_at=? WHERE partner_app_id=? AND revoked_at IS NULL",[new Date().toISOString(),id]);
+      await audit(env,"user",session.user_id,"partner.client_secret.generated","partner_app",id,{},request);
+      return json({ok:true,client_id:app.client_id,client_secret:secret,message:"โปรดจัดเก็บ Client Secret อย่างปลอดภัย ระบบจะแสดงให้เห็นครั้งนี้เท่านั้น"});
+    }
+    if (path === "/api/partner/apps" && method === "GET") {
+      const session = await requireUser(request, env);
+      if (!session) return fail("กรุณาเข้าสู่ระบบ", 401);
+      const apps = await all(env, "SELECT p.id,p.name,p.client_id,p.redirect_uris_json,p.status,p.created_at,a.status AS application_status FROM partner_apps p JOIN partner_applications a ON a.id=p.application_id WHERE p.owner_user_id=? ORDER BY p.created_at DESC", [session.user_id]);
+      return json({ ok:true, apps:apps });
+    }
+    if (path === "/api/partner/scopes" && method === "GET") {
+      const session = await requireUser(request, env);
+      if (!session) return fail("กรุณาเข้าสู่ระบบ", 401);
+      const approved = await first(env, "SELECT id FROM partner_applications WHERE applicant_user_id=? AND status IN ('approved','api_enabled') LIMIT 1", [session.user_id]);
+      if (!approved) return fail("ยังไม่ได้รับอนุมัติเป็น Partner", 403);
+      const scopes = await all(env, "SELECT scope,category_key,title_th,title_en,risk_level FROM scope_catalog WHERE active=1 ORDER BY category_key,scope");
+      return json({ ok:true, scopes:scopes });
+    }
+    if (path.startsWith("/api/partner/apps/") && method === "PATCH") {
+      const session = await requireUser(request, env);
+      if (!session) return fail("กรุณาเข้าสู่ระบบ", 401);
+      const id = path.split("/").pop();
+      const app = await first(env, "SELECT id,status FROM partner_apps WHERE id=? AND owner_user_id=?", [id, session.user_id]);
+      if (!app) return fail("ไม่พบแอปพลิเคชัน", 404);
+      if (app.status === "suspended") return fail("ไม่สามารถทำรายการได้", 403);
+      const b = await bodyJson(request);
+      const name = String(b.name || "").trim().slice(0,120);
+      const uris = Array.isArray(b.redirectUris) ? b.redirectUris.slice(0,10) : [];
+      if (!name || uris.length === 0) return fail("กรุณาระบุชื่อแอปและ Redirect URI");
+      for (const value of uris) {
+        try {
+          const u = new URL(String(value));
+          if (u.protocol !== "https:" && !(u.hostname === "localhost" && u.protocol === "http:")) return fail("Redirect URI ต้องเป็น HTTPS หรือ localhost สำหรับทดสอบ");
+          if (u.username || u.password || u.hash) return fail("Redirect URI ไม่ถูกต้อง");
+        } catch (_) { return fail("Redirect URI ไม่ถูกต้อง"); }
+      }
+      await run(env, "UPDATE partner_apps SET name=?,redirect_uris_json=?,status='pending' WHERE id=?",
+        [name, JSON.stringify(uris), id]);
+      await audit(env, "user", session.user_id, "partner.app.configured", "partner_app", id, { redirect_uri_count:uris.length }, request);
+      return json({ ok:true });
+    }
+    if (path.startsWith("/api/partner/apps/") && path.endsWith("/scopes") && method === "POST") {
+      const session = await requireUser(request, env);
+      if (!session) return fail("กรุณาเข้าสู่ระบบ", 401);
+      const parts = path.split("/");
+      const id = parts[parts.length - 2];
+      const app = await first(env, "SELECT id,status FROM partner_apps WHERE id=? AND owner_user_id=?", [id, session.user_id]);
+      if (!app || app.status === "suspended") return fail("ไม่พบแอปพลิเคชัน", 404);
+      const b = await bodyJson(request);
+      const scopes = Array.isArray(b.scopes) ? b.scopes.slice(0,100) : [];
+      const purpose = String(b.purpose || "").trim().slice(0,500);
+      if (!purpose || scopes.length === 0) return fail("กรุณาระบุวัตถุประสงค์และ Scope");
+      for (const scope of scopes) {
+        if (String(scope).includes("*")) return fail("ไม่อนุญาตให้ใช้ Wildcard Scope");
+        const catalog = await first(env, "SELECT id FROM scope_catalog WHERE scope=? AND active=1", [String(scope)]);
+        if (!catalog) return fail("มี Scope ที่ไม่ถูกต้อง");
+        await run(env, "INSERT INTO partner_scope_requests (id,partner_app_id,scope_id,purpose,status) VALUES (?,?,?,?,?) ON CONFLICT(partner_app_id,scope_id) DO UPDATE SET purpose=excluded.purpose,status='requested',reviewed_by=NULL,reviewed_at=NULL",
+          [uid(), id, catalog.id, purpose, "requested"]);
+      }
+      await audit(env, "user", session.user_id, "partner.scopes.requested", "partner_app", id, { scope_count:scopes.length }, request);
+      return json({ ok:true });
+    }
+    if (path === "/api/partners/applications" && method === "GET") {
+      const session = await requireUser(request, env);
+      if (!session) return fail("กรุณาเข้าสู่ระบบ", 401);
+      const applications = await all(env, "SELECT id,applicant_type,legal_name,business_name,purpose,purpose_other,registration_number,position,contact_name,contact_email,phone,address,signing_type,authorized_signatory,social_links_json,document_keys_json,status,admin_note,submitted_at,reviewed_at FROM partner_applications WHERE applicant_user_id=? ORDER BY submitted_at DESC LIMIT 10", [session.user_id]);
+      return json({ok:true,applications:applications});
+    }
+    if (path === "/api/partners/applications" && method === "POST") {
+      const session = await requireUser(request, env);
+      if (!session) return fail("กรุณาเข้าสู่ระบบ", 401);
+      const b = await bodyJson(request);
+      const name = String(b.legalName || "").trim();
+      const purpose = String(b.purpose || "").trim();
+      const purposeOther = String(b.purposeOther || "").trim();
+      const type = b.applicantType === "company" ? "company" : "individual";
+      const businessName = String(b.businessName || "").trim();
+      const registrationNumber = String(b.registrationNumber || "").trim();
+      const position = String(b.position || "").trim();
+      const contactName = String(b.contactName || "").trim();
+      const contactEmail = String(b.contactEmail || "").trim().toLowerCase();
+      const phone = String(b.phone || "").trim();
+      const address = String(b.address || "").trim();
+      const signingType = String(b.signingType || "").trim();
+      const authorizedSignatory = String(b.authorizedSignatory || "").trim();
+      const socialLinks = Array.isArray(b.socialLinks) ? b.socialLinks.slice(0,100).map(function(x){return {name:String(x&&x.name||"").trim(),url:String(x&&x.url||"").trim()};}).filter(function(x){return x.name||x.url;}) : [];
+      const documentInput = Array.isArray(b.documents) ? b.documents.slice(0,10) : [];
+      if (!name || !purpose) return fail("กรุณากรอกข้อมูลที่จำเป็น");
+      if (purpose === "อื่น ๆ" && !purposeOther) return fail("กรุณากรอกวัตถุประสงค์อื่น ๆ");
+      if ([name,businessName,registrationNumber,position,contactName,contactEmail,phone,address,signingType,authorizedSignatory,purpose,purposeOther].some(function(x){return x.length>2000;})) return fail("ข้อมูลยาวเกินกำหนด");
+      if (contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) return fail("กรุณาตรวจสอบอีเมลผู้ประสานงาน");
+      for (const link of socialLinks) {
+        if (!link.name || !link.url || link.name.length>80 || link.url.length>500) return fail("กรุณากรอกชื่อช่องทางและ URL ให้ครบถ้วน");
+        try { const parsed=new URL(link.url); if(parsed.protocol!=="https:" && parsed.protocol!=="http:") return fail("URL ช่องทางโซเชียลไม่ถูกต้อง"); }
+        catch (_) { return fail("URL ช่องทางโซเชียลไม่ถูกต้อง"); }
+      }
+      const verifiedDocuments=[];
+      for (const item of documentInput) {
+        const kind=String(item&&item.kind||"");
+        const documentId=String(item&&item.document_id||"");
+        if (["national_id","company_certificate"].indexOf(kind)<0 || !documentId) return fail("รายการเอกสารไม่ถูกต้อง");
+        const document=await first(env,"SELECT id,filename FROM documents WHERE id=? AND user_id=?",[documentId,session.user_id]);
+        if(!document)return fail("ไม่พบเอกสารในบัญชีของคุณ",403);
+        verifiedDocuments.push({kind:kind,document_id:document.id,filename:document.filename});
+      }
+      if (!verifiedDocuments.some(function(x){return x.kind==="national_id";})) return fail("กรุณาแนบสำเนาบัตรประจำตัวประชาชน");
+      if (type==="company" && !verifiedDocuments.some(function(x){return x.kind==="company_certificate";})) return fail("กรุณาแนบหนังสือรับรองบริษัท");
+      const activeApplication = await first(env, "SELECT id FROM partner_applications WHERE applicant_user_id=? AND status IN ('submitted','under_review','more_info','approved','api_enabled') ORDER BY submitted_at DESC LIMIT 1", [session.user_id]);
+      if (activeApplication) return fail("มีคำขอ Partner ที่กำลังดำเนินการอยู่แล้ว กรุณาติดตามคำขอเดิม", 409);
+      const id = uid();
+      const now = new Date().toISOString();
+      await run(env, "INSERT INTO partner_applications (id,applicant_user_id,applicant_type,legal_name,business_name,purpose,purpose_other,registration_number,position,contact_name,contact_email,phone,address,signing_type,authorized_signatory,social_links_json,document_keys_json,status,submitted_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        [id,session.user_id,type,name,businessName,purpose,purposeOther||null,registrationNumber,position,contactName,contactEmail,phone,address,signingType,authorizedSignatory,JSON.stringify(socialLinks),JSON.stringify(verifiedDocuments),"submitted",now]);
+      await audit(env, "user", session.user_id, "partner.application.submitted", "partner_application", id, { applicant_type:type, document_count:verifiedDocuments.length, social_channel_count:socialLinks.length }, request);
+      return json({ ok: true, application_id:id }, 201);
+    }
+    if (path.startsWith("/api/partners/applications/") && method === "PATCH") {
+      const session = await requireUser(request, env);
+      if (!session) return fail("กรุณาเข้าสู่ระบบ", 401);
+      const id = path.split("/").pop();
+      const existing = await first(env, "SELECT id,status FROM partner_applications WHERE id=? AND applicant_user_id=?", [id,session.user_id]);
+      if (!existing || existing.status !== "more_info") return fail("ไม่สามารถแก้ไขคำขอนี้ได้", 403);
+      const b = await bodyJson(request);
+      const name = String(b.legalName || "").trim();
+      const purpose = String(b.purpose || "").trim();
+      const purposeOther = String(b.purposeOther || "").trim();
+      const type = b.applicantType === "company" ? "company" : "individual";
+      const businessName = String(b.businessName || "").trim();
+      const registrationNumber = String(b.registrationNumber || "").trim();
+      const position = String(b.position || "").trim();
+      const contactName = String(b.contactName || "").trim();
+      const contactEmail = String(b.contactEmail || "").trim().toLowerCase();
+      const phone = String(b.phone || "").trim();
+      const address = String(b.address || "").trim();
+      const signingType = String(b.signingType || "").trim();
+      const authorizedSignatory = String(b.authorizedSignatory || "").trim();
+      const socialLinks = Array.isArray(b.socialLinks) ? b.socialLinks.slice(0,100).map(function(x){return {name:String(x&&x.name||"").trim(),url:String(x&&x.url||"").trim()};}).filter(function(x){return x.name||x.url;}) : [];
+      const documentInput = Array.isArray(b.documents) ? b.documents.slice(0,10) : [];
+      if (!name || !purpose) return fail("กรุณากรอกข้อมูลที่จำเป็น");
+      if (purpose === "อื่น ๆ" && !purposeOther) return fail("กรุณากรอกวัตถุประสงค์อื่น ๆ");
+      if ([name,businessName,registrationNumber,position,contactName,contactEmail,phone,address,signingType,authorizedSignatory,purpose,purposeOther].some(function(x){return x.length>2000;})) return fail("ข้อมูลยาวเกินกำหนด");
+      if (contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) return fail("กรุณาตรวจสอบอีเมลผู้ประสานงาน");
+      for (const link of socialLinks) {
+        if (!link.name || !link.url || link.name.length>80 || link.url.length>500) return fail("กรุณากรอกชื่อช่องทางและ URL ให้ครบถ้วน");
+        try { const parsed=new URL(link.url); if(parsed.protocol!=="https:" && parsed.protocol!=="http:") return fail("URL ช่องทางโซเชียลไม่ถูกต้อง"); }
+        catch (_) { return fail("URL ช่องทางโซเชียลไม่ถูกต้อง"); }
+      }
+      const verifiedDocuments=[];
+      for (const item of documentInput) {
+        const kind=String(item&&item.kind||"");
+        const documentId=String(item&&item.document_id||"");
+        if (["national_id","company_certificate"].indexOf(kind)<0 || !documentId) return fail("รายการเอกสารไม่ถูกต้อง");
+        const document=await first(env,"SELECT id,filename FROM documents WHERE id=? AND user_id=?",[documentId,session.user_id]);
+        if(!document)return fail("ไม่พบเอกสารในบัญชีของคุณ",403);
+        verifiedDocuments.push({kind:kind,document_id:document.id,filename:document.filename});
+      }
+      if (!verifiedDocuments.some(function(x){return x.kind==="national_id";})) return fail("กรุณาแนบสำเนาบัตรประจำตัวประชาชน");
+      if (type==="company" && !verifiedDocuments.some(function(x){return x.kind==="company_certificate";})) return fail("กรุณาแนบหนังสือรับรองบริษัท");
+      const now = new Date().toISOString();
+      await run(env, "UPDATE partner_applications SET applicant_type=?,legal_name=?,business_name=?,purpose=?,purpose_other=?,registration_number=?,position=?,contact_name=?,contact_email=?,phone=?,address=?,signing_type=?,authorized_signatory=?,social_links_json=?,document_keys_json=?,status='submitted',admin_note=NULL,reviewed_at=NULL,reviewed_by=NULL,submitted_at=? WHERE id=? AND applicant_user_id=? AND status='more_info'",
+        [type,name,businessName,purpose,purposeOther||null,registrationNumber,position,contactName,contactEmail,phone,address,signingType,authorizedSignatory,JSON.stringify(socialLinks),JSON.stringify(verifiedDocuments),now,id,session.user_id]);
+      await audit(env, "user", session.user_id, "partner.application.resubmitted", "partner_application", id, { applicant_type:type,document_count:verifiedDocuments.length }, request);
+      return json({ok:true,application_id:id});
+    }
+    if (path === "/api/admin/settings/legal" && method === "GET") {
+      const adminSession=await requireAdmin(request,env);
+      if(!adminSession)return fail("กรุณาเข้าสู่ระบบผู้ดูแล",401);
+      const rows=await all(env,"SELECT key,value_json FROM system_settings WHERE key IN ('legal_privacy_html','legal_terms_html')");
+      const values={};for(const row of rows){try{values[row.key]=JSON.parse(row.value_json);}catch(_){values[row.key]="";}}
+      return json({ok:true,privacy_html:values.legal_privacy_html||"",terms_html:values.legal_terms_html||""});
+    }
+    if (path === "/api/admin/settings/legal" && method === "PATCH") {
+      const adminSession=await requireAdmin(request,env);
+      if(!adminSession)return fail("กรุณาเข้าสู่ระบบผู้ดูแล",401);
+      const b=await bodyJson(request);
+      const privacy=String(b.privacy_html||"");
+      const terms=String(b.terms_html||"");
+      if(privacy.length>100000||terms.length>100000)return fail("เนื้อหาเอกสารยาวเกินกำหนด");
+      const now=new Date().toISOString();
+      await env.DB.batch([
+        env.DB.prepare("INSERT INTO system_settings (key,value_json,updated_at) VALUES ('legal_privacy_html',?,?) ON CONFLICT(key) DO UPDATE SET value_json=excluded.value_json,updated_at=excluded.updated_at").bind(JSON.stringify(privacy),now),
+        env.DB.prepare("INSERT INTO system_settings (key,value_json,updated_at) VALUES ('legal_terms_html',?,?) ON CONFLICT(key) DO UPDATE SET value_json=excluded.value_json,updated_at=excluded.updated_at").bind(JSON.stringify(terms),now)
+      ]);
+      await audit(env,"admin","primary","admin.legal_documents.updated","system_settings","legal_documents",{privacy_length:privacy.length,terms_length:terms.length},request);
+      return json({ok:true});
+    }
+    if (path === "/api/admin/oidc/signing-key" && method === "GET") {
+      const adminSession=await requireAdmin(request,env);
+      if(!adminSession)return fail("กรุณาเข้าสู่ระบบผู้ดูแล",401);
+      const row=await first(env,"SELECT value_json FROM system_settings WHERE key='oidc_signing_keyset'");
+      if(!row)return json({ok:true,configured:false,issuer:oidcIssuer(env)});
+      try{const stored=JSON.parse(row.value_json||"{}");return json({ok:true,configured:!!(stored.kid&&stored.public_jwk&&stored.private_jwk_enc),kid:stored.kid,issuer:oidcIssuer(env),jwks_uri:oidcIssuer(env)+"/oauth/jwks.json"});}
+      catch(_){return fail("ข้อมูลกุญแจ OIDC เสียหาย กรุณาตรวจสอบระบบ",500);}
+    }
+    if (path === "/api/admin/oidc/signing-key/initialize" && method === "POST") {
+      const adminSession=await requireAdmin(request,env);
+      if(!adminSession)return fail("กรุณาเข้าสู่ระบบผู้ดูแล",401);
+      if(!env.MFA_ENCRYPTION_KEY)return fail("ระบบยังไม่ได้ตั้งค่ากุญแจเข้ารหัส",503);
+      const existing=await first(env,"SELECT value_json FROM system_settings WHERE key='oidc_signing_keyset'");
+      if(existing)return fail("ระบบมี OIDC signing key อยู่แล้ว หากต้องการหมุนกุญแจต้องดำเนินการตามขั้นตอน key rotation",409);
+      try{
+        const pair=await crypto.subtle.generateKey({name:"RSASSA-PKCS1-v1_5",modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:"SHA-256"},true,["sign","verify"]);
+        const privateJwk=await crypto.subtle.exportKey("jwk",pair.privateKey);
+        const publicJwk=await crypto.subtle.exportKey("jwk",pair.publicKey);
+        const kid="idchoice-"+bytesToB64(crypto.getRandomValues(new Uint8Array(12)));
+        privateJwk.kid=kid;privateJwk.alg="RS256";privateJwk.use="sig";privateJwk.key_ops=["sign"];
+        publicJwk.kid=kid;publicJwk.alg="RS256";publicJwk.use="sig";publicJwk.key_ops=["verify"];
+        const encrypted=await encryptSecret(env,JSON.stringify(privateJwk));
+        const value={kid:kid,private_jwk_enc:encrypted,public_jwk:publicJwk,created_at:new Date().toISOString()};
+        await run(env,"INSERT INTO system_settings (key,value_json,updated_at) VALUES ('oidc_signing_keyset',?,?) ON CONFLICT(key) DO NOTHING",[JSON.stringify(value),new Date().toISOString()]);
+        const saved=await first(env,"SELECT value_json FROM system_settings WHERE key='oidc_signing_keyset'");
+        if(!saved)return fail("ไม่สามารถบันทึกกุญแจ OIDC ได้",500);
+        const stored=JSON.parse(saved.value_json);
+        await audit(env,"admin","primary","admin.oidc.signing_key.initialized","oidc_signing_key",stored.kid,{},request);
+        return json({ok:true,configured:true,kid:stored.kid,issuer:oidcIssuer(env),jwks_uri:oidcIssuer(env)+"/oauth/jwks.json",message:"สร้างและจัดเก็บกุญแจลงนาม OIDC แบบเข้ารหัสแล้ว"});
+      }catch(error){
+        console.error("IDCHOICE_OIDC_KEY_INIT_ERROR",String(error&&error.message||"unknown"));
+        return fail("ไม่สามารถสร้างกุญแจลงนาม OIDC ได้",503);
+      }
+    }
+    if (path === "/api/admin/overview" && method === "GET") {
+      const adminSession = await requireAdmin(request, env);
+      if (!adminSession) return fail("กรุณาเข้าสู่ระบบผู้ดูแล", 401);
+      const stats = {
+        users: (await first(env, "SELECT COUNT(*) AS n FROM users")) .n,
+        partners: (await first(env, "SELECT COUNT(*) AS n FROM partner_apps")) .n,
+        pending: (await first(env, "SELECT COUNT(*) AS n FROM partner_applications WHERE status IN ('submitted','under_review','more_info')")) .n,
+        consents: (await first(env, "SELECT COUNT(*) AS n FROM user_consents WHERE status='active'")) .n
+      };
+      await audit(env, "admin", "primary", "admin.dashboard.viewed", "dashboard", "overview", {}, request);
+      return json({ ok: true, stats: stats });
+    }
+    if (path === "/api/admin/users" && method === "GET") {
+      const adminSession = await requireAdmin(request, env);
+      if (!adminSession) return fail("กรุณาเข้าสู่ระบบผู้ดูแล", 401);
+      const users = await all(env, "SELECT u.id,u.email,u.username,u.status,u.email_verified,u.created_at,u.last_login_at,p.first_name,p.last_name FROM users u LEFT JOIN user_profiles p ON p.user_id=u.id ORDER BY u.created_at DESC LIMIT 250");
+      await audit(env, "admin", "primary", "admin.users.list.viewed", "users", null, { count:users.length }, request);
+      return json({ ok: true, users: users });
+    }
+    if (path.startsWith("/api/admin/users/") && method === "GET") {
+      const adminSession = await requireAdmin(request, env);
+      if (!adminSession) return fail("กรุณาเข้าสู่ระบบผู้ดูแล", 401);
+      const id = path.split("/").pop();
+      const user = await first(env, "SELECT id,email,username,status,email_verified,created_at,last_login_at FROM users WHERE id=?", [id]);
+      if (!user) return fail("ไม่พบข้อมูล", 404);
+      const profile = await first(env, "SELECT * FROM user_profiles WHERE user_id=?", [id]);
+      const data = await all(env, "SELECT category_key,field_key,value_json,risk_level,updated_at FROM user_data WHERE user_id=? ORDER BY category_key,field_key", [id]);
+      const mfa = await first(env, "SELECT enabled,label,created_at,enabled_at FROM mfa_credentials WHERE user_id=?", [id]);
+      const documents = await all(env, "SELECT id,filename,content_type,size_bytes,created_at FROM documents WHERE user_id=? ORDER BY created_at DESC", [id]);
+      const consents = await all(env, "SELECT c.id,c.purpose,c.status,c.granted_at,c.expires_at,c.revoked_at,p.name AS partner_name FROM user_consents c JOIN partner_apps p ON p.id=c.partner_app_id WHERE c.user_id=? ORDER BY c.granted_at DESC", [id]);
+      const devices = await all(env, "SELECT id,device_label,created_at,last_used_at,expires_at FROM trusted_devices WHERE user_id=? ORDER BY created_at DESC", [id]);
+      const sessions = await all(env, "SELECT id,account_type,state,remember_me,created_at,last_seen_at,expires_at FROM sessions WHERE user_id=? AND account_type='user' ORDER BY created_at DESC LIMIT 100", [id]);
+      await audit(env, "admin", "primary", "admin.user.detail.viewed", "user", id, { includes_personal_data:true, document_count:documents.length, consent_count:consents.length }, request);
+      return json({ ok: true, user:user, profile:profile, data:data, categories:FIELD_CATALOG, mfa:mfa, documents:documents, consents:consents, devices:devices, sessions:sessions });
+    }
+    if (path.startsWith("/api/admin/users/") && method === "PATCH") {
+      const adminSession = await requireAdmin(request, env);
+      if (!adminSession) return fail("กรุณาเข้าสู่ระบบผู้ดูแล", 401);
+      const id = path.split("/")[4];
+      const body = await bodyJson(request);
+      if (body.status !== "active" && body.status !== "suspended") return fail("กรุณาตรวจสอบสถานะบัญชี");
+      const user = await first(env, "SELECT id,status FROM users WHERE id=?", [id]);
+      if (!user) return fail("ไม่พบข้อมูล", 404);
+      const now = new Date().toISOString();
+      await run(env, "UPDATE users SET status=?,updated_at=? WHERE id=?", [body.status,now,id]);
+      if (body.status === "suspended") {
+        await run(env, "UPDATE sessions SET state='revoked' WHERE user_id=? AND account_type='user' AND state='active'", [id]);
+        await run(env, "DELETE FROM trusted_devices WHERE user_id=?", [id]);
+      }
+      await run(env, "INSERT INTO notifications (id,user_id,type,title,body,payload_json,created_at) VALUES (?,?,?,?,?,?,?)", [uid(),id,"account_status",body.status==="suspended"?"บัญชีถูกระงับการใช้งาน":"บัญชีเปิดใช้งานแล้ว",body.status==="suspended"?"บัญชีของคุณถูกระงับการใช้งาน หากคิดว่าเป็นความผิดพลาด กรุณาติดต่อ IDCHOICE":"บัญชีของคุณกลับมาใช้งานได้แล้ว","{}",now]);
+      await audit(env,"admin","primary","admin.user.status.updated","user",id,{old_status:user.status,new_status:body.status},request);
+      return json({ok:true,status:body.status});
+    }
+    if (path.startsWith("/api/admin/users/") && path.endsWith("/revoke-access") && method === "POST") {
+      const adminSession = await requireAdmin(request, env);
+      if (!adminSession) return fail("กรุณาเข้าสู่ระบบผู้ดูแล", 401);
+      const id = path.split("/")[4];
+      const user = await first(env,"SELECT id FROM users WHERE id=?",[id]);
+      if(!user) return fail("ไม่พบข้อมูล",404);
+      await run(env,"UPDATE sessions SET state='revoked' WHERE user_id=? AND account_type='user' AND state='active'",[id]);
+      await run(env,"DELETE FROM trusted_devices WHERE user_id=?",[id]);
+      await audit(env,"admin","primary","admin.user.access.revoked","user",id,{},request);
+      return json({ok:true});
+    }
+    if (path === "/api/admin/applications" && method === "GET") {
+      const adminSession = await requireAdmin(request, env);
+      if (!adminSession) return fail("กรุณาเข้าสู่ระบบผู้ดูแล", 401);
+      const applications = await all(env, "SELECT a.*,u.email AS applicant_email FROM partner_applications a JOIN users u ON u.id=a.applicant_user_id ORDER BY a.submitted_at DESC LIMIT 200");
+      for (const application of applications) {
+        let submittedDocuments=[];
+        try { submittedDocuments=JSON.parse(application.document_keys_json||"[]"); } catch (_) {}
+        const files=[];
+        for (const item of submittedDocuments) {
+          const documentId=String(item&&item.document_id||"");
+          if(!documentId)continue;
+          const file=await first(env,"SELECT id,filename,content_type,size_bytes,created_at FROM documents WHERE id=? AND user_id=?",[documentId,application.applicant_user_id]);
+          if(file)files.push(Object.assign({},file,{kind:String(item.kind||"document")}));
+        }
+        application.documents=files;
+      }
+      await audit(env, "admin", "primary", "admin.partner_applications.viewed", "partner_applications", null, { count:applications.length }, request);
+      return json({ ok: true, applications: applications });
+    }
+    if (path.startsWith("/api/admin/applications/") && method === "PATCH") {
+      const adminSession = await requireAdmin(request, env);
+      if (!adminSession) return fail("กรุณาเข้าสู่ระบบผู้ดูแล", 401);
+      const id = path.split("/").pop();
+      const b = await bodyJson(request);
+      const allowed = ["under_review","more_info","approved","rejected"];
+      if (allowed.indexOf(b.status) < 0) return fail("กรุณาตรวจสอบสถานะ");
+      const adminNote = String(b.note || "").trim().slice(0,1000);
+      const application = await first(env, "SELECT * FROM partner_applications WHERE id=?", [id]);
+      if (!application) return fail("ไม่พบคำขอ", 404);
+      const now = new Date().toISOString();
+      await run(env, "UPDATE partner_applications SET status=?,admin_note=?,reviewed_at=?,reviewed_by=? WHERE id=?",
+        [b.status, adminNote, now, "primary", id]);
+      if (b.status === "approved") {
+        const existing = await first(env, "SELECT id FROM partner_apps WHERE application_id=?", [id]);
+        if (!existing) {
+          await run(env, "INSERT INTO partner_apps (id,application_id,owner_user_id,name,client_id,redirect_uris_json,status,created_at) VALUES (?,?,?,?,?,?,?,?)",
+            [uid(), id, application.applicant_user_id, application.business_name || application.legal_name, "idc_" + uid(), "[]", "draft", now]);
+        }
+        await run(env, "INSERT INTO notifications (id,user_id,type,title,body,payload_json,created_at) VALUES (?,?,?,?,?,?,?)",
+          [uid(), application.applicant_user_id, "partner_approved", "คำขอ Partner ได้รับการอนุมัติ", "คุณสามารถเริ่มตั้งค่าแอปพลิเคชันใน Partner Portal ได้", JSON.stringify({ application_id:id }), now]);
+      } else if (b.status === "more_info" || b.status === "rejected") {
+        await run(env, "INSERT INTO notifications (id,user_id,type,title,body,payload_json,created_at) VALUES (?,?,?,?,?,?,?)",
+          [uid(), application.applicant_user_id, "partner_update", "อัปเดตคำขอ Partner", b.status === "more_info" ? "ทีม IDCHOICE ขอข้อมูลเพิ่มเติม: " + adminNote : "คำขอ Partner ของคุณไม่ได้รับการอนุมัติ", JSON.stringify({ application_id:id, status:b.status, admin_note:adminNote }), now]);
+      }
+      await audit(env, "admin", "primary", "admin.partner_application.updated", "partner_application", id, { status:b.status }, request);
+      return json({ ok: true });
+    }
+    if (path === "/api/admin/partner/apps" && method === "GET") {
+      const adminSession=await requireAdmin(request,env);
+      if(!adminSession)return fail("กรุณาเข้าสู่ระบบผู้ดูแล",401);
+      const apps=await all(env,"SELECT p.id,p.name,p.client_id,p.redirect_uris_json,p.status,p.created_at,u.email AS owner_email,a.status AS application_status FROM partner_apps p JOIN partner_applications a ON a.id=p.application_id JOIN users u ON u.id=p.owner_user_id ORDER BY p.created_at DESC LIMIT 300");
+      return json({ok:true,apps:apps});
+    }
+    if (path.startsWith("/api/admin/partner/apps/") && method === "PATCH") {
+      const adminSession=await requireAdmin(request,env);
+      if(!adminSession)return fail("กรุณาเข้าสู่ระบบผู้ดูแล",401);
+      const id=path.split("/").pop(),body=await bodyJson(request),status=String(body.status||"");
+      if(!["approved","rejected","suspended","pending"].includes(status))return fail("สถานะแอปไม่ถูกต้อง");
+      const app=await first(env,"SELECT p.id,p.name,p.owner_user_id,p.redirect_uris_json,a.status AS application_status FROM partner_apps p JOIN partner_applications a ON a.id=p.application_id WHERE p.id=?",[id]);
+      if(!app)return fail("ไม่พบแอปพลิเคชัน",404);
+      if(status==="approved"){
+        let uris=[];try{uris=JSON.parse(app.redirect_uris_json||"[]");}catch(_){}
+        if(!["approved","api_enabled"].includes(app.application_status)||!uris.length||!app.name.trim())return fail("ต้องอนุมัติคำขอ Partner และตรวจ Redirect URI ก่อน");
+        for(const uri of uris)if(!oidcNormalizeRedirect(uri))return fail("พบ Redirect URI ที่ไม่ปลอดภัย");
+      }
+      await run(env,"UPDATE partner_apps SET status=? WHERE id=?",[status,id]);
+      const now=new Date().toISOString();
+      await run(env,"INSERT INTO notifications (id,user_id,type,title,body,payload_json,created_at) VALUES (?,?,?,?,?,?,?)",
+        [uid(),app.owner_user_id,"partner_app_status","สถานะแอปพลิเคชันเปลี่ยนแปลง","แอป "+app.name+" มีสถานะใหม่: "+status,JSON.stringify({app_id:id,status:status}),now]);
+      await audit(env,"admin","primary","admin.partner_app.status.updated","partner_app",id,{status:status},request);
+      return json({ok:true});
+    }
+    if (path === "/api/admin/scope-requests" && method === "GET") {
+      const adminSession = await requireAdmin(request, env);
+      if (!adminSession) return fail("กรุณาเข้าสู่ระบบผู้ดูแล", 401);
+      const requests = await all(env, "SELECT r.id,r.purpose,r.status,r.reviewed_at,s.scope,s.category_key,s.risk_level,p.name AS app_name,u.email AS partner_email FROM partner_scope_requests r JOIN scope_catalog s ON s.id=r.scope_id JOIN partner_apps p ON p.id=r.partner_app_id JOIN users u ON u.id=p.owner_user_id ORDER BY r.status,r.id DESC LIMIT 500");
+      await audit(env, "admin", "primary", "admin.scope_requests.viewed", "partner_scope_requests", null, { count:requests.length }, request);
+      return json({ ok:true, requests:requests });
+    }
+    if (path.startsWith("/api/admin/scope-requests/") && method === "PATCH") {
+      const adminSession = await requireAdmin(request, env);
+      if (!adminSession) return fail("กรุณาเข้าสู่ระบบผู้ดูแล", 401);
+      const id = path.split("/").pop();
+      const b = await bodyJson(request);
+      if (b.status !== "approved" && b.status !== "rejected") return fail("กรุณาตรวจสอบสถานะ");
+      const item = await first(env, "SELECT id FROM partner_scope_requests WHERE id=?", [id]);
+      if (!item) return fail("ไม่พบคำขอ", 404);
+      await run(env, "UPDATE partner_scope_requests SET status=?,reviewed_by=?,reviewed_at=? WHERE id=?",
+        [b.status, "primary", new Date().toISOString(), id]);
+      await audit(env, "admin", "primary", "admin.scope_request.reviewed", "partner_scope_request", id, { status:b.status }, request);
+      return json({ ok:true });
+    }
+    if (path === "/api/admin/audit" && method === "GET") {
+      const adminSession = await requireAdmin(request, env);
+      if (!adminSession) return fail("กรุณาเข้าสู่ระบบผู้ดูแล", 401);
+      const logs = await all(env, "SELECT actor_type,actor_id,action,target_type,target_id,metadata_json,created_at FROM audit_logs ORDER BY created_at DESC LIMIT 200");
+      return json({ ok: true, logs: logs });
+    }
+    if (path === "/api/admin/scopes" && method === "GET") {
+      const adminSession = await requireAdmin(request, env);
+      if (!adminSession) return fail("กรุณาเข้าสู่ระบบผู้ดูแล", 401);
+      const scopes = await all(env, "SELECT id,scope,category_key,title_th,title_en,risk_level,active FROM scope_catalog ORDER BY category_key,scope");
+      return json({ ok: true, scopes: scopes });
+    }
+    if (path.startsWith("/api/admin/scopes/") && method === "PATCH") {
+      const adminSession = await requireAdmin(request, env);
+      if (!adminSession) return fail("กรุณาเข้าสู่ระบบผู้ดูแล", 401);
+      const id = path.split("/").pop();
+      const body = await bodyJson(request);
+      if (typeof body.active !== "boolean") return fail("กรุณาตรวจสอบสถานะ Scope");
+      const scope = await first(env,"SELECT id,scope,active FROM scope_catalog WHERE id=?",[id]);
+      if(!scope) return fail("ไม่พบ Scope",404);
+      await run(env,"UPDATE scope_catalog SET active=? WHERE id=?",[body.active?1:0,id]);
+      await audit(env,"admin","primary","admin.scope.status.updated","scope",id,{scope:scope.scope,old_active:scope.active,new_active:body.active},request);
+      return json({ok:true,active:body.active});
+    }
+    return fail("ไม่พบหน้าที่ร้องขอ", 404);
+  } catch (error) {
+    console.error("IDCHOICE_REQUEST_ERROR", error && error.message ? error.message : "unknown");
+    return fail("ไม่สามารถทำรายการได้", 500);
+  }
+}
+export default { fetch: fetchHandler };
