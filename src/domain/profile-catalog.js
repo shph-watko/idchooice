@@ -2678,7 +2678,7 @@ export const PROFILE_CATEGORIES = RAW.map((category, categoryIndex) => ({
     labelEn: field.label,
     inputType: field.type,
     riskLevel: field.risk_level,
-    classification: CLASSIFICATION[field.risk_level] || "personal",
+    classification: category.key === "account" ? "account_internal" : (CLASSIFICATION[field.risk_level] || "personal"),
     options: field.options || [],
     sortOrder: fieldIndex + 1,
     partnerShareable: false,
