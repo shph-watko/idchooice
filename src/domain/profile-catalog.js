@@ -553,12 +553,6 @@ const RAW = [
         "label": "ทุนการศึกษา",
         "inputType": "textarea",
         "classification": "sensitive"
-      },
-      {
-        "id": "education_notes",
-        "label": "หมายเหตุการศึกษา",
-        "inputType": "textarea",
-        "classification": "personal"
       }
     ],
     "sortOrder": 5
@@ -1035,12 +1029,6 @@ const RAW = [
       {
         "id": "life_improvement",
         "label": "สิ่งที่ต้องการปรับปรุงในชีวิต",
-        "inputType": "textarea",
-        "classification": "personal"
-      },
-      {
-        "id": "daily_routine",
-        "label": "กิจวัตรประจำวัน",
         "inputType": "textarea",
         "classification": "personal"
       }
@@ -1671,6 +1659,12 @@ const RAW = [
         "classification": "account_internal"
       },
       {
+        "id": "password",
+        "label": "รหัสผ่าน",
+        "inputType": "password",
+        "classification": "account_internal"
+      },
+      {
         "id": "authentication_settings",
         "label": "การยืนยันตัวตน",
         "inputType": "authentication_setting",
@@ -1729,12 +1723,6 @@ const RAW = [
         "label": "การจัดการอุปกรณ์ที่เข้าสู่ระบบ",
         "inputType": "device_management",
         "classification": "account_internal"
-      },
-      {
-        "id": "active_sessions",
-        "label": "เซสชันที่เข้าสู่ระบบ",
-        "inputType": "device_management",
-        "classification": "account_internal"
       }
     ],
     "sortOrder": 20
@@ -1754,6 +1742,7 @@ export const PROFILE_CATEGORIES = RAW.map((category) => ({
     classification: field.classification === "personal" && field.id === "exercise_frequency" ? "sensitive" : field.classification,
     sortOrder: index + 1,
     partnerShareable: false,
+    storagePolicy: field.id === "password" ? "write_only_action" : "profile_value",
     explicitConsentRequired: true
   }))
 }));
