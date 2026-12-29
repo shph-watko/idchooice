@@ -17,7 +17,7 @@ This milestone establishes the foundation for the IDCHOICE platform. It includes
 
 ## Current implementation status
 
-- [x] GitHub repository initialized.
+- [x] GitHub repository initialized.\n- [x] Initial responsive User Portal shell and IDCHOICE design system committed.\n- [x] Worker `idchooice` deployed with a temporary workers.dev preview hostname.\n- [x] Worker D1, R2, and Static Assets bindings verified.\n- [x] GitHub Actions syntax checks and profile-catalog tests passed.
 - [x] Architecture and security baseline documented.
 - [x] D1 database created in APAC.
 - [x] Private R2 bucket created in APAC.
@@ -26,12 +26,12 @@ This milestone establishes the foundation for the IDCHOICE platform. It includes
 - [x] Profile field catalog added to source control.
 - [x] Worker health/readiness foundation added.
 - [x] Initial responsive portal shell added.
-- [ ] Bind D1 and R2 to the Worker.
-- [ ] Deploy the Worker to an isolated preview endpoint.
-- [ ] Verify the deployed readiness and catalog endpoints.
-- [ ] Implement and test registration/login/password recovery.
-- [ ] Implement passkey enrollment and assertion.
-- [ ] Implement TOTP enrollment, verification and recovery codes.
+- [x] Bind D1 and R2 to the Worker.
+- [x] Deploy the Worker to an isolated preview endpoint (workers.dev enabled; direct HTTP smoke test remains to be confirmed).
+- [ ] Verify the deployed readiness and catalog endpoints from an external HTTP client.
+- [ ] Implement and test registration/login/password recovery, including a real email delivery provider.
+- [ ] Implement and test passkey enrollment and assertion.
+- [ ] Implement TOTP enrollment, verification, recovery codes and trusted-device lifecycle.
 - [ ] Implement trusted-device lifecycle and session management.
 - [ ] Implement profile read/write APIs and per-field validation.
 - [ ] Implement upload authorization and private-file lifecycle.
@@ -53,3 +53,13 @@ Milestone 1 is complete only when:
 - Automated checks and end-to-end tests pass.
 
 A schema or visual shell by itself does not mark an authentication or profile-management feature complete.
+
+
+## Current deployment notes
+
+- The Worker is deployed as `idchooice` and bound to D1 `idchooice-db`, R2 `idchooice-private-files`, and the Static Assets binding.
+- The account-level workers.dev subdomain is enabled for preview: `https://idchooice.hr-phonixcenter.workers.dev`.
+- The requested custom hostname was supplied as `idchoice.mywepapp.website`. Cloudflare currently has a similarly named hostname `idchoice.mywebapp.website` mapped to a different Worker named `idchoice`. No custom-domain or DNS changes have been made. Confirm the intended spelling before routing production traffic.
+- `/dashboard` is currently only covered by the static single-page fallback. The actual administrator login and Admin Portal have not yet been implemented.
+- The deployed preview is a non-production foundation shell. No registration, authentication, profile CRUD, passkey, MFA, or partner data-sharing flow is complete yet.
+- The connected GitHub repository is currently public. Consider changing it to private before adding production business logic or operational documentation. No credentials or real user data were added to the repository.
