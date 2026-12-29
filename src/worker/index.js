@@ -2168,4 +2168,5 @@ async function fetchHandler(request, env) {
     return fail("ไม่สามารถทำรายการได้", 500);
   }
 }
+export { encryptProfileValue, decryptProfileValue, readUserDataValue };
 export default { fetch: fetchHandler };
