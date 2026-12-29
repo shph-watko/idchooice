@@ -52,8 +52,13 @@ test("high-risk health, financial and identity-document fields are restricted or
   }
 });
 
-test("passwords are not profile data fields", () => {
-  assert.equal(getProfileField("password"), null);
+test("password is a write-only account action and never a shareable profile value", () => {
+  const password = getProfileField("password");
+  assert.ok(password);
+  assert.equal(password.inputType, "password");
+  assert.equal(password.classification, "account_internal");
+  assert.equal(password.storagePolicy, "write_only_action");
+  assert.equal(password.partnerShareable, false);
   assert.equal(getProfileField("password_hash"), null);
 });
 
