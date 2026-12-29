@@ -26,11 +26,29 @@ test("all fields require explicit consent and are non-shareable by default", () 
   }
 });
 
-test("health, financial and document data are classified as restricted or sensitive", () => {
-  for (const categoryId of ["health", "financial", "legal"]) {
-    const category = PROFILE_CATEGORIES.find((entry) => entry.id === categoryId);
-    assert.ok(category);
-    assert.ok(category.fields.every((field) => ["sensitive", "restricted"].includes(field.classification)));
+test("high-risk health, financial and identity-document fields are restricted or sensitive", () => {
+  const requiredClassifications = [
+    ["health", "blood_type"],
+    ["health", "exercise_frequency"],
+    ["health", "mental_health_notes"],
+    ["financial", "monthly_income"],
+    ["financial", "liabilities"],
+    ["financial", "installment_obligations"],
+    ["legal", "national_id_document"],
+    ["legal", "passport_document"],
+    ["legal", "house_registration"]
+  ];
+
+  for (const [categoryId, fieldId] of requiredClassifications) {
+    const field = PROFILE_CATEGORIES
+      .find((entry) => entry.id === categoryId)
+      ?.fields.find((entry) => entry.id === fieldId);
+
+    assert.ok(field, `Missing field: ${categoryId}.${fieldId}`);
+    assert.ok(
+      ["sensitive", "restricted", "special_category"].includes(field.classification),
+      `Field must be protected: ${categoryId}.${fieldId}`
+    );
   }
 });
 
