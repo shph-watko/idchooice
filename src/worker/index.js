@@ -257,6 +257,35 @@ async function decryptSecret(env, value) {
   const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: iv }, key, ciphertext);
   return new TextDecoder().decode(plain);
 }
+async function profileDataKey(env, usage, keyVersion) {
+  const version = keyVersion || (env.PROFILE_ENCRYPTION_KEY ? "profile-secret-v1" : "mfa-derived-v1");
+  const secret = version === "profile-secret-v1" ? env.PROFILE_ENCRYPTION_KEY : env.MFA_ENCRYPTION_KEY;
+  if (!secret) throw new Error("profile_encryption_key_unavailable");
+  const material = await crypto.subtle.digest("SHA-256", encoder.encode("IDCHOICE_PROFILE_DATA_V1:" + secret));
+  const key = await crypto.subtle.importKey("raw", material, "AES-GCM", false, [usage]);
+  return { key: key, version: version };
+}
+async function encryptProfileValue(env, userId, category, field, value) {
+  const keyInfo = await profileDataKey(env, "encrypt");
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const aad = encoder.encode("idchoice.profile.v1|" + userId + "|" + category + "|" + field);
+  const clear = encoder.encode(JSON.stringify(value));
+  const cipher = await crypto.subtle.encrypt({name:"AES-GCM",iv:iv,additionalData:aad},keyInfo.key,clear);
+  return JSON.stringify({
+    __idchoice: "profile-v1",
+    key_version: keyInfo.version,
+    iv: bytesToB64(iv),
+    ciphertext: bytesToB64(new Uint8Array(cipher))
+  });
+}
+async function decryptProfileValue(env, userId, category, field, envelope) {
+  const keyInfo = await profileDataKey(env, "decrypt", envelope.key_version);
+  const iv = b64ToBytes(envelope.iv);
+  const ciphertext = b64ToBytes(envelope.ciphertext);
+  const aad = encoder.encode("idchoice.profile.v1|" + userId + "|" + category + "|" + field);
+  const clear = await crypto.subtle.decrypt({name:"AES-GCM",iv:iv,additionalData:aad},keyInfo.key,ciphertext);
+  return JSON.parse(new TextDecoder().decode(clear));
+}
 function safeHtml(value) {
   return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
     return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
@@ -418,6 +447,26 @@ function parseStoredValue(value) {
   if (value == null) return null;
   try { return JSON.parse(value); } catch (_) { return value; }
 }
+function isEncryptedProfileEnvelope(value) {
+  return !!(value && typeof value === "object"
+    && value.__idchoice === "profile-v1"
+    && typeof value.key_version === "string"
+    && typeof value.iv === "string"
+    && typeof value.ciphertext === "string");
+}
+async function readUserDataValue(env, userId, category, field, row) {
+  const raw = row && row.value_json;
+  const parsed = parseStoredValue(raw);
+  if (isEncryptedProfileEnvelope(parsed)) {
+    return await decryptProfileValue(env, userId, category, field, parsed);
+  }
+  const encrypted = await encryptProfileValue(env, userId, category, field, parsed);
+  const now = new Date().toISOString();
+  await run(env,
+    "UPDATE user_data SET value_json=?,updated_at=? WHERE user_id=? AND category_key=? AND field_key=? AND value_json=?",
+    [encrypted, now, userId, category, field, raw]);
+  return parsed;
+}
 function valueIsFilled(value) {
   if (value == null) return false;
   if (typeof value === "string") return value.trim().length > 0;
@@ -441,7 +490,7 @@ async function requirePartnerApi(request, env) {
 }
 async function getUserFieldValue(env, userId, category, field) {
   const row = await first(env, "SELECT value_json FROM user_data WHERE user_id=? AND category_key=? AND field_key=?", [userId,category,field]);
-  if (row) return parseStoredValue(row.value_json);
+  if (row) return await readUserDataValue(env, userId, category, field, row);
   if (category === "personal" && ["prefix","first_name","last_name"].indexOf(field)>=0) {
     const profile = await first(env,"SELECT prefix,first_name,last_name FROM user_profiles WHERE user_id=?",[userId]);
     return profile ? profile[field] : null;
@@ -1224,7 +1273,13 @@ async function fetchHandler(request, env) {
       const documents=await all(env,"SELECT id,filename,content_type,size_bytes,created_at FROM documents WHERE user_id=? ORDER BY created_at DESC",[session.user_id]);
       const consents=await all(env,"SELECT id,partner_app_id,purpose,status,granted_at,expires_at FROM user_consents WHERE user_id=? ORDER BY granted_at DESC",[session.user_id]);
       await audit(env,"user",session.user_id,"user.data.exported","user",session.user_id,{field_count:data.length,document_count:documents.length},request);
-      return json({ok:true,exported_at:new Date().toISOString(),user:user,profile:profile,data:data.map(function(row){return Object.assign({},row,{value:parseStoredValue(row.value_json)});}),documents:documents,consents:consents},200,{"Content-Disposition":"attachment; filename=\"idchoice-personal-data.json\""});
+      const exportData = [];
+      for (const row of data) {
+        exportData.push(Object.assign({}, row, {
+          value: await readUserDataValue(env, session.user_id, row.category_key, row.field_key, row)
+        }));
+      }
+      return json({ok:true,exported_at:new Date().toISOString(),user:user,profile:profile,data:exportData,documents:documents,consents:consents},200,{"Content-Disposition":"attachment; filename=\"idchoice-personal-data.json\""});
     }
     if (path === "/api/user/fields" && method === "GET") {
       const session = await requireUser(request, env);
@@ -1235,7 +1290,7 @@ async function fetchHandler(request, env) {
       const mfa = await first(env, "SELECT enabled FROM mfa_credentials WHERE user_id=?", [session.user_id]);
       const devices = await all(env, "SELECT id FROM trusted_devices WHERE user_id=? AND expires_at>?", [session.user_id,new Date().toISOString()]);
       const values = {};
-      for (const row of rows) values[row.category_key + "." + row.field_key] = parseStoredValue(row.value_json);
+      for (const row of rows) values[row.category_key + "." + row.field_key] = await readUserDataValue(env, session.user_id, row.category_key, row.field_key, row);
       function prefill(key, value) { if (value != null && value !== "" && values[key] == null) values[key] = value; }
       prefill("personal.prefix", profile && profile.prefix);
       prefill("personal.first_name", profile && profile.first_name);
@@ -1277,7 +1332,17 @@ async function fetchHandler(request, env) {
       const session = await requireUser(request, env);
       if (!session) return fail("กรุณาเข้าสู่ระบบ", 401);
       const rows = await all(env, "SELECT category_key,field_key,value_json,risk_level,updated_at FROM user_data WHERE user_id=? ORDER BY category_key,field_key", [session.user_id]);
-      return json({ ok: true, items: rows.map(function (r) { let value = r.value_json; try { value = JSON.parse(value); } catch (_) {} return { category_key:r.category_key,field_key:r.field_key,value:value,risk_level:r.risk_level,updated_at:r.updated_at }; }) });
+      const items = [];
+      for (const row of rows) {
+        items.push({
+          category_key: row.category_key,
+          field_key: row.field_key,
+          value: await readUserDataValue(env, session.user_id, row.category_key, row.field_key, row),
+          risk_level: row.risk_level,
+          updated_at: row.updated_at
+        });
+      }
+      return json({ ok: true, items: items });
     }
     if (path === "/api/user/data" && method === "PUT") {
       const session = await requireUser(request, env);
@@ -1298,8 +1363,9 @@ async function fetchHandler(request, env) {
       if (["number","year","rating"].indexOf(definition.type) >= 0 && value !== "" && (!Number.isFinite(Number(value)) || Number(value) < 0)) return fail("กรุณาตรวจสอบข้อมูลที่กรอก");
       const now = new Date().toISOString();
       const risk = definition.risk_level || "L2";
+      const encryptedValue = await encryptProfileValue(env, session.user_id, category, field, value);
       await run(env, "INSERT INTO user_data (id,user_id,category_key,field_key,value_json,risk_level,updated_at) VALUES (?,?,?,?,?,?,?) ON CONFLICT(user_id,category_key,field_key) DO UPDATE SET value_json=excluded.value_json,risk_level=excluded.risk_level,updated_at=excluded.updated_at",
-        [uid(),session.user_id,category,field,encoded,risk,now]);
+        [uid(),session.user_id,category,field,encryptedValue,risk,now]);
       if (category === "personal" && ["prefix","first_name","last_name"].indexOf(field)>=0) {
         const existing = await first(env,"SELECT user_id FROM user_profiles WHERE user_id=?",[session.user_id]);
         const col = field;
@@ -1886,8 +1952,13 @@ async function fetchHandler(request, env) {
       const consents = await all(env, "SELECT c.id,c.purpose,c.status,c.granted_at,c.expires_at,c.revoked_at,p.name AS partner_name FROM user_consents c JOIN partner_apps p ON p.id=c.partner_app_id WHERE c.user_id=? ORDER BY c.granted_at DESC", [id]);
       const devices = await all(env, "SELECT id,device_label,created_at,last_used_at,expires_at FROM trusted_devices WHERE user_id=? ORDER BY created_at DESC", [id]);
       const sessions = await all(env, "SELECT id,account_type,state,remember_me,created_at,last_seen_at,expires_at FROM sessions WHERE user_id=? AND account_type='user' ORDER BY created_at DESC LIMIT 100", [id]);
+      const decryptedData = [];
+      for (const row of data) {
+        const value = await readUserDataValue(env, id, row.category_key, row.field_key, row);
+        decryptedData.push(Object.assign({}, row, { value_json: JSON.stringify(value) }));
+      }
       await audit(env, "admin", "primary", "admin.user.detail.viewed", "user", id, { includes_personal_data:true, document_count:documents.length, consent_count:consents.length }, request);
-      return json({ ok: true, user:user, profile:profile, data:data, categories:FIELD_CATALOG, mfa:mfa, documents:documents, consents:consents, devices:devices, sessions:sessions });
+      return json({ ok: true, user:user, profile:profile, data:decryptedData, categories:FIELD_CATALOG, mfa:mfa, documents:documents, consents:consents, devices:devices, sessions:sessions });
     }
     if (path.startsWith("/api/admin/users/") && method === "PATCH") {
       const adminSession = await requireAdmin(request, env);
