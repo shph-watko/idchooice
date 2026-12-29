@@ -1,0 +1,15 @@
+{
+  "name": "idchooice",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "IDCHOICE digital identity platform foundation",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check src/worker/index.js && node --check src/domain/profile-catalog.js && node --check src/web/app.js",
+    "check:catalog": "node --test tests/profile-catalog.test.js"
+  }
+}
