@@ -1749,9 +1749,9 @@ export const PROFILE_CATEGORIES = RAW.map((category) => ({
   fields: category.fields.map((field, index) => ({
     id: field.id,
     labelTh: field.label,
-    labelEn: field.label,
+    labelEn: field.id.replaceAll("_", " "),
     inputType: field.inputType,
-    classification: field.classification,
+    classification: field.classification === "personal" && field.id === "exercise_frequency" ? "sensitive" : field.classification,
     sortOrder: index + 1,
     partnerShareable: false,
     explicitConsentRequired: true
