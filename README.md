@@ -9,7 +9,7 @@ IDCHOICE is a privacy-first digital identity platform. This repository contains 
 ## Project configuration
 
 - Primary domain target: `https://idchoice.mywepapp.website` (DNS/domain spelling must be confirmed before production routing)
-- Admin route target: `/dashboard` (Admin authentication is scheduled for a later milestone)
+- Admin route target: `/dashboard` (currently a placeholder route; Admin authentication is not implemented)\n- Preview URL: `https://idchooice.hr-phonixcenter.workers.dev` (non-production)
 - GitHub repository: `shph-watko/idchooice`
 - Cloudflare Worker: `idchooice`
 - Cloudflare D1: `idchooice-db`
