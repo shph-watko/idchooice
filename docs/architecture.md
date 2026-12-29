@@ -8,37 +8,45 @@ IDCHOICE is divided into three application areas:
 - **Developer Portal:** organization applications, verified-partner onboarding, approved scopes, API credentials, sandbox and documentation.
 - **Admin Portal:** organization review, user support, scope governance, risk monitoring and audited administrative operations.
 
-The three portals share identity and authorization services but must not share unrestricted UI or API permissions.
+The three portals share identity and authorization services but do not share unrestricted UI or API permissions.
 
-## 2. Runtime and storage
+## 2. Production runtime and storage
 
-- Cloudflare Worker `idchooice` is the intended application runtime.
-- D1 database `idchooice-db` stores relational records.
-- R2 bucket `idchooice-private-files` stores private uploaded objects.
-- Worker bindings are named `DB` and `PRIVATE_FILES`.
-- Production secrets are configured outside source control.
+- Production hostname: `https://idchoice.mywebapp.website`.
+- Production Cloudflare Worker: `idchoice`.
+- Production D1 database: `idchoice-db`.
+- Production R2 bucket: `idchoice-private`.
+- Worker bindings include `DB`, `FILES`, and `EMAIL`; authentication and mail credentials are configured as Cloudflare secrets.
+- The Worker is deployed with the existing compatibility date and `nodejs_compat` flag.
 
-D1 stores metadata and encrypted sensitive values. R2 stores private binary objects. Public URLs to identity documents are prohibited.
+The similarly named `idchooice` Worker, D1 `idchooice-db`, and R2 `idchooice-private-files` are isolated staging resources. They are not connected to the production hostname.
 
-## 3. Data isolation
+## 3. Data isolation and encryption
 
-Every user-owned record carries a `user_id`. Every organization-owned record carries an `organization_id`. Queries must be scoped by the authenticated principal and validated on the server. Client-supplied identifiers are never sufficient authorization.
+Every user-owned record carries a `user_id`. Every organization-owned record carries an `organization_id`. Queries are scoped by the authenticated principal and validated on the server. Client-supplied identifiers are never sufficient authorization.
 
-Sensitive profile fields use application-layer encryption before persistence. The encryption key is supplied through a Cloudflare Worker secret and must be versioned for rotation.
+User-entered profile values are encrypted with AES-GCM before persistence. Each value receives a fresh 96-bit IV, and the user ID, category and field key are authenticated as additional data. A ciphertext moved to a different user or field fails authentication.
+
+The profile encryption key is derived with a purpose-specific domain prefix. The Worker prefers `PROFILE_ENCRYPTION_KEY`; the current deployment falls back to a derived subkey from `MFA_ENCRYPTION_KEY`. Envelopes carry a key-version label. Key rotation must retain decryption access to older key versions.
+
+Legacy profile rows are migrated lazily when read through authorized application paths. A compare-and-set update ensures a concurrent edit is not overwritten.
+
+R2 stores private binary objects. Public URLs to identity documents are prohibited.
 
 ## 4. Request flow
 
 1. Worker receives the request and assigns a request identifier.
 2. Request origin and method are validated.
-3. Authentication middleware establishes the principal (to be implemented in the account milestone).
+3. Authentication middleware establishes the principal.
 4. Authorization middleware checks the requested resource and action.
 5. Input is validated and database values are bound using prepared statements.
-6. The result is returned with security headers.
-7. Security-relevant actions are written to an audit record without logging raw secrets or sensitive field values.
+6. Profile values are encrypted before being written to D1.
+7. The result is returned with security headers.
+8. Security-relevant actions are written to an audit record without logging raw secrets or sensitive field values.
 
 ## 5. Profile data model
 
-The 20 profile categories are represented in a catalog. Each field has a stable field identifier, UI input type, sensitivity classification, and optional partner scope identifier.
+The 20 profile categories contain 261 fields. Each field has a stable identifier, UI input type and risk classification.
 
 Profile values have explicit states:
 
@@ -51,24 +59,27 @@ Profile values have explicit states:
 
 An absent value is not interpreted as consent. A profile-completion percentage is a usability indicator only and must not pressure users to provide sensitive data.
 
+Password fields are write-only account actions. They are never profile values or partner-shareable data.
+
 ## 6. Authentication boundaries
 
-Password credentials, passkey public-key credentials, TOTP factors, recovery codes, trusted devices, and sessions are stored separately. Biometric templates and device PINs remain with the authenticator and are never collected by IDCHOICE.
+Password credentials, passkey public-key credentials, TOTP factors, recovery codes, trusted devices and sessions are stored separately. Biometric templates and device PINs remain with the authenticator and are never collected by IDCHOICE.
 
-The account-security milestone must use reviewed WebAuthn and TOTP implementations, safe session cookies, CSRF protections, rate limits, recovery controls, and end-to-end tests before production use.
+MFA recovery codes are random, stored as hashes and consumed once. Regeneration revokes earlier codes. Password-reset requests return a generic response whether or not an account exists.
+
+End-to-end testing of registration, email delivery, Passkey, TOTP, recovery and reset flows remains a production acceptance task.
 
 ## 7. Partner data access boundary
 
-Partner data sharing is not part of the first milestone's runtime. Future access must be the intersection of:
-
+Partner data access is the intersection of:
 - scopes approved by IDCHOICE administrators for that application,
 - scopes requested by that application,
 - scopes consented to by the user,
 - policy and token restrictions,
 - and data that the user has actually supplied.
 
-This intersection must be enforced by the Worker for every protected request. UI checks alone are insufficient.
+This intersection is enforced by the Worker for every protected request. UI checks alone are insufficient.
 
 ## 8. Deployment boundary
 
-The production hostname must not be routed to a partially implemented Worker. The currently configured domain spelling must be confirmed before DNS or Worker routes are changed.
+Only Worker `idchoice` is attached to the production hostname. Staging Worker `idchooice` remains isolated. Production deployments must preserve existing D1, R2, email and secret bindings, and must not reset or replace the production database.
