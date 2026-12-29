@@ -389,7 +389,8 @@ async function oidcIssueCode(env,authRequest) {
 async function oidcGetUserClaims(env,userId,scopes) {
   const user=await first(env,"SELECT id,email,username,email_verified FROM users WHERE id=? AND status='active'",[userId]);
   if(!user)return null;
-  const profile=await first(env,"SELECT first_name,last_name,locale FROM user_profiles WHERE user_id=?",[userId]);
+  const profileRaw=await first(env,"SELECT first_name,last_name,locale FROM user_profiles WHERE user_id=?",[userId]);
+  const profile=await readProfileRecord(env,userId,profileRaw);
   const claims={sub:user.id};
   if(scopes.includes("email")){claims.email=user.email;claims.email_verified=Number(user.email_verified)===1;}
   if(scopes.includes("profile")){
@@ -467,6 +468,45 @@ async function readUserDataValue(env, userId, category, field, row) {
     [encrypted, now, userId, category, field, raw]);
   return parsed;
 }
+const PROFILE_COLUMN_MAP = {
+  prefix: ["personal", "prefix"],
+  custom_prefix: ["personal", "custom_prefix"],
+  first_name: ["personal", "first_name"],
+  last_name: ["personal", "last_name"],
+  phone_e164: ["contact", "phone"]
+};
+async function encryptProfileColumn(env, userId, column, value) {
+  const mapping = PROFILE_COLUMN_MAP[column];
+  if (!mapping) throw new Error("profile_column_not_allowed");
+  if (value == null || value === "") return value == null ? null : "";
+  return await encryptProfileValue(env, userId, mapping[0], mapping[1], value);
+}
+async function readProfileColumn(env, userId, column, storedValue) {
+  const mapping = PROFILE_COLUMN_MAP[column];
+  if (!mapping) throw new Error("profile_column_not_allowed");
+  if (storedValue == null || storedValue === "") return storedValue;
+  const parsed = parseStoredValue(storedValue);
+  let value;
+  if (isEncryptedProfileEnvelope(parsed)) {
+    value = await decryptProfileValue(env, userId, mapping[0], mapping[1], parsed);
+  } else {
+    value = parsed;
+    const encrypted = await encryptProfileValue(env, userId, mapping[0], mapping[1], value);
+    await run(env, "UPDATE user_profiles SET " + column + "=? WHERE user_id=? AND " + column + "=?",
+      [encrypted, userId, storedValue]);
+  }
+  return value;
+}
+async function readProfileRecord(env, userId, profile) {
+  if (!profile) return profile;
+  const result = Object.assign({}, profile);
+  for (const column of Object.keys(PROFILE_COLUMN_MAP)) {
+    if (Object.prototype.hasOwnProperty.call(result, column)) {
+      result[column] = await readProfileColumn(env, userId, column, result[column]);
+    }
+  }
+  return result;
+}
 function valueIsFilled(value) {
   if (value == null) return false;
   if (typeof value === "string") return value.trim().length > 0;
@@ -493,11 +533,11 @@ async function getUserFieldValue(env, userId, category, field) {
   if (row) return await readUserDataValue(env, userId, category, field, row);
   if (category === "personal" && ["prefix","first_name","last_name"].indexOf(field)>=0) {
     const profile = await first(env,"SELECT prefix,first_name,last_name FROM user_profiles WHERE user_id=?",[userId]);
-    return profile ? profile[field] : null;
+    return profile ? await readProfileColumn(env, userId, field, profile[field]) : null;
   }
   if (category === "contact" && field === "phone") {
     const profile = await first(env,"SELECT phone_e164 FROM user_profiles WHERE user_id=?",[userId]);
-    return profile ? profile.phone_e164 : null;
+    return profile ? await readProfileColumn(env, userId, "phone_e164", profile.phone_e164) : null;
   }
   if (category === "account" && field === "username") {
     const user = await first(env,"SELECT username FROM users WHERE id=?",[userId]);
@@ -844,9 +884,14 @@ async function fetchHandler(request, env) {
       const now = new Date().toISOString();
       try {
         const hashed = await passwordHash(password);
+        const protectedPrefix = await encryptProfileColumn(env, id, "prefix", prefix);
+        const protectedCustomPrefix = await encryptProfileColumn(env, id, "custom_prefix", prefix==="อื่น ๆ"?customPrefix:null);
+        const protectedFirstName = await encryptProfileColumn(env, id, "first_name", firstName);
+        const protectedLastName = await encryptProfileColumn(env, id, "last_name", lastName);
+        const protectedPhone = await encryptProfileColumn(env, id, "phone_e164", phone||null);
         await env.DB.batch([
           env.DB.prepare("INSERT INTO users (id,email,username,password_hash,status,email_verified,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)").bind(id,email,username,hashed,"active",1,now,now),
-          env.DB.prepare("INSERT INTO user_profiles (user_id,prefix,custom_prefix,first_name,last_name,phone_e164,locale,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?)").bind(id,prefix,prefix==="อื่น ๆ"?customPrefix:null,firstName,lastName,phone||null,"th",now,now),
+          env.DB.prepare("INSERT INTO user_profiles (user_id,prefix,custom_prefix,first_name,last_name,phone_e164,locale,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?)").bind(id,protectedPrefix,protectedCustomPrefix,protectedFirstName,protectedLastName,protectedPhone,"th",now,now),
           env.DB.prepare("DELETE FROM email_verification_codes WHERE email=?").bind(email)
         ]);
       } catch (error) {
@@ -912,7 +957,8 @@ async function fetchHandler(request, env) {
       if (!session || session.state !== "active") return fail("ยังไม่ได้เข้าสู่ระบบ", 401);
       if (session.account_type === "admin") return json({ ok: true, accountType: "admin" });
       const user = await first(env, "SELECT id,email,username,status,email_verified,created_at,last_login_at FROM users WHERE id=?", [session.user_id]);
-      const profile = await first(env, "SELECT prefix,first_name,last_name,phone_e164,locale FROM user_profiles WHERE user_id=?", [session.user_id]);
+      const profileRaw = await first(env, "SELECT prefix,first_name,last_name,phone_e164,locale FROM user_profiles WHERE user_id=?", [session.user_id]);
+      const profile = await readProfileRecord(env, session.user_id, profileRaw);
       return json({ ok: true, accountType: "user", user: Object.assign({}, user || {}, profile || {}) });
     }
     if (path === "/api/auth/logout" && method === "POST") {
@@ -1268,7 +1314,8 @@ async function fetchHandler(request, env) {
       const session=await requireUser(request,env);
       if(!session) return fail("กรุณาเข้าสู่ระบบ",401);
       const user=await first(env,"SELECT id,email,username,status,email_verified,created_at,last_login_at FROM users WHERE id=?",[session.user_id]);
-      const profile=await first(env,"SELECT prefix,first_name,last_name,phone_e164,avatar_key,created_at,updated_at FROM user_profiles WHERE user_id=?",[session.user_id]);
+      const profileRaw=await first(env,"SELECT prefix,custom_prefix,first_name,last_name,phone_e164,avatar_key,created_at,updated_at FROM user_profiles WHERE user_id=?",[session.user_id]);
+      const profile=await readProfileRecord(env,session.user_id,profileRaw);
       const data=await all(env,"SELECT category_key,field_key,value_json,risk_level,updated_at FROM user_data WHERE user_id=? ORDER BY category_key,field_key",[session.user_id]);
       const documents=await all(env,"SELECT id,filename,content_type,size_bytes,created_at FROM documents WHERE user_id=? ORDER BY created_at DESC",[session.user_id]);
       const consents=await all(env,"SELECT id,partner_app_id,purpose,status,granted_at,expires_at FROM user_consents WHERE user_id=? ORDER BY granted_at DESC",[session.user_id]);
@@ -1285,7 +1332,8 @@ async function fetchHandler(request, env) {
       const session = await requireUser(request, env);
       if (!session) return fail("กรุณาเข้าสู่ระบบ", 401);
       const rows = await all(env, "SELECT category_key,field_key,value_json,updated_at FROM user_data WHERE user_id=?", [session.user_id]);
-      const profile = await first(env, "SELECT prefix,first_name,last_name,phone_e164 FROM user_profiles WHERE user_id=?", [session.user_id]);
+      const profileRaw = await first(env, "SELECT prefix,first_name,last_name,phone_e164 FROM user_profiles WHERE user_id=?", [session.user_id]);
+      const profile = await readProfileRecord(env, session.user_id, profileRaw);
       const user = await first(env, "SELECT username,email,password_hash FROM users WHERE id=?", [session.user_id]);
       const mfa = await first(env, "SELECT enabled FROM mfa_credentials WHERE user_id=?", [session.user_id]);
       const devices = await all(env, "SELECT id FROM trusted_devices WHERE user_id=? AND expires_at>?", [session.user_id,new Date().toISOString()]);
@@ -1369,13 +1417,15 @@ async function fetchHandler(request, env) {
       if (category === "personal" && ["prefix","first_name","last_name"].indexOf(field)>=0) {
         const existing = await first(env,"SELECT user_id FROM user_profiles WHERE user_id=?",[session.user_id]);
         const col = field;
-        if (existing) await run(env,"UPDATE user_profiles SET " + col + "=?,updated_at=? WHERE user_id=?",[String(value || ""),now,session.user_id]);
-        else await run(env,"INSERT INTO user_profiles (user_id,"+col+",created_at,updated_at) VALUES (?,?,?,?)",[session.user_id,String(value || ""),now,now]);
+        const protectedValue = await encryptProfileColumn(env, session.user_id, col, value);
+        if (existing) await run(env,"UPDATE user_profiles SET " + col + "=?,updated_at=? WHERE user_id=?",[protectedValue,now,session.user_id]);
+        else await run(env,"INSERT INTO user_profiles (user_id,"+col+",created_at,updated_at) VALUES (?,?,?,?)",[session.user_id,protectedValue,now,now]);
       }
       if (category === "contact" && field === "phone") {
         const existing = await first(env,"SELECT user_id FROM user_profiles WHERE user_id=?",[session.user_id]);
-        if (existing) await run(env,"UPDATE user_profiles SET phone_e164=?,updated_at=? WHERE user_id=?",[String(value || ""),now,session.user_id]);
-        else await run(env,"INSERT INTO user_profiles (user_id,phone_e164,created_at,updated_at) VALUES (?,?,?,?)",[session.user_id,String(value || ""),now,now]);
+        const protectedPhone = await encryptProfileColumn(env, session.user_id, "phone_e164", value);
+        if (existing) await run(env,"UPDATE user_profiles SET phone_e164=?,updated_at=? WHERE user_id=?",[protectedPhone,now,session.user_id]);
+        else await run(env,"INSERT INTO user_profiles (user_id,phone_e164,created_at,updated_at) VALUES (?,?,?,?)",[session.user_id,protectedPhone,now,now]);
       }
       await audit(env,"user",session.user_id,"user.data.updated","user_data",category+"."+field,{risk_level:risk},request);
       await refreshPendingDataRequests(env,session.user_id);
@@ -1522,7 +1572,8 @@ async function fetchHandler(request, env) {
       if(!consumed)return json({error:"invalid_grant",error_description:"Authorization code has already been used"},400);
       const scopes=JSON.parse(authCode.scope_json),user=await first(env,"SELECT id,email,username,email_verified,status FROM users WHERE id=?",[authCode.user_id]);
       if(!user||user.status!=="active")return json({error:"invalid_grant",error_description:"User is unavailable"},400);
-      const profile=await first(env,"SELECT first_name,last_name,locale FROM user_profiles WHERE user_id=?",[user.id]);
+      const profileRaw=await first(env,"SELECT first_name,last_name,locale FROM user_profiles WHERE user_id=?",[user.id]);
+  const profile=await readProfileRecord(env,user.id,profileRaw);
       const nowSeconds=Math.floor(now.getTime()/1000),accessToken=bytesToB64(crypto.getRandomValues(new Uint8Array(32))),accessExpires=new Date(now.getTime()+3600000).toISOString();
       await run(env,"INSERT INTO oidc_access_tokens (id,token_hash,client_app_id,user_id,scope_json,expires_at,created_at) VALUES (?,?,?,?,?,?,?)",[uid(),await sha256(accessToken),app.id,user.id,JSON.stringify(scopes),accessExpires,nowIso]);
       const claims={iss:oidcIssuer(env),sub:user.id,aud:app.client_id,iat:nowSeconds,exp:nowSeconds+3600,nonce:authCode.nonce_value};
@@ -1936,6 +1987,10 @@ async function fetchHandler(request, env) {
       const adminSession = await requireAdmin(request, env);
       if (!adminSession) return fail("กรุณาเข้าสู่ระบบผู้ดูแล", 401);
       const users = await all(env, "SELECT u.id,u.email,u.username,u.status,u.email_verified,u.created_at,u.last_login_at,p.first_name,p.last_name FROM users u LEFT JOIN user_profiles p ON p.user_id=u.id ORDER BY u.created_at DESC LIMIT 250");
+      for (const user of users) {
+        user.first_name = await readProfileColumn(env, user.id, "first_name", user.first_name);
+        user.last_name = await readProfileColumn(env, user.id, "last_name", user.last_name);
+      }
       await audit(env, "admin", "primary", "admin.users.list.viewed", "users", null, { count:users.length }, request);
       return json({ ok: true, users: users });
     }
@@ -1945,7 +2000,8 @@ async function fetchHandler(request, env) {
       const id = path.split("/").pop();
       const user = await first(env, "SELECT id,email,username,status,email_verified,created_at,last_login_at FROM users WHERE id=?", [id]);
       if (!user) return fail("ไม่พบข้อมูล", 404);
-      const profile = await first(env, "SELECT * FROM user_profiles WHERE user_id=?", [id]);
+      const profileRaw = await first(env, "SELECT * FROM user_profiles WHERE user_id=?", [id]);
+      const profile = await readProfileRecord(env, id, profileRaw);
       const data = await all(env, "SELECT category_key,field_key,value_json,risk_level,updated_at FROM user_data WHERE user_id=? ORDER BY category_key,field_key", [id]);
       const mfa = await first(env, "SELECT enabled,label,created_at,enabled_at FROM mfa_credentials WHERE user_id=?", [id]);
       const documents = await all(env, "SELECT id,filename,content_type,size_bytes,created_at FROM documents WHERE user_id=? ORDER BY created_at DESC", [id]);
