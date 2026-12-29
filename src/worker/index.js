@@ -1280,7 +1280,8 @@ async function fetchHandler(request, env) {
         const existing=await getUserFieldValue(env,session.user_id,category,field);
         const value=(existing && typeof existing==="object" && !Array.isArray(existing))?Object.assign({},existing):{value:existing};
         value.document={id:id,filename:filename,content_type:file.type,size_bytes:file.size};
-        await run(env,"INSERT INTO user_data (id,user_id,category_key,field_key,value_json,risk_level,updated_at) VALUES (?,?,?,?,?,?,?) ON CONFLICT(user_id,category_key,field_key) DO UPDATE SET value_json=excluded.value_json,updated_at=excluded.updated_at",[uid(),session.user_id,category,field,JSON.stringify(value),definition.risk_level||"L2",now]);
+        const encryptedValue = await encryptProfileValue(env, session.user_id, category, field, value);
+        await run(env,"INSERT INTO user_data (id,user_id,category_key,field_key,value_json,risk_level,updated_at) VALUES (?,?,?,?,?,?,?) ON CONFLICT(user_id,category_key,field_key) DO UPDATE SET value_json=excluded.value_json,updated_at=excluded.updated_at",[uid(),session.user_id,category,field,encryptedValue,definition.risk_level||"L2",now]);
         await refreshPendingDataRequests(env,session.user_id);
       }
       await audit(env,"user",session.user_id,"user.document.uploaded","document",id,{content_type:file.type,size_bytes:file.size,category_key:category||null,field_key:field||null},request);
