@@ -33,7 +33,7 @@ test("health, finance, legal and accessibility fields preserve risk classificati
   const required = [
     ["health", "blood_type", "restricted"],
     ["health", "chronic_conditions", "restricted"],
-    ["health", "mental_health", "restricted"],
+    ["health", "mental_health_notes", "restricted"],
     ["financial", "monthly_income", "restricted"],
     ["financial", "debts", "restricted"],
     ["legal", "national_id_document", "restricted"],
