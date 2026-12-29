@@ -18,7 +18,7 @@ if (!workerSource.includes(importLine)) {
 }
 
 const catalogModule = catalogSource
-  .replace(/^export\\s+/gm, "")
+  .replace(/^export\s+/gm, "")
   .trim();
 
 const bundled = workerSource
@@ -26,5 +26,5 @@ const bundled = workerSource
   .trimStart();
 
 await mkdir(dirname(outputPath), { recursive: true });
-await writeFile(outputPath, bundled + "\\n", "utf8");
-process.stdout.write("Built dist/index.js\\n");
+await writeFile(outputPath, bundled + "\n", "utf8");
+process.stdout.write("Built dist/index.js\n");
