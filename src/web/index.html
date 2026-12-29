@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7fb">
+  <meta name="description" content="IDCHOICE — Your Identity. Your Choice.">
+  <title>IDCHOICE — Your Identity. Your Choice.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-frame">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#overview" aria-label="IDCHOICE home">
+        <img src="https://i.ibb.co/qYqq6qfz/45779.png" alt="" class="brand-mark">
+        <span class="brand-word">IDCHOICE</span>
+      </a>
+
+      <div class="workspace-label">PERSONAL SPACE</div>
+      <nav class="primary-nav" aria-label="เมนูหลัก">
+        <a class="nav-item active" href="#overview">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
+          <span>ภาพรวม</span>
+        </a>
+        <a class="nav-item" href="#my-data">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.8-3.5 3.2-5.3 7.5-5.3s6.7 1.8 7.5 5.3"/></svg>
+          <span>ข้อมูลของฉัน</span>
+          <span class="nav-count">20</span>
+        </a>
+        <a class="nav-item" href="#notifications">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+          <span>การแจ้งเตือน</span>
+        </a>
+        <a class="nav-item" href="#connections">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 14.5 14.5 9.5"/><path d="M7 17l-1 1a4 4 0 0 1-5.7-5.7l4-4A4 4 0 0 1 10 8"/><path d="m14 16 1 1a4 4 0 0 0 5.7-5.7l-4-4A4 4 0 0 0 14 8"/></svg>
+          <span>แอปที่เชื่อมต่อ</span>
+        </a>
+      </nav>
+
+      <div class="workspace-label secondary-label">ACCOUNT</div>
+      <nav class="primary-nav" aria-label="การตั้งค่าบัญชี">
+        <a class="nav-item" href="#security">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.2-8 10-4.6-1.8-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+          <span>ความปลอดภัย</span>
+        </a>
+        <a class="nav-item" href="#settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.3 1-1.4 2.4-1.6-.6a8 8 0 0 1-1.5.9L16 20.5h-2.8l-.4-1.7a8 8 0 0 1-1.6-.1l-1.4 1-2.4-1.4.6-1.6a8 8 0 0 1-.9-1.5L5.4 15v-2.8l1.7-.4a8 8 0 0 1 .1-1.6l-1-1.4 1.4-2.4 1.6.6a8 8 0 0 1 1.5-.9L11 4.4h2.8l.4 1.7a8 8 0 0 1 1.6.1l1.4-1 2.4 1.4-.6 1.6a8 8 0 0 1 .9 1.5l1.7.4v2.8l-1.7.4a8 8 0 0 1-.5 1.7Z"/></svg>
+          <span>ตั้งค่าบัญชี</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="privacy-note">
+          <span class="privacy-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.2-8 10-4.6-1.8-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+          </span>
+          <div>
+            <strong>ข้อมูลเป็นของคุณ</strong>
+            <p>คุณเป็นผู้ควบคุมการแบ่งปันข้อมูล</p>
+          </div>
+        </div>
+        <div class="sidebar-foot">IDCHOICE <span>VERSION 0.1</span></div>
+      </div>
+    </aside>
+
+    <main class="main-area" id="overview">
+      <header class="topbar">
+        <button class="icon-button menu-toggle" id="menu-toggle" aria-label="เปิดเมนู" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="breadcrumbs"><span>พื้นที่ส่วนตัว</span><span class="crumb-separator">/</span><strong>ภาพรวม</strong></div>
+        <div class="topbar-actions">
+          <div class="language-switch" aria-label="ภาษา"><span class="language-active">TH</span><span>EN</span></div>
+          <div class="avatar-placeholder" aria-label="บัญชีผู้ใช้">ID</div>
+        </div>
+      </header>
+
+      <div class="content-wrap">
+        <div class="preview-banner">
+          <span class="banner-dot"></span>
+          <span>หน้าตาและ Design System รุ่นเริ่มต้น — ระบบบัญชีและข้อมูลจริงอยู่ระหว่างพัฒนา</span>
+        </div>
+
+        <section class="welcome-row">
+          <div>
+            <div class="eyebrow">YOUR IDENTITY, IN ONE PLACE</div>
+            <h1>พื้นที่ตัวตนของคุณ<span class="title-period">.</span></h1>
+            <p class="welcome-copy">จัดการข้อมูลของคุณอย่างเป็นส่วนตัว และเลือกแบ่งปันเท่าที่คุณต้องการ</p>
+          </div>
+          <div class="date-label" id="today-label">IDCHOICE</div>
+        </section>
+
+        <section class="overview-grid" aria-label="ภาพรวมข้อมูล">
+          <article class="progress-panel">
+            <div class="panel-topline">
+              <div class="panel-kicker">PROFILE OVERVIEW</div>
+              <span class="outline-status">กำลังเตรียมข้อมูล</span>
+            </div>
+            <div class="progress-main">
+              <div>
+                <div class="progress-caption">ความครบถ้วนของข้อมูล</div>
+                <div class="progress-value">—<span> / —</span></div>
+                <p class="muted-text">จะแสดงความคืบหน้าเมื่อเปิดใช้งานบัญชี</p>
+              </div>
+              <div class="ring-visual" aria-hidden="true"><div class="ring-inner"><span>—</span><small>COMPLETE</small></div></div>
+            </div>
+            <div class="progress-track"><span></span></div>
+            <a class="text-link" href="#my-data">ดูหมวดหมู่ข้อมูล <span>↗</span></a>
+          </article>
+
+          <article class="identity-panel">
+            <div class="identity-art" aria-hidden="true">
+              <div class="identity-orbit orbit-one"></div>
+              <div class="identity-orbit orbit-two"></div>
+              <div class="identity-core"><span>ID</span></div>
+              <div class="orbit-node node-one"></div>
+              <div class="orbit-node node-two"></div>
+              <div class="orbit-node node-three"></div>
+            </div>
+            <div class="identity-copy">
+              <div class="panel-kicker">YOUR DIGITAL IDENTITY</div>
+              <h2>ตัวตนเดียว<br>ควบคุมได้ด้วยคุณ</h2>
+              <p>ข้อมูลจะไม่ถูกส่งให้เว็บไซต์อื่นโดยไม่มีการอนุญาตจากคุณ</p>
+            </div>
+          </article>
+        </section>
+
+        <section class="section-block" id="my-data">
+          <div class="section-heading">
+            <div>
+              <div class="panel-kicker">PERSONAL DATA</div>
+              <h2>จัดการข้อมูลของฉัน</h2>
+              <p>ข้อมูลแบ่งออกเป็น 20 หมวดหมู่ คุณสามารถเลือกกรอกเฉพาะข้อมูลที่ต้องการได้</p>
+            </div>
+            <a class="subtle-link" href="#my-data">ดูทั้งหมด <span>↗</span></a>
+          </div>
+
+          <div class="category-grid">
+            <a class="category-item" href="#my-data"><span class="category-number">01</span><span class="category-name">ข้อมูลส่วนบุคคล</span><span class="category-en">PERSONAL INFORMATION</span><span class="category-arrow">↗</span></a>
+            <a class="category-item" href="#my-data"><span class="category-number">02</span><span class="category-name">ข้อมูลการติดต่อ</span><span class="category-en">CONTACT INFORMATION</span><span class="category-arrow">↗</span></a>
+            <a class="category-item" href="#my-data"><span class="category-number">03</span><span class="category-name">ข้อมูลครอบครัว</span><span class="category-en">FAMILY INFORMATION</span><span class="category-arrow">↗</span></a>
+            <a class="category-item" href="#my-data"><span class="category-number">04</span><span class="category-name">สุขภาพและการแพทย์</span><span class="category-en">HEALTH & MEDICAL</span><span class="category-arrow">↗</span></a>
+            <a class="category-item" href="#my-data"><span class="category-number">05</span><span class="category-name">ข้อมูลการศึกษา</span><span class="category-en">EDUCATION</span><span class="category-arrow">↗</span></a>
+            <a class="category-item" href="#my-data"><span class="category-number">06</span><span class="category-name">การทำงานและอาชีพ</span><span class="category-en">CAREER & EMPLOYMENT</span><span class="category-arrow">↗</span></a>
+            <a class="category-item" href="#my-data"><span class="category-number">07</span><span class="category-name">ข้อมูลทางการเงิน</span><span class="category-en">FINANCIAL INFORMATION</span><span class="category-arrow">↗</span></a>
+            <a class="category-item" href="#my-data"><span class="category-number">08</span><span class="category-name">ทักษะและความสามารถ</span><span class="category-en">SKILLS & ABILITIES</span><span class="category-arrow">↗</span></a>
+            <a class="category-item" href="#my-data"><span class="category-number">09</span><span class="category-name">ความสนใจและงานอดิเรก</span><span class="category-en">INTERESTS & HOBBIES</span><span class="category-arrow">↗</span></a>
+            <a class="category-item" href="#my-data"><span class="category-number">10</span><span class="category-name">ไลฟ์สไตล์และพฤติกรรม</span><span class="category-en">LIFESTYLE & HABITS</span><span class="category-arrow">↗</span></a>
+            <a class="category-item" href="#my-data"><span class="category-number">11</span><span class="category-name">เป้าหมายและแผนชีวิต</span><span class="category-en">GOALS & DEVELOPMENT</span><span class="category-arrow">↗</span></a>
+            <a class="category-item" href="#my-data"><span class="category-number">12</span><span class="category-name">ที่อยู่อาศัยและทรัพย์สิน</span><span class="category-en">RESIDENCE & ASSETS</span><span class="category-arrow">↗</span></a>
+            <a class="category-item" href="#my-data"><span class="category-number">13</span><span class="category-name">ข้อมูลการเดินทาง</span><span class="category-en">TRAVEL INFORMATION</span><span class="category-arrow">↗</span></a>
+            <a class="category-item" href="#my-data"><span class="category-number">14</span><span class="category-name">ข้อมูลดิจิทัลและเทคโนโลยี</span><span class="category-en">DIGITAL PROFILE</span><span class="category-arrow">↗</span></a>
+            <a class="category-item" href="#my-data"><span class="category-number">15</span><span class="category-name">กฎหมายและเอกสารส่วนตัว</span><span class="category-en">LEGAL & DOCUMENTS</span><span class="category-arrow">↗</span></a>
+            <a class="category-item" href="#my-data"><span class="category-number">16</span><span class="category-name">ความต้องการพิเศษและการเข้าถึง</span><span class="category-en">ACCESSIBILITY</span><span class="category-arrow">↗</span></a>
+            <a class="category-item" href="#my-data"><span class="category-number">17</span><span class="category-name">บุคลิกภาพและความชอบ</span><span class="category-en">PERSONALITY & PREFERENCES</span><span class="category-arrow">↗</span></a>
+            <a class="category-item" href="#my-data"><span class="category-number">18</span><span class="category-name">กิจกรรมและประสบการณ์</span><span class="category-en">ACTIVITIES & EXPERIENCES</span><span class="category-arrow">↗</span></a>
+            <a class="category-item" href="#my-data"><span class="category-number">19</span><span class="category-name">ความสัมพันธ์และเครือข่าย</span><span class="category-en">SOCIAL & RELATIONSHIPS</span><span class="category-arrow">↗</span></a>
+            <a class="category-item" href="#my-data"><span class="category-number">20</span><span class="category-name">บัญชีและความเป็นส่วนตัว</span><span class="category-en">ACCOUNT & PRIVACY</span><span class="category-arrow">↗</span></a>
+          </div>
+        </section>
+
+        <section class="bottom-grid">
+          <article class="notice-panel" id="notifications">
+            <div class="panel-kicker">NOTIFICATIONS</div>
+            <h2>การแจ้งเตือน</h2>
+            <p>เมื่อมีเว็บไซต์ร้องขอข้อมูลหรือมีกิจกรรมด้านความปลอดภัย ระบบจะแจ้งเตือนที่นี่</p>
+            <span class="empty-state">ยังไม่มีการแจ้งเตือน</span>
+          </article>
+          <article class="notice-panel" id="connections">
+            <div class="panel-kicker">CONNECTED APPLICATIONS</div>
+            <h2>แอปพลิเคชันที่เชื่อมต่อ</h2>
+            <p>ตรวจสอบว่าเว็บไซต์ใดได้รับอนุญาตให้เข้าถึงข้อมูลของคุณ</p>
+            <span class="empty-state">ยังไม่มีแอปพลิเคชันที่เชื่อมต่อ</span>
+          </article>
+        </section>
+
+        <footer class="main-footer">
+          <span>© IDCHOICE</span>
+          <span>YOUR IDENTITY. YOUR CHOICE.</span>
+          <span>PRIVACY BY DESIGN</span>
+        </footer>
+      </div>
+    </main>
+  </div>
+  <div class="mobile-backdrop" id="mobile-backdrop"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
