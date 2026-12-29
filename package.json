@@ -9,7 +9,8 @@
   },
   "scripts": {
     "test": "node --test",
-    "check": "node --check src/worker/index.js && node --check src/domain/profile-catalog.js && node --check src/web/app.js",
-    "check:catalog": "node --test tests/profile-catalog.test.js"
+    "check": "npm run build:worker && node --check src/worker/index.js && node --check src/domain/profile-catalog.js && node --check src/web/app.js && node --check dist/index.js",
+    "check:catalog": "node --test tests/profile-catalog.test.js",
+    "build:worker": "node scripts/build-worker.mjs"
   }
 }
