@@ -180,6 +180,22 @@ async function getTrusted(request, env, userId) {
   await run(env, "UPDATE trusted_devices SET last_used_at=? WHERE id=?", [new Date().toISOString(), row.id]);
   return true;
 }
+async function createMfaRecoveryCodes(env, userId) {
+  const now = new Date().toISOString();
+  const codes = [];
+  const statements = [];
+  await run(env, "DELETE FROM mfa_recovery_codes WHERE user_id=?", [userId]);
+  for (let i = 0; i < 10; i++) {
+    const code = base32Encode(crypto.getRandomValues(new Uint8Array(10)));
+    codes.push(code);
+    statements.push(
+      env.DB.prepare("INSERT INTO mfa_recovery_codes (id,user_id,code_hash,created_at,used_at) VALUES (?,?,?,?,NULL)")
+        .bind(uid(), userId, await sha256(code), now)
+    );
+  }
+  await env.DB.batch(statements);
+  return codes;
+}
 function base32Encode(buffer) {
   const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
   let bits = 0, value = 0, output = "";
@@ -671,46 +687,51 @@ async function fetchHandler(request, env) {
       const body=await bodyJson(request);
       const email=String(body.email||"").trim().toLowerCase();
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)return fail("กรุณาตรวจสอบรูปแบบอีเมล");
-      const user=await first(env,"SELECT id,email FROM users WHERE email=? COLLATE NOCASE",[email]);
-      if(!user)return fail("ไม่พบอีเมลนี้ในระบบ",404);
       const rateKey="password_reset:"+await sha256(ipAddress(request)+":"+email);
       if(await checkRate(env,rateKey))return fail("ส่งคำขอถี่เกินไป กรุณารอสักครู่",429);
-      const recent=await first(env,"SELECT created_at FROM password_reset_tokens WHERE user_id=? ORDER BY created_at DESC LIMIT 1",[user.id]);
-      if(recent&&Date.now()-Date.parse(recent.created_at)<60000)return fail("กรุณารอสักครู่ก่อนขอลิงก์ใหม่",429);
-      const token=bytesToB64(crypto.getRandomValues(new Uint8Array(32)));
-      const id=uid();
+      const user=await first(env,"SELECT id,email FROM users WHERE email=? COLLATE NOCASE",[email]);
+      const requestId=uid();
       const now=new Date().toISOString();
       const expires=new Date(Date.now()+15*60*1000).toISOString();
-      await run(env,"INSERT INTO password_reset_tokens (id,user_id,token_hash,expires_at,used_at,created_at,opened_at) VALUES (?,?,?,?,NULL,?,NULL)",[id,user.id,await sha256(token),expires,now]);
+      await run(env,"INSERT INTO password_reset_requests (id,expires_at,opened_at,completed_at,created_at) VALUES (?,?,NULL,NULL,?)",[requestId,expires,now]);
       await recordAttempt(env,rateKey,false);
-      try{
-        const origin=new URL(request.url).origin;
-        const link=origin+"/reset-password/"+encodeURIComponent(token);
-        const html=emailShell(origin,"ยืนยันการรีเซ็ตรหัสผ่าน IDCHOICE",
-          '<p style="font-size:15px;line-height:1.7">เราได้รับคำขอให้ตั้งรหัสผ่านใหม่สำหรับบัญชี IDCHOICE ของคุณ กดปุ่มด้านล่างเพื่อยืนยันตัวตนและดำเนินการ</p><p style="text-align:center;margin:28px 0"><a href="'+safeHtml(link)+'" style="display:inline-block;background:#2458d6;color:#fff;text-decoration:none;padding:14px 24px;border-radius:9px;font-weight:700">ยืนยันตัวตนและตั้งรหัสผ่านใหม่</a></p><p style="font-size:13px;color:#667085">ลิงก์นี้มีอายุ 15 นาทีและใช้ได้ครั้งเดียว หากคุณไม่ได้ร้องขอ สามารถละเว้นอีเมลนี้ได้</p>');
-        await sendTransactionalEmail(env,email,"ยืนยันการรีเซ็ตรหัสผ่าน IDCHOICE",html,"เปิดลิงก์นี้เพื่อรีเซ็ตรหัสผ่าน: "+link+" (หมดอายุใน 15 นาที)");
-      }catch(error){
-        console.error("IDCHOICE_PASSWORD_RESET_SEND_ERROR",String(error&&error.code||error&&error.message||"unknown"));
-        await run(env,"DELETE FROM password_reset_tokens WHERE id=?",[id]);
-        return fail(emailSendFailureMessage(error),503);
+      if(user){
+        const recent=await first(env,"SELECT created_at FROM password_reset_tokens WHERE user_id=? ORDER BY created_at DESC LIMIT 1",[user.id]);
+        if(!recent || Date.now()-Date.parse(recent.created_at)>=60000){
+          const token=bytesToB64(crypto.getRandomValues(new Uint8Array(32)));
+          const tokenId=uid();
+          await run(env,"INSERT INTO password_reset_tokens (id,user_id,token_hash,expires_at,used_at,created_at,opened_at,request_id) VALUES (?,?,?,?,NULL,?,NULL,?)",
+            [tokenId,user.id,await sha256(token),expires,now,requestId]);
+          try{
+            const origin=new URL(request.url).origin;
+            const link=origin+"/reset-password/"+encodeURIComponent(token);
+            const html=emailShell(origin,"ยืนยันการรีเซ็ตรหัสผ่าน IDCHOICE",
+              '<p style="font-size:15px;line-height:1.7">เราได้รับคำขอให้ตั้งรหัสผ่านใหม่สำหรับบัญชี IDCHOICE ของคุณ กดปุ่มด้านล่างเพื่อยืนยันตัวตนและดำเนินการ</p><p style="text-align:center;margin:28px 0"><a href="'+safeHtml(link)+'" style="display:inline-block;background:#2458d6;color:#fff;text-decoration:none;padding:14px 24px;border-radius:9px;font-weight:700">ยืนยันตัวตนและตั้งรหัสผ่านใหม่</a></p><p style="font-size:13px;color:#667085">ลิงก์นี้มีอายุ 15 นาทีและใช้ได้ครั้งเดียว หากคุณไม่ได้ร้องขอ สามารถละเว้นอีเมลนี้ได้</p>');
+            await sendTransactionalEmail(env,email,"ยืนยันการรีเซ็ตรหัสผ่าน IDCHOICE",html,"เปิดลิงก์นี้เพื่อรีเซ็ตรหัสผ่าน: "+link+" (หมดอายุใน 15 นาที)");
+          }catch(error){
+            console.error("IDCHOICE_PASSWORD_RESET_SEND_ERROR",String(error&&error.code||error&&error.message||"unknown"));
+            await run(env,"DELETE FROM password_reset_tokens WHERE id=?",[tokenId]);
+          }
+        }
       }
-      return json({ok:true,request_id:id,expires_in:900,message:"ส่งลิงก์ยืนยันตัวตนแล้ว กรุณาตรวจสอบอีเมล"});
+      return json({ok:true,request_id:requestId,expires_in:900,message:"หากอีเมลนี้ลงทะเบียนไว้ ระบบจะส่งลิงก์สำหรับตั้งรหัสผ่านใหม่ให้"});
     }
     if (path.startsWith("/api/auth/password-reset/status/") && method === "GET") {
       const id=path.split("/").pop();
-      const row=await first(env,"SELECT expires_at,opened_at,used_at FROM password_reset_tokens WHERE id=?",[id]);
-      if(!row)return fail("ไม่พบคำขอรีเซ็ตรหัสผ่าน",404);
+      const row=await first(env,"SELECT expires_at,opened_at,completed_at FROM password_reset_requests WHERE id=?",[id]);
+      if(!row)return json({ok:true,opened:false,completed:false,expired:true});
       const now=new Date().toISOString();
-      return json({ok:true,opened:!!row.opened_at,completed:!!row.used_at,expired:row.expires_at<=now});
+      return json({ok:true,opened:!!row.opened_at,completed:!!row.completed_at,expired:row.expires_at<=now});
     }
     if (path === "/api/auth/password-reset/open" && method === "POST") {
       const body=await bodyJson(request);
       const token=String(body.token||"");
       if(!token)return fail("ลิงก์ยืนยันไม่ถูกต้อง");
       const now=new Date().toISOString();
-      const row=await first(env,"SELECT id FROM password_reset_tokens WHERE token_hash=? AND used_at IS NULL AND expires_at>?",[await sha256(token),now]);
+      const row=await first(env,"SELECT id,request_id FROM password_reset_tokens WHERE token_hash=? AND used_at IS NULL AND expires_at>?",[await sha256(token),now]);
       if(!row)return fail("ลิงก์ยืนยันหมดอายุหรือถูกใช้ไปแล้ว",410);
       await run(env,"UPDATE password_reset_tokens SET opened_at=COALESCE(opened_at,?) WHERE id=? AND used_at IS NULL",[now,row.id]);
+      if(row.request_id)await run(env,"UPDATE password_reset_requests SET opened_at=COALESCE(opened_at,?) WHERE id=?",[now,row.request_id]);
       return json({ok:true});
     }
     if (path === "/api/auth/password-reset/complete" && method === "POST") {
@@ -722,7 +743,7 @@ async function fetchHandler(request, env) {
       if(password!==confirm)return fail("รหัสผ่านไม่ตรงกัน");
       const now=new Date().toISOString();
       const tokenHash=await sha256(token);
-      const preview=await first(env,"SELECT id,user_id FROM password_reset_tokens WHERE token_hash=? AND used_at IS NULL AND expires_at>?",[tokenHash,now]);
+      const preview=await first(env,"SELECT id,user_id,request_id FROM password_reset_tokens WHERE token_hash=? AND used_at IS NULL AND expires_at>?",[tokenHash,now]);
       if(!preview)return fail("ลิงก์ยืนยันหมดอายุหรือถูกใช้ไปแล้ว",410);
       const hashed=await passwordHash(password);
       const claimed=await first(env,"UPDATE password_reset_tokens SET used_at=?,opened_at=COALESCE(opened_at,?) WHERE id=? AND used_at IS NULL AND expires_at>? RETURNING user_id",[now,now,preview.id,now]);
@@ -732,6 +753,7 @@ async function fetchHandler(request, env) {
         await run(env,"UPDATE sessions SET state='revoked' WHERE user_id=? AND account_type='user'",[claimed.user_id]);
         await run(env,"DELETE FROM trusted_devices WHERE user_id=?",[claimed.user_id]);
         await audit(env,"user",claimed.user_id,"user.password.reset","user",claimed.user_id,{},request);
+        if(preview.request_id)await run(env,"UPDATE password_reset_requests SET completed_at=? WHERE id=?",[now,preview.request_id]);
       }catch(error){
         console.error("IDCHOICE_PASSWORD_RESET_SAVE_ERROR",String(error&&error.message||"unknown"));
         try{await run(env,"UPDATE password_reset_tokens SET used_at=NULL WHERE id=? AND used_at=?",[preview.id,now]);}catch(_){}
@@ -812,7 +834,17 @@ async function fetchHandler(request, env) {
       const cred = await first(env, "SELECT * FROM mfa_credentials WHERE user_id=? AND enabled=1", [session.user_id]);
       if (!cred) return fail("ไม่สามารถทำรายการได้", 401);
       const secret = await decryptSecret(env, cred.encrypted_secret);
-      if (!await verifyTotp(secret, b.code)) return fail("รหัสยืนยันไม่ถูกต้อง", 401);
+      const submittedCode = String(b.code || "").trim();
+      let mfaVerified = await verifyTotp(secret, submittedCode);
+      if (!mfaVerified) {
+        const recoveryCode = submittedCode.replace(/[\s-]/g, "").toUpperCase();
+        if (!/^[A-Z2-7]{16}$/.test(recoveryCode)) return fail("รหัสยืนยันไม่ถูกต้อง", 401);
+        const consumed = await first(env,
+          "UPDATE mfa_recovery_codes SET used_at=? WHERE user_id=? AND code_hash=? AND used_at IS NULL RETURNING id",
+          [new Date().toISOString(), session.user_id, await sha256(recoveryCode)]);
+        if (!consumed) return fail("รหัสยืนยันไม่ถูกต้อง", 401);
+        mfaVerified = true;
+      }
       await run(env, "UPDATE sessions SET state='active',expires_at=? WHERE id=?", [
         new Date(Date.now() + (session.remember_me ? 30 * 86400 : 12 * 3600) * 1000).toISOString(), session.id]);
       const headers = {};
@@ -994,7 +1026,8 @@ async function fetchHandler(request, env) {
       const mfa = await first(env, "SELECT enabled,label,created_at,enabled_at FROM mfa_credentials WHERE user_id=?", [session.user_id]);
       const devices = await all(env, "SELECT id,device_label,created_at,last_used_at,expires_at FROM trusted_devices WHERE user_id=? AND expires_at>? ORDER BY created_at DESC", [session.user_id, new Date().toISOString()]);
       const passkeys=await all(env,"SELECT credential_id,device_name,created_at,last_used_at FROM webauthn_credentials WHERE user_id=? ORDER BY created_at DESC",[session.user_id]);
-      return json({ ok: true, mfaEnabled: !!(mfa && mfa.enabled), mfa: mfa || null, devices: devices, passkeys:passkeys.map(x=>({id:x.credential_id,device_name:x.device_name,created_at:x.created_at,last_used_at:x.last_used_at})) });
+      const recoveryCodes = await first(env, "SELECT COUNT(*) AS n FROM mfa_recovery_codes WHERE user_id=? AND used_at IS NULL", [session.user_id]);
+      return json({ ok: true, mfaEnabled: !!(mfa && mfa.enabled), mfa: mfa || null, recoveryCodesRemaining: Number(recoveryCodes && recoveryCodes.n || 0), devices: devices, passkeys:passkeys.map(x=>({id:x.credential_id,device_name:x.device_name,created_at:x.created_at,last_used_at:x.last_used_at})) });
     }
 
     if (path === "/api/user/security/devices/revoke-all" && method === "POST") {
@@ -1090,8 +1123,20 @@ async function fetchHandler(request, env) {
       const secret = await decryptSecret(env, cred.encrypted_secret);
       if (!await verifyTotp(secret, b.code)) return fail("รหัสยืนยันไม่ถูกต้อง", 400);
       await run(env, "UPDATE mfa_credentials SET enabled=1,enabled_at=? WHERE user_id=?", [new Date().toISOString(), session.user_id]);
-      await audit(env, "user", session.user_id, "user.mfa.enabled", "user", session.user_id, { method: "totp" }, request);
-      return json({ ok: true });
+      const recoveryCodes = await createMfaRecoveryCodes(env, session.user_id);
+      await audit(env, "user", session.user_id, "user.mfa.enabled", "user", session.user_id, { method: "totp", recovery_code_count: recoveryCodes.length }, request);
+      return json({ ok: true, recoveryCodes: recoveryCodes });
+    }
+    if (path === "/api/user/mfa/recovery-codes" && method === "POST") {
+      const session = await requireUser(request, env);
+      if (!session) return fail("กรุณาเข้าสู่ระบบ", 401);
+      const body = await bodyJson(request);
+      const cred = await first(env, "SELECT encrypted_secret FROM mfa_credentials WHERE user_id=? AND enabled=1", [session.user_id]);
+      if (!cred) return fail("กรุณาเปิดใช้งาน MFA ก่อน", 400);
+      if (!await verifyTotp(await decryptSecret(env, cred.encrypted_secret), body.code)) return fail("รหัสยืนยันไม่ถูกต้อง", 401);
+      const recoveryCodes = await createMfaRecoveryCodes(env, session.user_id);
+      await audit(env, "user", session.user_id, "user.mfa.recovery_codes.regenerated", "user", session.user_id, { recovery_code_count: recoveryCodes.length }, request);
+      return json({ ok: true, recoveryCodes: recoveryCodes, message: "สร้างรหัสสำรองใหม่แล้ว รหัสเดิมทั้งหมดถูกยกเลิก" });
     }
     if (path === "/api/user/mfa/disable" && method === "POST") {
       const session = await requireUser(request, env);
@@ -1100,6 +1145,7 @@ async function fetchHandler(request, env) {
       const cred = await first(env, "SELECT * FROM mfa_credentials WHERE user_id=? AND enabled=1", [session.user_id]);
       if (!cred) return fail("ไม่สามารถทำรายการได้", 400);
       if (!await verifyTotp(await decryptSecret(env, cred.encrypted_secret), b.code)) return fail("รหัสยืนยันไม่ถูกต้อง", 400);
+      await run(env, "DELETE FROM mfa_recovery_codes WHERE user_id=?", [session.user_id]);
       await run(env, "DELETE FROM mfa_credentials WHERE user_id=?", [session.user_id]);
       await run(env, "DELETE FROM trusted_devices WHERE user_id=?", [session.user_id]);
       await audit(env, "user", session.user_id, "user.mfa.disabled", "user", session.user_id, {}, request);
