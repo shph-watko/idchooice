@@ -2,42 +2,37 @@
 
 **Your Identity. Your Choice.**
 
-IDCHOICE is a privacy-first digital identity platform. This repository contains the application foundation, data model, profile catalog, and Cloudflare Worker runtime.
+IDCHOICE is a privacy-first digital identity platform. This repository is the source for the production Worker, profile catalog, migrations, security controls and automated tests.
 
-> **Development status:** Milestone 1 is in progress. This codebase is not production-ready and does not yet provide production authentication, passkey enrollment, MFA verification, partner authorization, or data-sharing APIs.
+> **Milestone 1 status:** implementation and security hardening are deployed to production. Automated checks pass. End-to-end sign-in, email delivery, Passkey/MFA enrollment and data-sharing flows still require verification with an authorized test account and browser.
 
-## Project configuration
+## Production environment
 
-- Production domain: `https://idchoice.mywebapp.website`
-- Admin route target: `/dashboard` (currently a placeholder route; Admin authentication is not implemented)\n- Preview URL: `https://idchooice.hr-phonixcenter.workers.dev` (non-production)
-- GitHub repository: `shph-watko/idchooice`
-- Cloudflare Worker: `idchooice`
-- Cloudflare D1: `idchooice-db`
-- Cloudflare R2: `idchooice-private-files`
+- Production domain: [https://idchoice.mywebapp.website](https://idchoice.mywebapp.website)
+- GitHub source repository: [shph-watko/idchooice](https://github.com/shph-watko/idchooice)
+- Production Cloudflare Worker: `idchoice` (one “o”)
+- Production D1 database: `idchoice-db` (APAC)
+- Production R2 bucket: `idchoice-private` (private)
+- Transactional email sender: `no-reply@notify.mywebapp.website`
 
-## Foundation stack
+The similarly named `idchooice` Worker and its resources are isolated staging resources. They are not attached to the production hostname.
 
-- Cloudflare Workers for the server runtime
-- Cloudflare D1 (SQLite) for relational application data
-- Cloudflare R2 for private object storage
-- TypeScript/JavaScript modules with a dependency-light runtime
-- Native Node.js test runner for catalog and domain tests
+## Implemented application capabilities
 
-## Repository layout
+The production Worker includes registration and email verification, password login and reset, Passkey/WebAuthn, TOTP MFA, MFA recovery codes, trusted devices and sessions, profile read/write, private document upload/download, account export/deletion, notifications, audit logging, OpenID Connect and approved Partner consent/scope workflows.
 
-```text
-database/
-  migrations/       D1 SQL migrations
-docs/
-  architecture.md   System boundaries and data flows
-  security.md       Security and privacy baseline
-src/
-  domain/           Profile catalog and domain rules
-  worker/           Cloudflare Worker entry point
-  web/              Initial design-system and portal shell
-tests/              Automated tests
-scripts/            Local development utilities
-```
+The profile catalog contains 20 categories and 261 fields. Account controls and write-only password actions are not treated as shareable profile values.
+
+## Security baseline
+
+- Profile values are encrypted at rest with AES-GCM using per-value random IVs and authenticated user/category/field context.
+- Profile key derivation is purpose-separated from the existing MFA key. `PROFILE_ENCRYPTION_KEY` takes precedence when configured; otherwise a domain-separated subkey is derived from `MFA_ENCRYPTION_KEY`.
+- Legacy profile rows are migrated lazily on authenticated reads using conditional updates.
+- R2 remains private and document access is authorized by the Worker.
+- Partner access is enforced server-side using approved scopes and user consent.
+- Secrets, PINs, recovery codes, TOTP seeds and production data must never be committed to Git.
+
+See [Security](docs/security.md), [Architecture](docs/architecture.md) and [Milestone 1](docs/milestone-1.md).
 
 ## Development checks
 
@@ -48,14 +43,12 @@ npm test
 npm run check
 ```
 
+The current GitHub Actions suite passes 16 tests, including the 20-category/261-field catalog, AES-GCM round-trip, field-bound encryption context and lazy migration behavior.
+
 ## Deployment safety
 
-- Never commit credentials, PINs, API secrets, TOTP seeds, recovery codes, or production data.
-- Worker secrets must be configured as Cloudflare secrets, not source constants.
-- D1 migrations must be reviewed and applied in order.
-- R2 objects containing personal data must remain private; serve them only through authenticated, authorization-checked handlers.
-- Do not route the live domain to this Worker until the domain spelling, current DNS target, migrations, and security checks have been verified.
-
-## Milestone 1 acceptance
-
-Milestone 1 covers the foundation, design system, account security foundation, user dashboard foundation, and the complete 20-category profile data model. Production authentication and account-security flows must not be represented as complete until their backend and end-to-end tests have passed.
+- Production Worker updates must preserve its D1, R2, email and secret bindings.
+- Apply additive production migrations only after reviewing the live schema.
+- Never replace the production D1 database or seed it with test data.
+- Keep the production domain attached to Worker `idchoice`; do not route it to the isolated staging Worker `idchooice`.
+- End-to-end production verification must use an authorized test account. Do not test by changing or deleting an existing user's data.
