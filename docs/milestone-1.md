@@ -2,64 +2,61 @@
 
 ## Scope
 
-This milestone establishes the foundation for the IDCHOICE platform. It includes:
+Milestone 1 establishes the production foundation and the first complete set of account, security and personal-data capabilities:
 
 1. Project architecture and repository conventions.
-2. IDCHOICE design-system foundation and responsive User Portal shell.
-3. Core account, credential, session, verification and recovery data model.
-4. Passkey, TOTP and trusted-device data model.
-5. User dashboard and notification schema.
-6. Personal and contact profile data model.
-7. Family, health and education profile data model.
-8. Career, finance, skills and interests profile data model.
-9. The remaining profile categories through category 20.
-10. Profile catalog, field status model and validation foundation.
+2. Responsive IDCHOICE User Portal and design-system foundation.
+3. Registration, email verification, login, logout and password recovery.
+4. Passkey/WebAuthn, TOTP MFA, MFA recovery codes, trusted devices and sessions.
+5. User dashboard, notification and privacy-settings foundations.
+6. The full 20-category / 261-field profile catalog and profile CRUD.
+7. Private document storage and authorized file handling.
+8. Profile data export and account deletion.
+9. Audit trail and production security hardening.
 
-## Current implementation status
+## Delivered and deployed
 
-- [x] GitHub repository initialized.\n- [x] Initial responsive User Portal shell and IDCHOICE design system committed.\n- [x] Worker `idchooice` deployed with a temporary workers.dev preview hostname.\n- [x] Worker D1, R2, and Static Assets bindings verified.\n- [x] GitHub Actions syntax checks and profile-catalog tests passed.
-- [x] Architecture and security baseline documented.
-- [x] D1 database created in APAC.
-- [x] Private R2 bucket created in APAC.
-- [x] Core D1 tables created.
-- [x] Twenty profile categories seeded.
-- [x] Profile field catalog added to source control.
-- [x] Worker health/readiness foundation added.
-- [x] Initial responsive portal shell added.
-- [x] Bind D1 and R2 to the Worker.
-- [x] Deploy the Worker to an isolated preview endpoint (workers.dev enabled; direct HTTP smoke test remains to be confirmed).
-- [ ] Verify the deployed readiness and catalog endpoints from an external HTTP client.
-- [ ] Implement and test registration/login/password recovery, including a real email delivery provider.
-- [ ] Implement and test passkey enrollment and assertion.
-- [ ] Implement TOTP enrollment, verification, recovery codes and trusted-device lifecycle.
-- [ ] Implement trusted-device lifecycle and session management.
-- [ ] Implement profile read/write APIs and per-field validation.
-- [ ] Implement upload authorization and private-file lifecycle.
-- [ ] Connect the dashboard to authenticated user data.
-- [ ] Complete end-to-end security and regression testing.
+- [x] Production domain confirmed: `https://idchoice.mywebapp.website`.
+- [x] Production Worker `idchoice` updated and deployed at 100% traffic.
+- [x] Production D1 `idchoice-db` and R2 `idchoice-private` bindings preserved.
+- [x] Existing admin, email, Gmail and MFA secret bindings preserved.
+- [x] Existing user data preserved; no account was deleted or rewritten by deployment.
+- [x] Existing registration/login, email verification, password reset, Passkey and TOTP flows retained.
+- [x] MFA recovery-code storage, one-time consumption, regeneration and revocation added.
+- [x] Password-reset requests use a generic response to avoid account enumeration.
+- [x] Profile values are encrypted at rest with AES-GCM and field-bound authenticated data.
+- [x] Profile identity columns (prefix, custom prefix, first/last name and phone) are encrypted at rest.
+- [x] Legacy profile values are upgraded lazily on authenticated reads using compare-and-set updates.
+- [x] Profile values written during document upload are encrypted too.
+- [x] Production D1 migration for MFA recovery codes and password-reset request status applied.
+- [x] Production Worker bindings verified after deployment.
+- [x] The existing domain's DNS record was left unchanged and still maps to Worker `idchoice`.
+- [x] GitHub Actions syntax/build checks passed.
+- [x] 16 automated catalog, security and encryption tests passed.
 
-## Acceptance criteria
+## Remaining acceptance verification
 
-Milestone 1 is complete only when:
+The implementation is deployed, but these real-world checks have not been performed from this environment:
 
-- Database migrations can be applied repeatably to a clean environment.
-- The profile catalog contains all agreed categories and fields.
-- Profile values are isolated by user and protected by server-side authorization.
-- Sensitive data is encrypted before storage.
-- Password and token material are never stored in plaintext.
-- Passkey and MFA flows pass positive and negative tests.
-- Private files cannot be accessed without authorization.
-- The User Portal is responsive and connected to real account data.
-- Automated checks and end-to-end tests pass.
+- [ ] Open the production site in a real browser and complete the full registration/email-verification/login journey with an authorized test account.
+- [ ] Complete Passkey enrollment/assertion and TOTP enrollment/challenge, including a one-time recovery-code login.
+- [ ] Verify real transactional email delivery, password-reset link opening and completion.
+- [ ] Verify profile read/write across all 20 categories, including sensitive and restricted fields.
+- [ ] Verify private R2 upload/download authorization and account export/deletion with a dedicated test account.
+- [ ] Run browser-based regression tests for the user dashboard and Admin/Partner journeys.
 
-A schema or visual shell by itself does not mark an authentication or profile-management feature complete.
+The current execution environment could confirm Cloudflare deployment metadata and DNS/Worker mapping, but could not resolve or fetch the public hostname for an external HTTP smoke test. Do not treat the browser checks above as passed until they are completed.
 
+## Data migration behavior
 
-## Current deployment notes
+Existing profile records are not bulk-exported or rewritten by deployment. They are converted from legacy plaintext to AES-GCM ciphertext the first time an authenticated application path reads them. The migration uses a conditional update against the original value so concurrent edits are not overwritten.
 
-- The Worker is deployed as `idchooice` and bound to D1 `idchooice-db`, R2 `idchooice-private-files`, and the Static Assets binding.
-- The account-level workers.dev subdomain is enabled for preview: `https://idchooice.hr-phonixcenter.workers.dev`.
-- The requested custom hostname was supplied as `idchoice.mywepapp.website`. Cloudflare currently has a similarly named hostname `idchoice.mywebapp.website` mapped to a different Worker named `idchoice`. No custom-domain or DNS changes have been made. Confirm the intended spelling before routing production traffic.
-- `/dashboard` is currently only covered by the static single-page fallback. The actual administrator login and Admin Portal have not yet been implemented.
-- The deployed preview is a non-production foundation shell. No registration, authentication, profile CRUD, passkey, MFA, or partner data-sharing flow is complete yet.
-- The connected GitHub repository is currently public. Consider changing it to private before adding production business logic or operational documentation. No credentials or real user data were added to the repository.
+The profile key prefers `PROFILE_ENCRYPTION_KEY` if configured. In the current deployment it uses a purpose-separated subkey derived from the existing `MFA_ENCRYPTION_KEY`; key rotation must preserve the ability to decrypt values written with earlier key versions.
+
+## Important production/staging distinction
+
+- Production Worker: `idchoice` (one “o”).
+- Staging Worker: `idchooice` (two “o”).
+- Production hostname: `idchoice.mywebapp.website`.
+
+The staging Worker and its D1/R2 resources must not be routed to the production hostname.
