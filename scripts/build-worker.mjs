@@ -26,5 +26,5 @@ const bundled = workerSource
   .trimStart();
 
 await mkdir(dirname(outputPath), { recursive: true });
-await writeFile(outputPath, bundled + "\n", "utf8");
-process.stdout.write("Built dist/index.js\n");
+await writeFile(outputPath, bundled, "utf8");
+process.stdout.write("Built dist/index.js");
