@@ -46,6 +46,8 @@ test("authentication uses one vertical illustration-led white page with the IDCH
   assert.ok(css.includes("body.auth-shell{\n  min-height:100vh;\n  overflow-x:hidden;\n  background:#fff;"));
   assert.ok(css.includes(".auth-flow{\n  width:min(100%,520px)"));
   assert.ok(css.includes("border-radius:3px"));
+  assert.ok(css.includes("body.auth-shell .auth-form-area .auth-field input{\n  padding-left:15px;\n  background-image:none;"), "legacy split-screen input icons must be removed");
+  assert.ok(css.includes("body.auth-shell .auth-form-area .btn.full{\n  min-height:58px;\n  border:1px solid #1476ed;\n  border-radius:4px;"), "login button must use the square blue reference style");
 });
 
 test("login preserves account, password, remember me, passkey, registration and recovery controls", () => {
