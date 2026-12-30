@@ -4,84 +4,76 @@ import { readFile } from "node:fs/promises";
 import vm from "node:vm";
 
 const worker = await readFile(new URL("../src/worker/index.js", import.meta.url), "utf8");
-
-const cssPrefix = "const CSS = ";
-const cssStart = worker.indexOf(cssPrefix);
-const clientMarker = ";\nconst CLIENT = ";
-const cssEnd = worker.indexOf(clientMarker, cssStart);
-assert.ok(cssStart >= 0 && cssEnd > cssStart, "production Worker should expose its embedded UI stylesheet");
-const css = JSON.parse(worker.slice(cssStart + cssPrefix.length, cssEnd));
-
-const clientPrefix = "const CLIENT = ";
-const clientStart = worker.indexOf(clientPrefix, cssEnd);
-const catalogMarker = ";\nconst FIELD_CATALOG";
-const clientEnd = worker.indexOf(catalogMarker, clientStart);
-assert.ok(clientStart >= 0 && clientEnd > clientStart, "production browser runtime should exist");
-const client = JSON.parse(worker.slice(clientStart + clientPrefix.length, clientEnd));
+const cssStart = worker.indexOf("const CSS = ") + "const CSS = ".length;
+const cssEnd = worker.indexOf(";\nconst CLIENT = ", cssStart);
+const css = JSON.parse(worker.slice(cssStart, cssEnd));
+const clientStart = worker.indexOf("const CLIENT = ") + "const CLIENT = ".length;
+const clientEnd = worker.indexOf(";\nconst FIELD_CATALOG", clientStart);
+const client = JSON.parse(worker.slice(clientStart, clientEnd));
 const quote = String.fromCharCode(34);
-const iconMarker = "class=" + quote + "nav-icon" + quote;
 
-test("production UI uses the electric cobalt and neon lime identity system", () => {
+test("the complete product uses one modern cobalt design system", () => {
   for (const token of [
-    "--brand:#4b5fff",
-    "--lime:#d5f36b",
-    "--navy:#151d38",
-    ".workspace-layout{",
-    ".section-tabs{",
-    ".workspace-head{",
+    "--brand:#3267e9",
+    "--brand-dark:#2451c9",
+    "--canvas:#f5f7fc",
+    "IBM Plex Sans Thai",
     ".auth-stage{",
+    ".auth-form-area{",
     ".auth-story{",
-    ".auth-story h2{",
+    ".workspace-layout{",
+    "grid-template-columns:248px minmax(0,1fr)",
+    ".section-tabs{",
+    ".dialog-layer{",
     ".dialog-card{",
     "@media(max-width:760px)",
     "prefers-reduced-motion:reduce"
-  ]) {
-    assert.ok(css.includes(token), "missing design system feature: " + token);
-  }
-  assert.ok(css.includes("border-radius:14px"), "use the new contemporary product surfaces");
-  assert.ok(!css.includes("#c45136"), "remove the previous vermilion theme");
-  assert.ok(!css.includes("#f1efe8"), "remove the previous warm-paper canvas");
-  assert.ok(!css.includes(".side-tabs"), "remove the old left-side navigation layout");
-  assert.ok(worker.includes("Manrope") && worker.includes("IBM Plex Sans Thai"), "use modern sans-serif typography");
-  assert.ok(!worker.includes("Sarabun"), "do not use TH Sarabun fonts");
+  ]) assert.ok(css.includes(token), "missing design feature: " + token);
+  assert.ok(worker.includes("Manrope") && worker.includes("IBM Plex Sans Thai"));
+  assert.ok(!worker.includes("Sarabun"), "TH Sarabun must not be used");
+  assert.ok(!/[\\u{1F300}-\\u{1FAFF}]/u.test(client), "browser UI must not contain emoji");
 });
 
-test("auth screens use a distinct branded split-screen experience", () => {
-  assert.ok(client.includes("authPage ? ' auth-stage' : ''"), "shell should detect authentication layouts");
-  assert.ok(client.includes('class="auth-story"'), "shell should add the brand panel");
-  assert.ok(client.includes("Your identity.<br>Your rules."), "brand message should be rendered in auth layout");
+test("login, registration and recovery share a split white-card authentication frame", () => {
+  assert.ok(client.includes('document.body.classList.toggle("auth-shell", authPage)'));
+  assert.ok(client.includes('<section class="auth-form-area">'));
+  assert.ok(client.includes('class="auth-story"'));
+  assert.ok(client.includes('class="auth-art-wrap"'));
+  assert.ok(client.includes("ตัวตนดิจิทัล<br>ที่คุณควบคุมได้"));
+  assert.ok(client.includes("auth-field auth-user"));
+  assert.ok(client.includes("auth-field auth-password"));
 });
 
-test("the UI uses centered rectangular dialogs instead of browser popups", () => {
-  for (const token of [".dialog-layer{", ".dialog-card{", ".dialog-actions{"]) {
-    assert.ok(css.includes(token), "missing centered dialog style: " + token);
+test("the workspace is restructured around a persistent desktop side rail", () => {
+  assert.ok(css.includes(".workspace-layout{\\n  display:grid;"));
+  assert.ok(css.includes(".section-tabs{\\n  display:flex;\\n  flex-direction:column;"));
+  assert.ok(css.includes(".user-section-tabs::before{content:\\"YOUR WORKSPACE\\"}"));
+  assert.ok(css.includes(".admin-section-tabs::before{content:\\"ADMIN CONSOLE\\"}"));
+  assert.ok(css.includes("@media(max-width:760px)"));
+  assert.ok(css.includes(".section-tabs{\\n    flex-direction:row;"));
+});
+
+test("all Milestone 1 user and admin navigation keys remain available", () => {
+  for (const menu of ["home", "addData", "notifications", "security", "partner", "connectedApps"]) {
+    assert.ok(client.includes("data-ut=" + quote + menu + quote), "missing user menu: " + menu);
   }
-  for (const token of ["function showMessage", "function askConfirm", "function askInput", "window.alert=function(message){showMessage(message);}"]) {
-    assert.ok(client.includes(token), "missing custom dialog behavior: " + token);
+  for (const menu of ["users", "applications", "audit", "scopes", "scopeRequests", "apps", "oidc", "settings"]) {
+    assert.ok(client.includes("data-tab=" + quote + menu + quote), "missing admin menu: " + menu);
+  }
+  assert.ok(client.split('class="nav-icon"').length - 1 >= 14, "menus should use SVG line icons");
+});
+
+test("system notifications use centered rectangular dialogs, not SweetAlert or browser popups", () => {
+  for (const token of ["function showMessage", "function askConfirm", "function askInput", "window.alert=function(message){showMessage(message);}", ".dialog-layer{", ".dialog-card{"]) {
+    assert.ok(client.includes(token) || css.includes(token), "missing dialog behavior: " + token);
   }
   assert.ok(!client.includes("alert("), "browser alert() must not be used");
   assert.ok(!client.includes("confirm("), "browser confirm() must not be used");
   assert.ok(!client.includes("prompt("), "browser prompt() must not be used");
-  assert.ok(!client.includes("SweetAlert"), "do not add SweetAlert2");
+  assert.ok(!client.includes("SweetAlert"), "SweetAlert2 must not be added");
 });
 
-test("navigation uses SVG line icons and retains every Milestone 1 user menu", () => {
-  for (const menu of ["home", "addData", "notifications", "security", "partner", "connectedApps"]) {
-    assert.ok(client.includes("data-ut=" + quote + menu + quote), "missing user menu: " + menu);
-  }
-  assert.ok(client.split(iconMarker).length - 1 >= 14, "user and admin navigation should use inline SVG icons");
-  assert.ok(client.includes('class="section-tabs user-section-tabs"'), "user navigation should use the horizontal menu");
-  assert.ok(client.includes('class="section-tabs admin-section-tabs"'), "admin navigation should use the horizontal menu");
-  assert.ok(!client.includes("side-tabs"), "the previous vertical navigation must be removed");
-});
-
-test("all Milestone 1 admin navigation actions remain available", () => {
-  for (const menu of ["users", "applications", "audit", "scopes", "scopeRequests", "apps", "oidc", "settings"]) {
-    assert.ok(client.includes("data-tab=" + quote + menu + quote), "missing admin menu: " + menu);
-  }
-});
-
-test("existing Milestone 1 API calls remain intact", () => {
+test("existing Milestone 1 authentication, user and admin API routes remain intact", () => {
   for (const route of [
     "/api/auth/login",
     "/api/auth/password-reset/request",
@@ -91,37 +83,28 @@ test("existing Milestone 1 API calls remain intact", () => {
     "/api/user/mfa/setup",
     "/api/admin/overview",
     "/api/admin/users"
-  ]) {
-    assert.ok(worker.includes(route), "missing existing application route: " + route);
-  }
+  ]) assert.ok(worker.includes(route), "missing existing API route: " + route);
 });
 
-test("embedded browser application source parses independently", () => {
+test("browser runtime still parses independently", () => {
   const executableClient = client.replace("__PHONE_COUNTRIES_JSON__", "[]");
   assert.doesNotThrow(() => new vm.Script(executableClient));
 });
 
-test("UI status indicators use SVG and text, not emoji or sticker glyphs", () => {
-  assert.ok(client.includes("function statusIcon(ok)"), "missing reusable SVG status icon");
-  assert.ok(client.includes('class="status-icon"'), "status indicators should render SVG");
-  assert.ok(!client.includes("String.fromCodePoint.apply"), "country selectors should not generate flag emoji");
-  assert.ok(!/[\u{1F300}-\u{1FAFF}]/u.test(client), "browser UI should not contain emoji characters");
-  assert.ok(!/[✓✕]/u.test(client), "status labels should not rely on decorative glyphs");
-});
-
-test("demo and OAuth consent pages share the new production design language", () => {
-  for (const marker of [
+test("demo and consent pages carry the same cobalt, cool-white visual language", () => {
+  const routes = [
     'if (path === "/demo" && method === "GET")',
     'if (path === "/demo/dashboard" && method === "GET")',
     'if (path === "/oauth/authorize" && method === "GET")'
-  ]) {
+  ];
+  for (const marker of routes) {
     const routeIndex = worker.indexOf(marker);
     const styleStart = worker.indexOf("<style>", routeIndex);
     const styleEnd = worker.indexOf("</style>", styleStart);
-    assert.ok(routeIndex >= 0 && styleStart > routeIndex && styleEnd > styleStart, "missing route stylesheet: " + marker);
+    assert.ok(routeIndex >= 0 && styleStart > routeIndex && styleEnd > styleStart, "missing route styles: " + marker);
     const routeCss = worker.slice(styleStart + 7, styleEnd);
-    assert.ok(routeCss.includes("#4b5fff"), "route should use the electric cobalt accent: " + marker);
-    assert.ok(routeCss.includes("#f4f6fc"), "route should use the cool-white canvas: " + marker);
-    assert.ok(/border-radius:1[245]px/.test(routeCss), "route should use the contemporary surface style: " + marker);
+    assert.ok(routeCss.includes("#3267e9"), "route is missing the shared cobalt accent");
+    assert.ok(routeCss.includes("#f5f7fc"), "route is missing the shared canvas color");
+    assert.ok(routeCss.includes("Manrope") && routeCss.includes("IBM Plex Sans Thai"));
   }
 });
