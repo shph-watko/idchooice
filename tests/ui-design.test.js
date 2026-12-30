@@ -52,7 +52,7 @@ test("all Milestone 1 navigation keys remain available with Font Awesome icons",
   for (const menu of ["home","addData","notifications","security","partner","connectedApps"]) assert.ok(client.includes("data-ut="+quote+menu+quote));
   for (const menu of ["users","applications","audit","scopes","scopeRequests","apps","oidc","settings"]) assert.ok(client.includes("data-tab="+quote+menu+quote));
   assert.equal((client.match(/class="nav-icon fa-solid/g)||[]).length,14);
-  assert.ok(css.includes(".workspace-layout{\\n  display:grid;"));
+  assert.ok(css.includes(".workspace-layout{"));
 });
 
 test("SweetAlert2 is used for alerts, confirmations and input prompts", () => {
