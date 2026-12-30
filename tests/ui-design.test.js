@@ -101,3 +101,20 @@ test("UI status indicators use SVG and text, not emoji or sticker glyphs", () =>
   assert.ok(!/[\u{1F300}-\u{1FAFF}]/u.test(client), "browser UI should not contain emoji characters");
   assert.ok(!/[✓✕]/u.test(client), "status labels should not rely on decorative glyphs");
 });
+
+test("demo and OAuth consent pages share the new production design language", () => {
+  for (const marker of [
+    'if (path === "/demo" && method === "GET")',
+    'if (path === "/demo/dashboard" && method === "GET")',
+    'if (path === "/oauth/authorize" && method === "GET")'
+  ]) {
+    const routeIndex = worker.indexOf(marker);
+    const styleStart = worker.indexOf("<style>", routeIndex);
+    const styleEnd = worker.indexOf("</style>", styleStart);
+    assert.ok(routeIndex >= 0 && styleStart > routeIndex && styleEnd > styleStart, "missing route stylesheet: " + marker);
+    const routeCss = worker.slice(styleStart + 7, styleEnd);
+    assert.ok(routeCss.includes("#c45136"), "route should use the vermilion accent: " + marker);
+    assert.ok(routeCss.includes("#f1efe8"), "route should use the warm paper canvas: " + marker);
+    assert.ok(routeCss.includes("border-radius:2px"), "route should retain the rectangular design: " + marker);
+  }
+});
