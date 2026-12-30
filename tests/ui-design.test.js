@@ -3,9 +3,11 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const worker = await readFile(new URL("../src/worker/index.js", import.meta.url), "utf8");
-const cssMatch = worker.match(/const CSS = '([\\s\\S]*?)';\\nconst CLIENT =/);
-assert.ok(cssMatch, "production Worker should expose its embedded UI stylesheet");
-const css = cssMatch[1];
+const cssStart = worker.indexOf("const CSS = '") + "const CSS = '".length;
+const cssEnd = worker.indexOf("';", cssStart);
+assert.ok(cssStart > 0 && cssEnd > cssStart, "production Worker should expose its embedded UI stylesheet");
+const css = worker.slice(cssStart, cssEnd);
+const escapedQuote = String.fromCharCode(92) + '"';
 
 test("production UI uses the refreshed privacy-first design system", () => {
   for (const token of [
@@ -23,13 +25,13 @@ test("production UI uses the refreshed privacy-first design system", () => {
 
 test("existing user navigation actions are retained", () => {
   for (const menu of ["home", "addData", "notifications", "security", "partner", "connectedApps"]) {
-    assert.ok(worker.includes(`data-ut=\\\" ${menu}\\\"`.replace(" ", "")), `missing user menu: ${menu}`);
+    assert.ok(worker.includes("data-ut=" + escapedQuote + menu + escapedQuote), `missing user menu: ${menu}`);
   }
 });
 
 test("existing admin navigation actions are retained", () => {
   for (const menu of ["users", "applications", "audit", "scopes", "scopeRequests", "apps", "oidc", "settings"]) {
-    assert.ok(worker.includes(`data-tab=\\\" ${menu}\\\"`.replace(" ", "")), `missing admin menu: ${menu}`);
+    assert.ok(worker.includes("data-tab=" + escapedQuote + menu + escapedQuote), `missing admin menu: ${menu}`);
   }
 });
 
