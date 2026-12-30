@@ -18,7 +18,7 @@ const catalogMarker = ";\nconst FIELD_CATALOG";
 const clientEnd = worker.indexOf(catalogMarker, clientStart);
 assert.ok(clientStart >= 0 && clientEnd > clientStart, "production browser runtime should exist");
 const client = JSON.parse(worker.slice(clientStart + clientPrefix.length, clientEnd));
-const escapedQuote = String.fromCharCode(92) + '"';
+const escapedQuote = String.fromCharCode(34);
 const iconMarker = "class=" + escapedQuote + "nav-icon" + escapedQuote;
 
 test("production UI is rebuilt as an editorial identity console", () => {
