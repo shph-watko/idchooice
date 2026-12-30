@@ -24,8 +24,8 @@ test("the supplied IDCHOICE logo replaces the plain text wordmark", () => {
   assert.ok(worker.includes('const LOGO_URL = "https://i.ibb.co/qYqq6qfz/45779.png";'));
   assert.ok(worker.includes('CLIENT.replace("__IDCHOICE_LOGO__", LOGO_URL)'));
   assert.ok(worker.includes("const logo = LOGO_URL;"));
-  assert.ok(client.includes('class="auth-brand"><img src="__IDCHOICE_LOGO__" alt="IDCHOICE"'));
-  assert.ok(client.includes('class="brandfoot"><img src="__IDCHOICE_LOGO__"'));
+  assert.ok(client.includes('class="auth-brand"><img data-logo-image src="__IDCHOICE_LOGO__" alt="IDCHOICE"'));
+  assert.ok(client.includes('class="brandfoot"><img data-logo-image src="__IDCHOICE_LOGO__"'));
   assert.ok(!client.includes('class="auth-wordmark"'));
 });
 
@@ -67,7 +67,7 @@ test("Font Awesome and SweetAlert2 hosts are explicitly allowed by CSP", () => {
   assert.ok(worker.includes("font-awesome/7.3.1/css/all.min.css"));
   assert.ok(worker.includes("img-src 'self' data: https://i.ibb.co;"));
   assert.ok(worker.includes("style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com"));
-  assert.ok(worker.includes("font-src 'self' https://cdnjs.cloudflare.com data:"));
+  assert.ok(worker.includes("font-src 'self' data:"));
   assert.ok(worker.includes("script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com"));
   assert.ok(!worker.includes("img-src *"));
 });
