@@ -44,6 +44,8 @@ test("login, registration and recovery share a split white-card authentication f
   assert.ok(client.includes("auth-field auth-password"));
   assert.ok(css.includes("body.auth-shell{"));
   assert.ok(css.includes("linear-gradient(128deg,#173f91 0%,#2868c5 48%,#4f62c4 100%)"));
+  assert.ok(css.includes("body.auth-shell .auth-story{grid-column:2;grid-row:1}"), "illustration must sit on the right of the form");
+  assert.ok(css.includes("grid-template-rows:minmax(620px,auto)"));
 });
 
 test("the workspace is restructured around a persistent desktop side rail", () => {
