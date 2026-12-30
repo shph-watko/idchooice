@@ -35,29 +35,25 @@ test("the system shares a modern white and blue design language", () => {
   assert.ok(!/[\u{1F300}-\u{1FAFF}]/u.test(client));
 });
 
-test("authentication uses a split-panel identity layout with form and visual story side by side", () => {
-  assert.ok(client.includes('document.body.classList.toggle("auth-shell", authPage)'));
-  assert.ok(client.includes('class="auth-page"'));
-  assert.ok(client.includes('class="auth-card"'));
-  assert.ok(client.includes('class="auth-visual"'));
-  assert.ok(client.includes('class="auth-brand"><img src="__IDCHOICE_LOGO__" alt="IDCHOICE"'));
-  assert.ok(client.includes('class="auth-form-area">'));
-  assert.ok(client.includes("IDENTITY, REIMAGINED"));
-  assert.ok(css.includes(".auth-card{width:min(1120px,100%);"));
-  assert.ok(css.includes("grid-template-columns:minmax(0,1fr) minmax(0,.92fr)"));
-  assert.ok(css.includes(".auth-visual{position:relative;"));
-  assert.ok(css.includes("@media(max-width:760px)"));
-  assert.ok(!client.includes("auth-flow"));
+test("authentication uses a simple centered IDCHOICE sign-in layout", () => {
+  assert.ok(client.includes('class="auth-card-top"'));
+  assert.ok(client.includes('class="auth-wordmark">IDCHOICE</div>'));
+  assert.ok(client.includes('กรุณาลงชื่อเข้าใช้เพื่อเข้าสู่ระบบพิสูจน์และยืนยันตัวตน'));
+  assert.ok(css.includes(".auth-card{\n  width:min(100%,560px);"));
+  assert.ok(css.includes(".auth-divider:before"));
+  assert.ok(!client.includes('class="auth-visual"'));
 });
 
 test("login preserves account, password, remember me, passkey, registration and recovery controls", () => {
-  assert.ok(client.includes('class="card narrow auth-login-card"'));
-  assert.ok(client.includes('class="auth-login-form"'));
-  assert.ok(client.includes('name="identifier" autocomplete="username" placeholder="อีเมลหรือชื่อผู้ใช้" required'));
-  assert.ok(client.includes('name="password" type="password" autocomplete="current-password" placeholder="รหัสผ่าน" required'));
+  assert.ok(client.includes('id="loginForm"'));
+  assert.ok(client.includes('id="loginIdentifier" name="identifier" autocomplete="username"'));
+  assert.ok(client.includes('id="loginPassword" name="password" type="password" autocomplete="current-password"'));
+  assert.ok(client.includes('id="passkeyLogin"'));
+  assert.ok(client.includes('class="auth-divider"><span>หรือ</span>'));
   for(const id of ["loginForm","registerLink","forgotLink","passkeyLogin"]) assert.ok(client.includes('id="'+id+'"'));
   assert.ok(client.includes('name="remember"'));
   assert.ok(client.includes('api("/api/auth/login", "POST"'));
+  assert.ok(client.includes('data-eye="loginPassword"'));
 });
 
 test("the workspace retains the desktop side rail and responsive mobile navigation", () => {
@@ -100,12 +96,11 @@ test("demo and OAuth surfaces retain the shared palette", () => {
   }
 });
 
-test("the supplied identity illustration is used in both the login panel and the shared workspace hero", () => {
+test("the supplied identity illustration is used in the workspace hero while login keeps the reference's clean layout", () => {
   assert.ok(client.includes('var heroImage = "https://i.ibb.co/WW3JcXhs/file-000000002b38921188b7093cc8c1be6e.png"'));
-  assert.ok(client.includes('class="auth-hero-image"'));
   assert.ok(client.includes('class="workspace-hero-art"'));
   assert.ok(css.includes(".workspace-hero{"));
-  assert.ok(css.includes(".auth-card{\n  display:grid;grid-template-columns:minmax(0,.96fr)"));
+  assert.ok(!client.includes('class="auth-hero-image"'));
 });
 
 test("the refreshed workspace uses a desktop side rail and mobile horizontal navigation without changing menu keys", () => {
@@ -120,4 +115,20 @@ test("the refreshed workspace uses a desktop side rail and mobile horizontal nav
 test("the content security policy allows the supplied hero image host without opening all external images", () => {
   assert.ok(worker.includes("img-src 'self' data: https://i.ibb.co;"));
   assert.ok(!worker.includes("img-src *"));
+});
+
+test("password visibility uses accessible SVG eye icons instead of text labels", () => {
+  assert.ok(client.includes("function passwordEyeIcon(visible)"));
+  assert.ok(client.includes("function bindPasswordEyes(root)"));
+  assert.ok(client.includes('button.innerHTML = passwordEyeIcon(visible)'));
+  assert.ok(!client.includes(">ดู</button>"));
+  assert.ok(!client.includes(">ซ่อน</button>"));
+  assert.ok(css.includes(".password-eye svg{"));
+});
+
+test("login buttons use a vertical light-to-dark gradient with a visible or divider", () => {
+  assert.ok(css.includes("linear-gradient(180deg,#8bc4fb 0%,#4b98e9 42%,#1c65c2 100%)"));
+  assert.ok(css.includes(".auth-divider:before"));
+  assert.ok(css.includes(".auth-divider:after"));
+  assert.ok(css.includes(".passkey-button"));
 });
