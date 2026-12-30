@@ -12,7 +12,6 @@ const escapedQuote = String.fromCharCode(92) + '"';
 test("production UI uses the refreshed privacy-first design system", () => {
   for (const token of [
     "--jade:#087f70",
-    "PRIVATE BY DESIGN",
     ".workspace-caption",
     ".secure-chip",
     ".tabs button.active",
@@ -21,6 +20,7 @@ test("production UI uses the refreshed privacy-first design system", () => {
   ]) {
     assert.ok(css.includes(token), `missing UI design token: ${token}`);
   }
+  assert.ok(worker.includes("PRIVATE BY DESIGN"), "missing privacy-first header identity");
 });
 
 test("existing user navigation actions are retained", () => {
