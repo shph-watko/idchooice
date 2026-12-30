@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import vm from "node:vm";
 
 const worker = await readFile(new URL("../src/worker/index.js", import.meta.url), "utf8");
 const cssStart = worker.indexOf("const CSS = '") + "const CSS = '".length;
@@ -12,6 +13,7 @@ const clientStart = worker.indexOf('const CLIENT = "');
 const clientEnd = worker.indexOf("\n\nasync function fetchHandler", clientStart);
 assert.ok(clientStart > 0 && clientEnd > clientStart, "production client runtime should exist");
 const client = worker.slice(clientStart, clientEnd);
+const clientSource = vm.runInNewContext(client + "; CLIENT");
 const quoteSlash = String.fromCharCode(92) + '"';
 const iconMarker = "class=" + quoteSlash + "nav-icon" + quoteSlash;
 
@@ -70,4 +72,9 @@ test("UI event handlers still call the existing Milestone 1 application flows", 
   ]) {
     assert.ok(worker.includes(route), "missing existing application route: " + route);
   }
+});
+
+test("embedded browser application source parses independently of Worker source", () => {
+  const executableClient = clientSource.replace("__PHONE_COUNTRIES_JSON__", "[]");
+  assert.doesNotThrow(() => new vm.Script(executableClient));
 });
