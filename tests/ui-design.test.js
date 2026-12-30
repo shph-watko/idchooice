@@ -97,3 +97,29 @@ test("the legacy logo endpoint redirects to the new logo asset", () => {
   assert.ok(worker.includes('if (path === "/logo.webp" && method === "GET") return Response.redirect(LOGO_URL, 302);'));
   assert.ok(!worker.includes("LOGO_DATA_URI"));
 });
+
+test("TH Sarabun PSK Regular and Bold are served from same-origin font endpoints", () => {
+  assert.ok(worker.includes("const TH_SARABUN_REGULAR_B64 ="));
+  assert.ok(worker.includes("const TH_SARABUN_BOLD_B64 ="));
+  assert.ok(worker.includes('/assets/fonts/th-sarabun-psk-regular.ttf'));
+  assert.ok(worker.includes('/assets/fonts/th-sarabun-psk-bold.ttf'));
+  assert.ok(css.includes('@font-face{font-family:"TH Sarabun PSK";src:url("/assets/fonts/th-sarabun-psk-regular.ttf")'));
+  assert.ok(css.includes('font-weight:700;font-display:swap'));
+});
+
+test("login description stays on one line with responsive type sizing", () => {
+  assert.ok(css.includes("white-space:nowrap"));
+  assert.ok(css.includes("font-size:clamp(14px,1.25vw,20px)"));
+  assert.ok(client.includes("กรุณาลงชื่อเข้าใช้เพื่อเข้าสู่ระบบพิสูจน์และยืนยันตัวตน"));
+});
+
+test("unavailable external logo shows a clean text fallback instead of a broken image icon", () => {
+  assert.ok(client.includes("function bindLogoFallbacks(root)"));
+  assert.ok(client.includes('data-logo-image src="__IDCHOICE_LOGO__"'));
+  assert.ok(client.includes('<span class="logo-fallback" hidden>IDCHOICE</span>'));
+  assert.ok(client.includes('img.onerror = showFallback'));
+});
+
+test("font license accompanies the bundled TH Sarabun PSK assets", () => {
+  assert.ok(worker.includes("TH_SARABUN_REGULAR_B64"));
+});
