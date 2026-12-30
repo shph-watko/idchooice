@@ -13,6 +13,8 @@ test("production UI uses the refreshed privacy-first design system", () => {
   for (const token of [
     "--jade:#087f70",
     ".workspace-caption",
+    ".workspace-grid{",
+    ".side-tabs{",
     ".secure-chip",
     ".tabs button.active",
     "@media(max-width:760px)",
@@ -21,6 +23,7 @@ test("production UI uses the refreshed privacy-first design system", () => {
     assert.ok(css.includes(token), `missing UI design token: ${token}`);
   }
   assert.ok(worker.includes("PRIVATE BY DESIGN"), "missing privacy-first header identity");
+  assert.ok(worker.includes("เมนูบัญชีผู้ใช้") && worker.includes("เมนูผู้ดูแลระบบ"), "missing accessible workspace navigation labels");
 });
 
 test("existing user navigation actions are retained", () => {
