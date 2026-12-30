@@ -31,7 +31,7 @@ test("the complete product uses one modern cobalt design system", () => {
   ]) assert.ok(css.includes(token), "missing design feature: " + token);
   assert.ok(worker.includes("Manrope") && worker.includes("IBM Plex Sans Thai"));
   assert.ok(!worker.includes("Sarabun"), "TH Sarabun must not be used");
-  assert.ok(!/[\\u{1F300}-\\u{1FAFF}]/u.test(client), "browser UI must not contain emoji");
+  assert.ok(!/[\u{1F300}-\u{1FAFF}]/u.test(client), "browser UI must not contain emoji");
 });
 
 test("login, registration and recovery share a split white-card authentication frame", () => {
@@ -42,15 +42,17 @@ test("login, registration and recovery share a split white-card authentication f
   assert.ok(client.includes("ตัวตนดิจิทัล<br>ที่คุณควบคุมได้"));
   assert.ok(client.includes("auth-field auth-user"));
   assert.ok(client.includes("auth-field auth-password"));
+  assert.ok(css.includes("body.auth-shell{"));
+  assert.ok(css.includes("linear-gradient(128deg,#173f91 0%,#2868c5 48%,#4f62c4 100%)"));
 });
 
 test("the workspace is restructured around a persistent desktop side rail", () => {
-  assert.ok(css.includes(".workspace-layout{\\n  display:grid;"));
-  assert.ok(css.includes(".section-tabs{\\n  display:flex;\\n  flex-direction:column;"));
-  assert.ok(css.includes(".user-section-tabs::before{content:\\"YOUR WORKSPACE\\"}"));
-  assert.ok(css.includes(".admin-section-tabs::before{content:\\"ADMIN CONSOLE\\"}"));
+  assert.ok(css.includes(".workspace-layout{\n  display:grid;"));
+  assert.ok(css.includes(".section-tabs{\n  display:flex;\n  flex-direction:column;"));
+  assert.ok(css.includes('.user-section-tabs::before{content:"YOUR WORKSPACE"}'));
+  assert.ok(css.includes('.admin-section-tabs::before{content:"ADMIN CONSOLE"}'));
   assert.ok(css.includes("@media(max-width:760px)"));
-  assert.ok(css.includes(".section-tabs{\\n    flex-direction:row;"));
+  assert.ok(css.includes(".section-tabs{\n    flex-direction:row;"));
 });
 
 test("all Milestone 1 user and admin navigation keys remain available", () => {
