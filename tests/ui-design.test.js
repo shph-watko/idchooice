@@ -99,3 +99,20 @@ test("demo and OAuth surfaces retain the shared palette", () => {
     assert.ok(routeCss.includes("#f5f7fc"));
   }
 });
+
+test("the supplied identity illustration is used in both the login panel and the shared workspace hero", () => {
+  assert.ok(client.includes('var heroImage = "https://i.ibb.co/WW3JcXhs/file-000000002b38921188b7093cc8c1be6e.png"'));
+  assert.ok(client.includes('class="auth-hero-image"'));
+  assert.ok(client.includes('class="workspace-hero-art"'));
+  assert.ok(css.includes(".workspace-hero{"));
+  assert.ok(css.includes(".auth-card{\n  display:grid;grid-template-columns:minmax(0,.96fr)"));
+});
+
+test("the refreshed workspace uses a desktop side rail and mobile horizontal navigation without changing menu keys", () => {
+  assert.ok(css.includes(".workspace-layout{\n  display:grid;grid-template-columns:246px minmax(0,1fr);"));
+  assert.ok(css.includes(".section-tabs{\n  position:sticky;top:88px;display:flex;flex-direction:column;"));
+  assert.ok(css.includes("@media(max-width:780px)"));
+  for(const menu of ["home","addData","notifications","security","partner","connectedApps","users","applications","audit","scopes","scopeRequests","apps","oidc","settings"]) {
+    assert.ok(client.includes('data-ut="'+menu+'"') || client.includes('data-tab="'+menu+'"'));
+  }
+});
