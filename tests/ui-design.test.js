@@ -4,62 +4,77 @@ import { readFile } from "node:fs/promises";
 import vm from "node:vm";
 
 const worker = await readFile(new URL("../src/worker/index.js", import.meta.url), "utf8");
-const cssStart = worker.indexOf("const CSS = '") + "const CSS = '".length;
-const cssEnd = worker.indexOf("';\nconst CLIENT", cssStart);
-assert.ok(cssStart > 0 && cssEnd > cssStart, "production Worker should expose its embedded UI stylesheet");
-const css = worker.slice(cssStart, cssEnd);
-const escapedQuote = String.fromCharCode(92) + '"';
-const clientStart = worker.indexOf('const CLIENT = "');
-const clientEnd = worker.indexOf("\n\nasync function fetchHandler", clientStart);
-assert.ok(clientStart > 0 && clientEnd > clientStart, "production client runtime should exist");
-const client = worker.slice(clientStart, clientEnd);
-const clientSource = vm.runInNewContext(client + "; CLIENT");
-const quoteSlash = String.fromCharCode(92) + '"';
-const iconMarker = "class=" + quoteSlash + "nav-icon" + quoteSlash;
 
-test("production UI uses the editorial graphite and cobalt design system", () => {
+const cssPrefix = "const CSS = ";
+const cssStart = worker.indexOf(cssPrefix);
+const clientMarker = ";\nconst CLIENT = ";
+const cssEnd = worker.indexOf(clientMarker, cssStart);
+assert.ok(cssStart >= 0 && cssEnd > cssStart, "production Worker should expose its embedded UI stylesheet");
+const css = JSON.parse(worker.slice(cssStart + cssPrefix.length, cssEnd));
+
+const clientPrefix = "const CLIENT = ";
+const clientStart = worker.indexOf(clientPrefix, cssEnd);
+const catalogMarker = ";\nconst FIELD_CATALOG";
+const clientEnd = worker.indexOf(catalogMarker, clientStart);
+assert.ok(clientStart >= 0 && clientEnd > clientStart, "production browser runtime should exist");
+const client = JSON.parse(worker.slice(clientStart + clientPrefix.length, clientEnd));
+const escapedQuote = String.fromCharCode(92) + '"';
+const iconMarker = "class=" + escapedQuote + "nav-icon" + escapedQuote;
+
+test("production UI is rebuilt as an editorial identity console", () => {
   for (const token of [
-    "--accent:#315ee8",
-    ".workspace-caption",
+    "--accent:#c45136",
+    "--rail:#222a29",
     ".workspace-grid{",
     ".side-tabs{",
-    ".secure-chip",
-    ".tabs button.active",
+    ".auth-stage{",
+    ".auth-story{",
+    ".auth-story h2{",
+    ".dialog-card{",
     "@media(max-width:760px)",
     "prefers-reduced-motion:reduce"
   ]) {
-    assert.ok(css.includes(token), "missing UI design token: " + token);
+    assert.ok(css.includes(token), "missing design system feature: " + token);
   }
-  assert.ok(!css.includes("gradient"), "avoid gradient-heavy template styling");
+  assert.ok(!css.includes("gradient"), "avoid generic gradient-heavy visual styling");
+  assert.ok(css.includes("border-radius:2px"), "use the requested crisp rectangular visual language");
   assert.ok(worker.includes("DM Sans") && worker.includes("IBM Plex Sans Thai"), "use modern sans-serif typography");
   assert.ok(!worker.includes("Sarabun"), "do not use TH Sarabun fonts");
 });
 
+test("auth screens use a distinct split-screen brand layout", () => {
+  assert.ok(client.includes("authPage ? ' auth-stage' : ''"), "shell should detect authentication layouts");
+  assert.ok(client.includes("class=\"auth-story\""), "shell should add the identity story panel");
+  assert.ok(client.includes("Your identity.<br>On your terms."), "brand message should be rendered in auth layout");
+});
+
 test("the UI uses centered rectangular dialogs instead of browser popups", () => {
-  for (const token of [".dialog-layer{", ".dialog-card{", ".dialog-actions{", "function showMessage", "function askConfirm", "function askInput"]) {
-    assert.ok(worker.includes(token), "missing centered dialog feature: " + token);
+  for (const token of [".dialog-layer{", ".dialog-card{", ".dialog-actions{"]) {
+    assert.ok(css.includes(token), "missing centered dialog style: " + token);
+  }
+  for (const token of ["function showMessage", "function askConfirm", "function askInput", "window.alert=function(message){showMessage(message);}"]) {
+    assert.ok(client.includes(token), "missing custom dialog behavior: " + token);
   }
   assert.ok(!client.includes("alert("), "browser alert() must not be used");
   assert.ok(!client.includes("confirm("), "browser confirm() must not be used");
   assert.ok(!client.includes("prompt("), "browser prompt() must not be used");
-  assert.ok(client.includes("window.alert=function(message){showMessage(message);}"), "global alerts should use the custom dialog");
+  assert.ok(!client.includes("SweetAlert"), "do not add SweetAlert2");
 });
 
-test("navigation uses line icons and retains every original user menu", () => {
+test("navigation uses SVG line icons and retains every Milestone 1 user menu", () => {
   for (const menu of ["home", "addData", "notifications", "security", "partner", "connectedApps"]) {
-    assert.ok(worker.includes("data-ut=" + escapedQuote + menu + escapedQuote), "missing user menu: " + menu);
+    assert.ok(client.includes("data-ut=" + escapedQuote + menu + escapedQuote), "missing user menu: " + menu);
   }
-  assert.ok(worker.split(iconMarker).length - 1 >= 14, "each user and admin menu should use an SVG icon");
-  assert.ok(worker.includes("เมนูบัญชีผู้ใช้") && worker.includes("เมนูผู้ดูแลระบบ"), "keep accessible navigation labels");
+  assert.ok(client.split(iconMarker).length - 1 >= 14, "user and admin navigation should use inline SVG icons");
 });
 
-test("existing admin navigation actions are retained", () => {
+test("all Milestone 1 admin navigation actions remain available", () => {
   for (const menu of ["users", "applications", "audit", "scopes", "scopeRequests", "apps", "oidc", "settings"]) {
-    assert.ok(worker.includes("data-tab=" + escapedQuote + menu + escapedQuote), "missing admin menu: " + menu);
+    assert.ok(client.includes("data-tab=" + escapedQuote + menu + escapedQuote), "missing admin menu: " + menu);
   }
 });
 
-test("UI event handlers still call the existing Milestone 1 application flows", () => {
+test("existing Milestone 1 API calls remain intact", () => {
   for (const route of [
     "/api/auth/login",
     "/api/auth/password-reset/request",
@@ -74,7 +89,7 @@ test("UI event handlers still call the existing Milestone 1 application flows", 
   }
 });
 
-test("embedded browser application source parses independently of Worker source", () => {
-  const executableClient = clientSource.replace("__PHONE_COUNTRIES_JSON__", "[]");
+test("embedded browser application source parses independently", () => {
+  const executableClient = client.replace("__PHONE_COUNTRIES_JSON__", "[]");
   assert.doesNotThrow(() => new vm.Script(executableClient));
 });
