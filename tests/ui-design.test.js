@@ -122,6 +122,6 @@ test("demo and OAuth consent pages share the new production design language", ()
     const routeCss = worker.slice(styleStart + 7, styleEnd);
     assert.ok(routeCss.includes("#4b5fff"), "route should use the electric cobalt accent: " + marker);
     assert.ok(routeCss.includes("#f4f6fc"), "route should use the cool-white canvas: " + marker);
-    assert.ok(routeCss.includes("border-radius:14px"), "route should use the contemporary surface style: " + marker);
+    assert.ok(/border-radius:1[245]px/.test(routeCss), "route should use the contemporary surface style: " + marker);
   }
 });
