@@ -635,47 +635,47 @@ async function fetchHandler(request, env) {
   }
   if (path === "/demo" && method === "GET") {
     const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IDCHOICE Demo</title><style>
-:root{font-family:"Manrope","IBM Plex Sans Thai",system-ui,sans-serif;color:#121a31;background:#f4f6fc;--brand:#4b5fff;--brand-dark:#3549df;--navy:#151d38;--lime:#d5f36b;--line:#e4e9f2}
+:root{font-family:"Manrope","IBM Plex Sans Thai",system-ui,sans-serif;color:#17264c;background:#f5f7fc;--brand:#3267e9;--brand-dark:#2451c9;--navy:#17264c;--lime:#dce7ff;--line:#e4e9f2}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:#f4f6fc;color:#121a31;font-family:"Manrope","IBM Plex Sans Thai",system-ui,sans-serif}
+body{margin:0;min-height:100vh;background:#f5f7fc;color:#17264c;font-family:"Manrope","IBM Plex Sans Thai",system-ui,sans-serif}
 a{color:inherit}
 .card{background:#fff;border:1px solid #e4e9f2;border-radius:15px;box-shadow:0 16px 46px rgba(25,42,90,.08)}
-.btn{border:1px solid #4b5fff;background:#4b5fff;color:#fff;border-radius:9px;padding:12px 17px;font-weight:800;cursor:pointer}
-.btn:hover{background:#3549df;border-color:#3549df}
-.muted{color:#78849a;line-height:1.8}
+.btn{border:1px solid #3267e9;background:#3267e9;color:#fff;border-radius:9px;padding:12px 17px;font-weight:800;cursor:pointer}
+.btn:hover{background:#2451c9;border-color:#2451c9}
+.muted{color:#77839a;line-height:1.8}
 .error{color:#c63f59}
 
 body{display:grid;place-items:center;padding:24px}
 .card{position:relative;width:min(92vw,480px);padding:42px 38px;text-align:left;overflow:hidden}
-.logo{font-weight:850;font-size:29px;letter-spacing:-1.4px;margin:0 0 9px;color:#151d38}
-.sub{color:#78849a;margin:0 0 27px;line-height:1.8}
+.logo{font-weight:850;font-size:29px;letter-spacing:-1.4px;margin:0 0 9px;color:#17264c}
+.sub{color:#77839a;margin:0 0 27px;line-height:1.8}
 .btn{display:block;width:100%;padding:14px 17px;text-decoration:none;font-size:13px}
 .foot{font-size:9px;color:#9aa5b8;margin-top:23px;letter-spacing:.14em}
-.card:after{content:"";position:absolute;width:82px;height:82px;right:-39px;top:-39px;border-radius:24px;background:#d5f36b;transform:rotate(18deg)}
+.card:after{content:"";position:absolute;width:82px;height:82px;right:-39px;top:-39px;border-radius:24px;background:#dce7ff;transform:rotate(18deg)}
 @media(max-width:480px){.card{padding:32px 24px}}
 </style></head><body><main class="card"><h1 class="logo">IDCHOICE</h1><p class="sub">ตัวอย่างเว็บไซต์สำหรับทดสอบการเชื่อมต่อ</p><a class="btn" href="/login?next=%2Fdemo%2Fdashboard">Continue with IDCHOICE</a><div class="foot">Demo application · Secure sign-in</div></main></body></html>`;
     return new Response(html,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
   }
   if (path === "/demo/dashboard" && method === "GET") {
     const html = `<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Demo Dashboard · IDCHOICE</title><style>
-:root{font-family:"Manrope","IBM Plex Sans Thai",system-ui,sans-serif;color:#121a31;background:#f4f6fc;--brand:#4b5fff;--brand-dark:#3549df;--navy:#151d38;--lime:#d5f36b;--line:#e4e9f2}
+:root{font-family:"Manrope","IBM Plex Sans Thai",system-ui,sans-serif;color:#17264c;background:#f5f7fc;--brand:#3267e9;--brand-dark:#2451c9;--navy:#17264c;--lime:#dce7ff;--line:#e4e9f2}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:#f4f6fc;color:#121a31;font-family:"Manrope","IBM Plex Sans Thai",system-ui,sans-serif}
+body{margin:0;min-height:100vh;background:#f5f7fc;color:#17264c;font-family:"Manrope","IBM Plex Sans Thai",system-ui,sans-serif}
 a{color:inherit}
 .card{background:#fff;border:1px solid #e4e9f2;border-radius:15px;box-shadow:0 16px 46px rgba(25,42,90,.08)}
-.btn{border:1px solid #4b5fff;background:#4b5fff;color:#fff;border-radius:9px;padding:12px 17px;font-weight:800;cursor:pointer}
-.btn:hover{background:#3549df;border-color:#3549df}
-.muted{color:#78849a;line-height:1.8}
+.btn{border:1px solid #3267e9;background:#3267e9;color:#fff;border-radius:9px;padding:12px 17px;font-weight:800;cursor:pointer}
+.btn:hover{background:#2451c9;border-color:#2451c9}
+.muted{color:#77839a;line-height:1.8}
 .error{color:#c63f59}
 
 body{min-height:100vh}
 .top{height:70px;background:#fff;border-bottom:1px solid #e4e9f2;display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100vw - 1100px)/2))}
-.brand{font-size:21px;font-weight:850;letter-spacing:-1px;color:#151d38}
+.brand{font-size:21px;font-weight:850;letter-spacing:-1px;color:#17264c}
 .tag{font-size:9px;color:#8994a9;font-weight:850;letter-spacing:.15em}
 .wrap{max-width:1100px;margin:36px auto;padding:0 22px}
 .welcome{position:relative;background:#fff;border:1px solid #e4e9f2;border-radius:14px;padding:30px;margin-bottom:16px;overflow:hidden}
-.welcome:before{content:"DEMO / IDENTITY SESSION";display:block;color:#4b5fff;font-size:9px;font-weight:850;letter-spacing:.17em}
-.welcome h1{font-size:29px;letter-spacing:-.05em;margin:12px 0;color:#151d38}
+.welcome:before{content:"DEMO / IDENTITY SESSION";display:block;color:#3267e9;font-size:9px;font-weight:850;letter-spacing:.17em}
+.welcome h1{font-size:29px;letter-spacing:-.05em;margin:12px 0;color:#17264c}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .tile{background:#fff;border:1px solid #e4e9f2;border-radius:12px;padding:21px}
 .tile b{display:block;margin-bottom:8px;color:#4054e5;font-size:12px}
@@ -1567,7 +1567,7 @@ body{min-height:100vh}
         [id,app.id,session.user_id,redirectUri,JSON.stringify(Array.from(new Set(scopes))),state,nonce,challenge,await sha256(csrf),expires,now]);
       const labels={openid:"ยืนยันตัวตนด้วย IDCHOICE",profile:"ชื่อและข้อมูลโปรไฟล์พื้นฐาน",email:"อีเมลและสถานะการยืนยันอีเมล"};
       const nonceValue=bytesToB64(crypto.getRandomValues(new Uint8Array(18)));
-      const html='<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>อนุญาตการเข้าสู่ระบบ · IDCHOICE</title><style>:root{font-family:"Manrope","IBM Plex Sans Thai",system-ui,sans-serif;color:#121a31;background:#f4f6fc;--brand:#4b5fff;--brand-dark:#3549df;--navy:#151d38;--lime:#d5f36b;--line:#e4e9f2} *{box-sizing:border-box} body{margin:0;min-height:100vh;background:#f4f6fc;color:#121a31;font-family:"Manrope","IBM Plex Sans Thai",system-ui,sans-serif} a{color:inherit} .card{background:#fff;border:1px solid #e4e9f2;border-radius:15px;box-shadow:0 16px 46px rgba(25,42,90,.08)} .btn{border:1px solid #4b5fff;background:#4b5fff;color:#fff;border-radius:9px;padding:12px 17px;font-weight:800;cursor:pointer} .btn:hover{background:#3549df;border-color:#3549df} .muted{color:#78849a;line-height:1.8} .error{color:#c63f59} body{display:grid;place-items:center;padding:22px} .card{position:relative;width:min(92vw,520px);padding:33px;overflow:hidden} .card:before{content:"";position:absolute;inset:0 0 auto;height:5px;background:#4b5fff} .brand{font-size:26px;font-weight:850;letter-spacing:-1.2px;color:#151d38} .scope{padding:14px 15px;border:1px solid #e4e9f2;border-radius:9px;margin:9px 0;background:#f8faff;color:#3d4c69;font-size:12px} .actions{display:flex;gap:10px;margin-top:23px} .allow{background:#4b5fff;color:#fff;flex:1} .deny{background:#fff;color:#465575;border-color:#dce3ef} @media(max-width:480px){.card{padding:26px 20px}.actions{flex-direction:column}.actions button{width:100%}}</style></head><body><main class="card"><div class="brand">IDCHOICE</div><p class="muted">เว็บไซต์นี้ต้องการใช้ IDCHOICE เพื่อเข้าสู่ระบบ</p><h2>'+oidcHtml(app.name)+'</h2><p class="muted">หลังอนุญาต ระบบจะส่งข้อมูลต่อไปนี้ให้เว็บไซต์นี้:</p>'+scopes.map(x=>'<div class="scope"> '+oidcHtml(labels[x]||x)+'</div>').join("")+'<p class="muted">IDCHOICE จะไม่ส่งข้อมูลอื่นนอกเหนือจากที่ระบุ และคุณสามารถจัดการสิทธิ์ได้ภายหลัง</p><div class="actions"><button class="btn deny" id="deny">ไม่อนุญาต</button><button class="btn allow" id="allow">อนุญาตและดำเนินการต่อ</button></div><div class="error" id="error" role="alert"></div></main><script nonce="'+nonceValue+'">const requestId='+JSON.stringify(id)+',csrf='+JSON.stringify(csrf)+';async function decide(approved){const b=document.getElementById(approved?"allow":"deny");b.disabled=true;try{const r=await fetch("/oauth/authorize/decision",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({request_id:requestId,csrf:csrf,approved:approved})});const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.message||"ไม่สามารถทำรายการได้");location.href=d.redirect_to;}catch(e){document.getElementById("error").textContent=e.message;b.disabled=false;}}document.getElementById("allow").onclick=()=>decide(true);document.getElementById("deny").onclick=()=>decide(false);</script></body></html>';
+      const html='<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>อนุญาตการเข้าสู่ระบบ · IDCHOICE</title><style>:root{font-family:"Manrope","IBM Plex Sans Thai",system-ui,sans-serif;color:#17264c;background:#f5f7fc;--brand:#3267e9;--brand-dark:#2451c9;--navy:#17264c;--lime:#dce7ff;--line:#e4e9f2} *{box-sizing:border-box} body{margin:0;min-height:100vh;background:#f5f7fc;color:#17264c;font-family:"Manrope","IBM Plex Sans Thai",system-ui,sans-serif} a{color:inherit} .card{background:#fff;border:1px solid #e4e9f2;border-radius:15px;box-shadow:0 16px 46px rgba(25,42,90,.08)} .btn{border:1px solid #3267e9;background:#3267e9;color:#fff;border-radius:9px;padding:12px 17px;font-weight:800;cursor:pointer} .btn:hover{background:#2451c9;border-color:#2451c9} .muted{color:#77839a;line-height:1.8} .error{color:#c63f59} body{display:grid;place-items:center;padding:22px} .card{position:relative;width:min(92vw,520px);padding:33px;overflow:hidden} .card:before{content:"";position:absolute;inset:0 0 auto;height:5px;background:#3267e9} .brand{font-size:26px;font-weight:850;letter-spacing:-1.2px;color:#17264c} .scope{padding:14px 15px;border:1px solid #e4e9f2;border-radius:9px;margin:9px 0;background:#f8faff;color:#3d4c69;font-size:12px} .actions{display:flex;gap:10px;margin-top:23px} .allow{background:#3267e9;color:#fff;flex:1} .deny{background:#fff;color:#465575;border-color:#dce3ef} @media(max-width:480px){.card{padding:26px 20px}.actions{flex-direction:column}.actions button{width:100%}}</style></head><body><main class="card"><div class="brand">IDCHOICE</div><p class="muted">เว็บไซต์นี้ต้องการใช้ IDCHOICE เพื่อเข้าสู่ระบบ</p><h2>'+oidcHtml(app.name)+'</h2><p class="muted">หลังอนุญาต ระบบจะส่งข้อมูลต่อไปนี้ให้เว็บไซต์นี้:</p>'+scopes.map(x=>'<div class="scope"> '+oidcHtml(labels[x]||x)+'</div>').join("")+'<p class="muted">IDCHOICE จะไม่ส่งข้อมูลอื่นนอกเหนือจากที่ระบุ และคุณสามารถจัดการสิทธิ์ได้ภายหลัง</p><div class="actions"><button class="btn deny" id="deny">ไม่อนุญาต</button><button class="btn allow" id="allow">อนุญาตและดำเนินการต่อ</button></div><div class="error" id="error" role="alert"></div></main><script nonce="'+nonceValue+'">const requestId='+JSON.stringify(id)+',csrf='+JSON.stringify(csrf)+';async function decide(approved){const b=document.getElementById(approved?"allow":"deny");b.disabled=true;try{const r=await fetch("/oauth/authorize/decision",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({request_id:requestId,csrf:csrf,approved:approved})});const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.message||"ไม่สามารถทำรายการได้");location.href=d.redirect_to;}catch(e){document.getElementById("error").textContent=e.message;b.disabled=false;}}document.getElementById("allow").onclick=()=>decide(true);document.getElementById("deny").onclick=()=>decide(false);</script></body></html>';
       return new Response(html,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","Content-Security-Policy":"default-src 'none'; script-src 'nonce-"+nonceValue+"'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer"}});
     }
     if (path === "/oauth/authorize/decision" && method === "POST") {
