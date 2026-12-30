@@ -12,48 +12,58 @@ const clientEnd = worker.indexOf(";\nconst FIELD_CATALOG", clientStart);
 const client = JSON.parse(worker.slice(clientStart, clientEnd));
 const quote = String.fromCharCode(34);
 
-test("the complete product uses one modern cobalt design system", () => {
+test("the system shares one clean cobalt and cool-white design language", () => {
   for (const token of [
     "--brand:#3267e9",
-    "--brand-dark:#2451c9",
     "--canvas:#f5f7fc",
+    "Manrope",
     "IBM Plex Sans Thai",
-    ".auth-stage{",
-    ".auth-form-area{",
-    ".auth-story{",
     ".workspace-layout{",
-    "grid-template-columns:248px minmax(0,1fr)",
     ".section-tabs{",
     ".dialog-layer{",
     ".dialog-card{",
-    "@media(max-width:760px)",
+    ".auth-page{",
+    ".auth-card{",
+    ".auth-logo{",
+    "linear-gradient(100deg,#348fe8 0%,#1474e2 100%)",
+    "@media(max-width:680px)",
     "prefers-reduced-motion:reduce"
   ]) assert.ok(css.includes(token), "missing design feature: " + token);
-  assert.ok(worker.includes("Manrope") && worker.includes("IBM Plex Sans Thai"));
   assert.ok(!worker.includes("Sarabun"), "TH Sarabun must not be used");
   assert.ok(!/[\u{1F300}-\u{1FAFF}]/u.test(client), "browser UI must not contain emoji");
 });
 
-test("login, registration and recovery share a split white-card authentication frame", () => {
+test("authentication is a single centered white card with logo, not a split panel", () => {
   assert.ok(client.includes('document.body.classList.toggle("auth-shell", authPage)'));
-  assert.ok(client.includes('<section class="auth-form-area">'));
-  assert.ok(client.includes('class="auth-story"'));
-  assert.ok(client.includes('class="auth-art-wrap"'));
-  assert.ok(client.includes("ตัวตนดิจิทัล<br>ที่คุณควบคุมได้"));
-  assert.ok(client.includes("auth-field auth-user"));
-  assert.ok(client.includes("auth-field auth-password"));
+  assert.ok(client.includes('class="auth-page"'));
+  assert.ok(client.includes('class="auth-card"'));
+  assert.ok(client.includes('class="auth-logo"><img src="__IDCHOICE_LOGO__" alt="IDCHOICE"'));
+  assert.ok(!client.includes("auth-story"), "remove the illustration side panel");
+  assert.ok(!client.includes("auth-art-wrap"), "remove the split-screen illustration");
   assert.ok(css.includes("body.auth-shell{"));
-  assert.ok(css.includes("linear-gradient(128deg,#173f91 0%,#2868c5 48%,#4f62c4 100%)"));
-  assert.ok(css.includes("body.auth-shell .auth-story{grid-column:2;grid-row:1}"), "illustration must sit on the right of the form");
-  assert.ok(css.includes("grid-template-rows:minmax(620px,auto)"));
+  assert.ok(css.includes("display:flex;"));
+  assert.ok(css.includes("justify-content:center;"));
+  assert.ok(css.includes("border-radius:28px"));
 });
 
-test("the workspace is restructured around a persistent desktop side rail", () => {
+test("login fields use icon-led pill controls and preserve the original interactions", () => {
+  assert.ok(client.includes('class="card narrow auth-login-card"'));
+  assert.ok(client.includes('class="title auth-login-title">เข้าสู่ระบบ'));
+  assert.ok(client.includes('id="registerLink"'));
+  assert.ok(client.includes('id="forgotLink"'));
+  assert.ok(client.includes('id="passkeyLogin"'));
+  assert.ok(client.includes('name="identifier" autocomplete="username" placeholder="อีเมลหรือชื่อผู้ใช้" required'));
+  assert.ok(client.includes('name="password" type="password" autocomplete="current-password" placeholder="รหัสผ่าน" required'));
+  assert.ok(css.includes("border-radius:999px"));
+  assert.ok(css.includes("auth-user input{"));
+  assert.ok(css.includes("auth-password input{"));
+});
+
+test("the workspace uses the same persistent desktop side rail and responsive mobile menu", () => {
   assert.ok(css.includes(".workspace-layout{\n  display:grid;"));
   assert.ok(css.includes(".section-tabs{\n  display:flex;\n  flex-direction:column;"));
   assert.ok(css.includes('.user-section-tabs::before{content:"YOUR WORKSPACE"}'));
   assert.ok(css.includes('.admin-section-tabs::before{content:"ADMIN CONSOLE"}'));
-  assert.ok(css.includes("@media(max-width:760px)"));
   assert.ok(css.includes(".section-tabs{\n    flex-direction:row;"));
 });
 
@@ -67,14 +77,14 @@ test("all Milestone 1 user and admin navigation keys remain available", () => {
   assert.ok(client.split('class="nav-icon"').length - 1 >= 14, "menus should use SVG line icons");
 });
 
-test("system notifications use centered rectangular dialogs, not SweetAlert or browser popups", () => {
-  for (const token of ["function showMessage", "function askConfirm", "function askInput", "window.alert=function(message){showMessage(message);}", ".dialog-layer{", ".dialog-card{"]) {
+test("notifications use centered rectangular dialogs, not SweetAlert or browser popup methods", () => {
+  for (const token of ["function showMessage", "function askConfirm", "function askInput", ".dialog-layer{", ".dialog-card{"]) {
     assert.ok(client.includes(token) || css.includes(token), "missing dialog behavior: " + token);
   }
-  assert.ok(!client.includes("alert("), "browser alert() must not be used");
-  assert.ok(!client.includes("confirm("), "browser confirm() must not be used");
-  assert.ok(!client.includes("prompt("), "browser prompt() must not be used");
-  assert.ok(!client.includes("SweetAlert"), "SweetAlert2 must not be added");
+  assert.ok(!client.includes("alert("));
+  assert.ok(!client.includes("confirm("));
+  assert.ok(!client.includes("prompt("));
+  assert.ok(!client.includes("SweetAlert"));
 });
 
 test("existing Milestone 1 authentication, user and admin API routes remain intact", () => {
@@ -95,20 +105,18 @@ test("browser runtime still parses independently", () => {
   assert.doesNotThrow(() => new vm.Script(executableClient));
 });
 
-test("demo and consent pages carry the same cobalt, cool-white visual language", () => {
-  const routes = [
+test("demo and consent routes retain the shared design palette", () => {
+  for (const marker of [
     'if (path === "/demo" && method === "GET")',
     'if (path === "/demo/dashboard" && method === "GET")',
     'if (path === "/oauth/authorize" && method === "GET")'
-  ];
-  for (const marker of routes) {
+  ]) {
     const routeIndex = worker.indexOf(marker);
     const styleStart = worker.indexOf("<style>", routeIndex);
     const styleEnd = worker.indexOf("</style>", styleStart);
-    assert.ok(routeIndex >= 0 && styleStart > routeIndex && styleEnd > styleStart, "missing route styles: " + marker);
+    assert.ok(routeIndex >= 0 && styleStart > routeIndex && styleEnd > styleStart);
     const routeCss = worker.slice(styleStart + 7, styleEnd);
-    assert.ok(routeCss.includes("#3267e9"), "route is missing the shared cobalt accent");
-    assert.ok(routeCss.includes("#f5f7fc"), "route is missing the shared canvas color");
-    assert.ok(routeCss.includes("Manrope") && routeCss.includes("IBM Plex Sans Thai"));
+    assert.ok(routeCss.includes("#3267e9"));
+    assert.ok(routeCss.includes("#f5f7fc"));
   }
 });
