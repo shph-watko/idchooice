@@ -116,3 +116,8 @@ test("the refreshed workspace uses a desktop side rail and mobile horizontal nav
     assert.ok(client.includes('data-ut="'+menu+'"') || client.includes('data-tab="'+menu+'"'));
   }
 });
+
+test("the content security policy allows the supplied hero image host without opening all external images", () => {
+  assert.ok(worker.includes("img-src 'self' data: https://i.ibb.co;"));
+  assert.ok(!worker.includes("img-src *"));
+});
