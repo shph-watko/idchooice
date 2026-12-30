@@ -93,3 +93,11 @@ test("embedded browser application source parses independently", () => {
   const executableClient = client.replace("__PHONE_COUNTRIES_JSON__", "[]");
   assert.doesNotThrow(() => new vm.Script(executableClient));
 });
+
+test("UI status indicators use SVG and text, not emoji or sticker glyphs", () => {
+  assert.ok(client.includes("function statusIcon(ok)"), "missing reusable SVG status icon");
+  assert.ok(client.includes("class=\"status-icon\""), "status indicators should render SVG");
+  assert.ok(!client.includes("String.fromCodePoint.apply"), "country selectors should not generate flag emoji");
+  assert.ok(!/[\u{1F300}-\u{1FAFF}]/u.test(client), "browser UI should not contain emoji characters");
+  assert.ok(!/[✓✕]/u.test(client), "status labels should not rely on decorative glyphs");
+});
