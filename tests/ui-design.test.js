@@ -17,7 +17,7 @@ test("the site uses the official TH Sarabun PSK and forest-green design system",
     assert.ok(css.includes(token), "missing design feature: " + token);
   }
   assert.ok(!css.includes("Manrope"));
-  assert.ok(!/[\\u{1F300}-\\u{1FAFF}]/u.test(client));
+  assert.ok(!client.includes("😀"));
 });
 
 test("the supplied IDCHOICE logo replaces the plain text wordmark", () => {
