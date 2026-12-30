@@ -23,7 +23,7 @@ test("the system shares a modern white and blue design language", () => {
     ".dialog-layer{",
     ".dialog-card{",
     ".auth-page{",
-    ".auth-flow{",
+    ".auth-card{",
     ".auth-illustration{",
     ".auth-brand{",
     ".auth-login-form{",
@@ -35,19 +35,19 @@ test("the system shares a modern white and blue design language", () => {
   assert.ok(!/[\u{1F300}-\u{1FAFF}]/u.test(client));
 });
 
-test("authentication uses one vertical illustration-led white page with the IDCHOICE logo", () => {
+test("authentication uses a split-panel identity layout with form and visual story side by side", () => {
   assert.ok(client.includes('document.body.classList.toggle("auth-shell", authPage)'));
   assert.ok(client.includes('class="auth-page"'));
-  assert.ok(client.includes('class="auth-illustration"'));
+  assert.ok(client.includes('class="auth-card"'));
+  assert.ok(client.includes('class="auth-visual"'));
   assert.ok(client.includes('class="auth-brand"><img src="__IDCHOICE_LOGO__" alt="IDCHOICE"'));
   assert.ok(client.includes('class="auth-form-area">'));
-  assert.ok(!client.includes("auth-story"));
-  assert.ok(!client.includes("auth-art-wrap"));
-  assert.ok(css.includes("body.auth-shell{\n  min-height:100vh;\n  overflow-x:hidden;\n  background:#fff;"));
-  assert.ok(css.includes(".auth-flow{\n  width:min(100%,520px)"));
-  assert.ok(css.includes("border-radius:3px"));
-  assert.ok(css.includes("body.auth-shell .auth-form-area .auth-field input{\n  padding-left:15px;\n  background-image:none;"), "legacy split-screen input icons must be removed");
-  assert.ok(css.includes("body.auth-shell .auth-form-area .btn.full{\n  min-height:58px;\n  border:1px solid #1476ed;\n  border-radius:4px;"), "login button must use the square blue reference style");
+  assert.ok(client.includes("IDENTITY, REIMAGINED"));
+  assert.ok(css.includes(".auth-card{width:min(1120px,100%);"));
+  assert.ok(css.includes("grid-template-columns:minmax(0,1fr) minmax(0,.92fr)"));
+  assert.ok(css.includes(".auth-visual{position:relative;"));
+  assert.ok(css.includes("@media(max-width:760px)"));
+  assert.ok(!client.includes("auth-flow"));
 });
 
 test("login preserves account, password, remember me, passkey, registration and recovery controls", () => {
