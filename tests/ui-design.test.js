@@ -5,10 +5,10 @@ import vm from "node:vm";
 
 const worker = await readFile(new URL("../src/worker/index.js", import.meta.url), "utf8");
 const cssStart = worker.indexOf("const CSS = ") + "const CSS = ".length;
-const cssEnd = worker.indexOf(";\\nconst CLIENT = ", cssStart);
+const cssEnd = worker.indexOf(";\nconst CLIENT = ", cssStart);
 const css = JSON.parse(worker.slice(cssStart, cssEnd));
 const clientStart = worker.indexOf("const CLIENT = ") + "const CLIENT = ".length;
-const clientEnd = worker.indexOf(";\\nconst FIELD_CATALOG", clientStart);
+const clientEnd = worker.indexOf(";\nconst FIELD_CATALOG", clientStart);
 const client = JSON.parse(worker.slice(clientStart, clientEnd));
 const quote = String.fromCharCode(34);
 
